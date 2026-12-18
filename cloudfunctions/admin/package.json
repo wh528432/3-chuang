@@ -1,0 +1,9 @@
+{
+  "name": "admin",
+  "version": "1.0.0",
+  "description": "积庆新茶 · 管理端（看板 / 订单 / 商品 / 档期 / 审核 / 溯源 / B 端）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

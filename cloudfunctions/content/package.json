@@ -1,0 +1,9 @@
+{
+  "name": "content",
+  "version": "1.0.0",
+  "description": "积庆新茶 · 茶友会内容社区（发帖/话题/点赞/评论/审核）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "member",
+  "version": "1.0.0",
+  "description": "积庆新茶 · 会员权益（积分 / 优惠券 / 邀请）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

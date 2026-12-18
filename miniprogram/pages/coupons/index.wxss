@@ -1,0 +1,297 @@
+/* pages/coupons/index.wxss */
+
+/* ---------- tab ---------- */
+.tabs {
+  display: flex;
+  margin: 0 var(--page-x);
+  border-bottom: 2rpx solid var(--color-ink-line);
+}
+.tb {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  font-family: var(--font-display);
+  font-size: 30rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-muted);
+}
+.tb-on {
+  color: var(--color-text);
+  font-weight: 600;
+}
+.tb-on::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4rpx;
+  width: 56rpx;
+  height: 6rpx;
+  margin-left: -28rpx;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+}
+
+.sect-note {
+  padding: 22rpx var(--page-x) 0;
+  font-size: 20rpx;
+  line-height: 1.6;
+  letter-spacing: 0.6rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 我的券筛选 ---------- */
+.mine-filters {
+  display: flex;
+  gap: 16rpx;
+  padding: 22rpx var(--page-x) 0;
+}
+.mf {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 22rpx;
+  letter-spacing: 0.6rpx;
+  color: var(--color-muted);
+  box-sizing: border-box;
+}
+.mf-on {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+/* 优惠券：版式改写自 TDesign 小程序零售模板（MIT，© 2021-present TDesign，https://github.com/Tencent/tdesign-miniprogram-starter-retail）的 ui-coupon-card：左金额右信息；缺口和印章是新画的，不用原图。
+   读 --color-surface / --color-text / --color-muted / --color-line / --color-danger */
+
+/* ---------- 齿孔票券 ---------- */
+.tickets {
+  padding: 8rpx var(--page-x) 0;
+}
+.cp {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-height: 200rpx;
+  margin-top: 22rpx;
+  color: var(--color-text);
+}
+.cp-bg {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 28rpx;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2rpx var(--color-line);
+  -webkit-mask: radial-gradient(circle at 180rpx 0, transparent 15rpx, rgba(0, 0, 0, 1) 16rpx) 0 0 / 100% 51%
+      no-repeat,
+    radial-gradient(circle at 180rpx 100%, transparent 15rpx, rgba(0, 0, 0, 1) 16rpx) 0 100% / 100% 51%
+      no-repeat;
+  mask: radial-gradient(circle at 180rpx 0, transparent 15rpx, rgba(0, 0, 0, 1) 16rpx) 0 0 / 100% 51% no-repeat,
+    radial-gradient(circle at 180rpx 100%, transparent 15rpx, rgba(0, 0, 0, 1) 16rpx) 0 100% / 100% 51% no-repeat;
+}
+.cp-l {
+  position: relative;
+  flex: 0 0 180rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 0 10rpx;
+  box-sizing: border-box;
+  color: var(--color-primary);
+}
+.cp-l::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 26rpx;
+  bottom: 26rpx;
+  border-right: 2rpx dashed var(--color-line-2);
+}
+.cp-face {
+  display: flex;
+  align-items: baseline;
+  gap: 2rpx;
+}
+.cp-num {
+  font-family: var(--font-num);
+  font-size: 56rpx;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -1rpx;
+  font-variant-numeric: tabular-nums;
+}
+.cp-unit {
+  font-size: 22rpx;
+  font-weight: 600;
+  letter-spacing: 0.2rpx;
+}
+.cp-cond {
+  font-size: 20rpx;
+  letter-spacing: 0.2rpx;
+  text-align: center;
+  color: var(--color-muted);
+}
+.cp-r {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 20rpx 16rpx 20rpx 26rpx;
+  box-sizing: border-box;
+}
+.cp-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--color-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.cp-valid {
+  font-size: 20rpx;
+  letter-spacing: 0.2rpx;
+  color: var(--color-muted-2);
+}
+.cp-stock {
+  font-size: 19rpx;
+  letter-spacing: 0.2rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.cp-act {
+  position: relative;
+  flex: 0 0 172rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-right: 20rpx;
+  box-sizing: border-box;
+}
+.cp-btn {
+  width: 100%;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 38rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  letter-spacing: 0.6rpx;
+  color: var(--color-primary);
+  background: transparent;
+  box-shadow: inset 0 0 0 2rpx var(--color-primary);
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+.cp-btn-off {
+  color: var(--color-muted-2);
+  box-shadow: inset 0 0 0 2rpx var(--color-line-2);
+}
+.cp-btn-hover {
+  transform: scale(0.93);
+}
+
+/* 已领取 / 已使用印章：从 1.8 倍弹落，只用 transform + opacity */
+.cp-stamp {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 132rpx;
+  height: 132rpx;
+  margin: -66rpx 0 0 -66rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-display);
+  font-size: 22rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 4rpx solid currentColor;
+  box-shadow: inset 0 0 0 4rpx var(--color-surface), inset 0 0 0 6rpx currentColor;
+  pointer-events: none;
+  animation: cp-stamp 480ms var(--ease) both;
+}
+@keyframes cp-stamp {
+  from {
+    opacity: 0;
+    transform: rotate(-18deg) scale(1.8);
+  }
+  to {
+    opacity: 0.9;
+    transform: rotate(-18deg) scale(1);
+  }
+}
+
+/* 已领完 / 已失效 */
+.cp-off .cp-bg {
+  background: var(--color-surface-2);
+}
+.cp-off .cp-l,
+.cp-off .cp-name {
+  color: var(--color-muted-2);
+}
+
+/* ---------- 空态 ---------- */
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 130rpx 40rpx 80rpx;
+}
+.empty-ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  border: 2rpx dashed var(--color-line-2);
+  color: var(--color-muted-2);
+}
+.empty-ic .ic {
+  width: 44rpx;
+  height: 44rpx;
+}
+.empty-t {
+  margin-top: 24rpx;
+  font-family: var(--font-display);
+  font-size: 30rpx;
+  color: var(--color-text-2);
+}
+.empty-s {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 0.6rpx;
+  color: var(--color-muted-2);
+}
+.empty-btn {
+  margin-top: 36rpx;
+  height: 88rpx;
+}
+
+.foot-note {
+  margin-top: 48rpx;
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: var(--color-muted-2);
+}

@@ -1,0 +1,110 @@
+<!-- pages/verify/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">核销台</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="intro">
+      <view class="intro-eyebrow">Verify · 工作人员</view>
+      <text class="intro-title">核销预约码</text>
+      <text class="intro-sub">输入核销码，或扫客人出示的二维码</text>
+    </view>
+
+    <!-- 输入区 -->
+    <view class="card vcard">
+      <view class="v-field">
+        <input
+          class="v-input"
+          type="text"
+          maxlength="12"
+          placeholder="输入核销码"
+          placeholder-class="v-ph"
+          value="{{code}}"
+          bindinput="onCodeInput"
+        />
+        <view class="v-clear" wx:if="{{code}}" bindtap="onClear" hover-class="btn-hover">清空</view>
+      </view>
+      <view class="v-row">
+        <view class="v-scan" hover-class="btn-hover" bindtap="onScan">
+          <view class="ic ic-qrcode-outline v-scan-ic"></view>
+          <text>扫码</text>
+        </view>
+      </view>
+    </view>
+
+    <view
+      class="btn btn-block v-btn {{verifying ? 'v-btn-busy' : ''}}"
+      hover-class="btn-hover"
+      bindtap="onVerify"
+    >{{verifying ? '核销中…' : '确认核销'}}</view>
+
+    <!-- 结果 -->
+    <view class="vres {{result.ok ? 'vres-ok' : 'vres-fail'}}" wx:if="{{result}}">
+      <view class="vres-head">
+        <view class="vres-mark"></view>
+        <view class="vres-tt">
+          <text class="vres-t">{{result.ok ? '核销成功' : '核销未通过'}}</text>
+          <text class="vres-s">{{result.ok ? '已标记为已使用，请引导客人入园' : result.msg}}</text>
+        </view>
+      </view>
+
+      <view class="vres-body" wx:if="{{result.ok}}">
+        <view class="vr">
+          <text class="vr-k">体验包</text>
+          <text class="vr-v">{{result.expName}}</text>
+        </view>
+        <view class="vr">
+          <text class="vr-k">日期</text>
+          <text class="vr-v">{{result.dateLabel}} {{result.slotTime}}</text>
+        </view>
+        <view class="vr">
+          <text class="vr-k">人数</text>
+          <text class="vr-v vr-num">{{result.people}} 人</text>
+        </view>
+        <view class="vr">
+          <text class="vr-k">联系人</text>
+          <text class="vr-v" wx:if="{{result.contactName}}">{{result.contactName}}</text>
+        </view>
+        <view class="vr">
+          <text class="vr-k">预约号</text>
+          <text class="vr-v vr-num">{{result.bookingNo}}</text>
+        </view>
+      </view>
+
+      <view class="vres-foot">
+        <text class="vf-code">{{result.ticketCode}}</text>
+        <text class="vf-time">{{result.verifiedAt}}</text>
+      </view>
+    </view>
+
+    <view class="btn btn-ghost btn-block v-again" wx:if="{{result}}" hover-class="btn-hover" bindtap="onReset">继续核销下一位</view>
+
+    <!-- 操作说明 -->
+    <view class="how">
+      <view class="how-row">
+        <view class="how-dot"></view>
+        <text class="how-t">客人打开「我的预约 → 查看核销码」出示 8 位码，或由我们扫码。</text>
+      </view>
+      <view class="how-row">
+        <view class="how-dot"></view>
+        <text class="how-t">一码一用，核销后不可撤销；重复核销会提示已核销时间。</text>
+      </view>
+      <view class="how-row">
+        <view class="how-dot"></view>
+        <text class="how-t">未确认收款的预约无法核销，请引导客人联系客服确认收款。</text>
+      </view>
+      <view class="how-row">
+        <view class="how-dot"></view>
+        <text class="how-t">如遇网络异常，记录客人预约号（JQ-B 开头）后联系园区管理员补录。</text>
+      </view>
+    </view>
+
+  </view>
+
+</view>

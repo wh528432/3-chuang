@@ -1,0 +1,168 @@
+/* pages/pay-result/index.wxss */
+
+.res {
+  padding: 88rpx var(--page-x) 56rpx;
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-bottom: 2rpx solid var(--color-ink-line);
+}
+
+/* 印章式圆标 */
+.mark {
+  width: 148rpx;
+  height: 148rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2rpx solid var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.mark-wait {
+  border-color: var(--color-line-2);
+  background: var(--color-bg-deep);
+}
+
+/* 对勾：纯 CSS */
+.tick {
+  position: relative;
+  width: 44rpx;
+  height: 22rpx;
+  border-left: 6rpx solid var(--color-primary);
+  border-bottom: 6rpx solid var(--color-primary);
+  transform: rotate(-45deg) translate(4rpx, -6rpx);
+}
+
+/* 待支付：三点呼吸 */
+.wait {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.wait-dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: var(--color-muted-2);
+  animation: breathe 1.6s ease-in-out infinite;
+}
+.wait-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.wait-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.8);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.r-title {
+  margin-top: 40rpx;
+  font-family: var(--font-display);
+  font-size: 48rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  color: var(--color-text);
+}
+.r-en {
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  letter-spacing: 6rpx;
+  color: var(--color-muted-2);
+}
+.r-sub {
+  margin-top: 24rpx;
+  max-width: 520rpx;
+  text-align: center;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+/* 明细 */
+.block {
+  margin-top: 16rpx;
+  padding: 8rpx var(--page-x) 12rpx;
+  background: var(--color-surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  min-height: 88rpx;
+}
+.row + .row {
+  border-top: 2rpx solid var(--color-line);
+}
+.k {
+  flex: 0 0 auto;
+  font-size: 28rpx;
+  color: var(--color-muted);
+}
+.v {
+  flex: 1;
+  text-align: right;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.v-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.6rpx;
+}
+.v-sm {
+  font-size: 24rpx;
+  color: var(--color-text-2);
+}
+.row-p {
+  margin-left: auto;
+  font-size: 34rpx;
+}
+
+/* 按钮 */
+.acts {
+  display: flex;
+  gap: 24rpx;
+  padding: 48rpx var(--page-x) 0;
+}
+.acts .btn {
+  flex: 1;
+  padding: 0;
+}
+.acts-one {
+  padding-top: 24rpx;
+}
+/* 联系客服是 button（open-type=contact），去掉原生外观 */
+.act-contact {
+  margin: 0;
+  line-height: normal;
+  border: 2rpx solid var(--color-ink-line);
+}
+.act-contact::after {
+  border: 0;
+}
+
+.tips {
+  margin-top: 28rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--color-muted-2);
+}
+.foot-note {
+  margin-top: 56rpx;
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: var(--color-muted-2);
+}

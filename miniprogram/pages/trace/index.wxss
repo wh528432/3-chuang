@@ -1,0 +1,321 @@
+/* pages/trace/index.wxss */
+
+/* 二级页且带底部操作条 */
+.page-actionbar {
+  padding-bottom: 288rpx;
+}
+
+/* ---------- 溯源入口（没有码时的空态） ---------- */
+.search {
+  margin: 8rpx var(--page-x) 0;
+  padding: 56rpx 32rpx 40rpx;
+  text-align: center;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.sr-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 120rpx;
+  height: 120rpx;
+  margin: 0 auto;
+  border-radius: 50%;
+  color: var(--color-muted);
+  background: var(--color-surface-2);
+}
+.sr-mark .ic {
+  width: 56rpx;
+  height: 56rpx;
+}
+.sr-title {
+  display: block;
+  margin-top: 28rpx;
+  font-family: var(--font-display);
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: 1.2rpx;
+}
+.sr-sub {
+  display: block;
+  margin: 12rpx auto 0;
+  max-width: 500rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+.sr-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 36rpx;
+  padding: 0 0 0 28rpx;
+  border: 2rpx solid var(--color-line-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  box-sizing: border-box;
+}
+.sr-input {
+  flex: 1;
+  min-width: 0;
+  height: 88rpx;
+  font-size: 26rpx;
+  letter-spacing: 0.8rpx;
+}
+.sr-ph {
+  color: var(--color-muted-2);
+  font-size: 24rpx;
+}
+.sr-btn {
+  flex: 0 0 auto;
+  margin: 10rpx;
+}
+.sr-scan {
+  margin-top: 20rpx;
+}
+.sr-fail {
+  display: block;
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--color-danger);
+}
+
+/* ---------- 溯源码卡 ---------- */
+.trace-head {
+  margin: 8rpx var(--page-x) 0;
+  padding: 32rpx;
+  border-radius: var(--radius-md);
+  background: linear-gradient(140deg, #22493a 0%, #1a382c 100%);
+  color: #f2efe6;
+}
+.th-ok {
+  display: inline-flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: var(--radius-full);
+  background: rgba(242, 239, 230, 0.14);
+  font-size: 20rpx;
+  letter-spacing: 1.2rpx;
+}
+.th-ok-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: rgba(127, 191, 143, 0.95);
+}
+.th-code {
+  margin-top: 20rpx;
+  font-family: var(--font-num);
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 3.2rpx;
+  font-variant-numeric: tabular-nums;
+  color: #f6f1e4;
+}
+.th-prod {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: rgba(242, 239, 230, 0.76);
+  letter-spacing: 0.4rpx;
+}
+.th-meta {
+  display: flex;
+  gap: 32rpx;
+  margin-top: 24rpx;
+  padding-top: 22rpx;
+  border-top: 2rpx solid rgba(242, 239, 230, 0.16);
+}
+.th-m {
+  display: flex;
+  flex-direction: column;
+}
+.th-m-k {
+  font-size: 20rpx;
+  color: rgba(242, 239, 230, 0.66);
+  letter-spacing: 0.4rpx;
+}
+.th-m-v {
+  margin-top: 4rpx;
+  font-family: var(--font-num);
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #f2efe6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 区块头 ---------- */
+.sect-top {
+  padding-top: 12rpx;
+}
+.head-sm .h2 {
+  font-size: 32rpx;
+}
+
+/* ---------- 时间轴 ---------- */
+.timeline {
+  margin-top: 12rpx;
+  padding: 8rpx var(--page-x) 0;
+}
+.tl {
+  position: relative;
+  padding-left: 52rpx;
+  padding-bottom: 36rpx;
+}
+.tl::before {
+  content: "";
+  position: absolute;
+  left: 10rpx;
+  top: 28rpx;
+  bottom: -4rpx;
+  width: 2rpx;
+  background: var(--color-line-2);
+}
+.tl:last-child::before {
+  display: none;
+}
+.tl .dot {
+  position: absolute;
+  left: 0;
+  top: 8rpx;
+  width: 22rpx;
+  height: 22rpx;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--color-surface);
+  border: 3rpx solid var(--color-line-2);
+}
+.tl .dot-solid {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.tl .dot-ok {
+  background: var(--color-green);
+  border-color: var(--color-green);
+}
+.t-time {
+  display: block;
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  letter-spacing: 1.2rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.t-title {
+  margin-top: 6rpx;
+  font-family: var(--font-display);
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 0.8rpx;
+}
+.t-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+/* ---------- 产地 ---------- */
+.origin-card {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 16rpx;
+  padding: 24rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.oc-img {
+  flex: 0 0 184rpx;
+  height: 140rpx;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.oc-body {
+  flex: 1;
+  min-width: 0;
+}
+.oc-t {
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 0.4rpx;
+}
+.oc-d {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.7;
+  color: var(--color-muted);
+  white-space: pre-line;
+}
+
+/* ---------- 检测 ---------- */
+.check {
+  margin-top: 16rpx;
+  padding: 24rpx 28rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.c-row {
+  display: flex;
+  align-items: center;
+  min-height: 80rpx;
+  font-size: 24rpx;
+}
+.c-row + .c-row {
+  border-top: 2rpx solid var(--color-line);
+}
+.c-k {
+  color: var(--color-text-2);
+}
+.c-v {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: var(--color-green);
+  font-weight: 600;
+}
+.c-v::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 6rpx;
+  height: 12rpx;
+  margin-top: -4rpx;
+  border: 2rpx solid currentColor;
+  border-top: 0;
+  border-left: 0;
+  transform: rotate(45deg);
+}
+.c-v-muted {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+.c-v-muted::before {
+  content: "";
+  display: none;
+}
+
+.trace-note {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 20rpx;
+  line-height: 1.8;
+  color: var(--color-muted-2);
+  letter-spacing: 0.4rpx;
+}
+
+/* ---------- 操作条 ---------- */
+.act-gap {
+  gap: 16rpx;
+}
+.act-half {
+  flex: 1;
+  padding: 0;
+}

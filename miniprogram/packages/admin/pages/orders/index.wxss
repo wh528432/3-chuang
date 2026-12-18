@@ -1,0 +1,17 @@
+/* packages/admin/pages/orders/index.wxss */
+@import "../../admin.wxss";
+/* 待付款提示：客人还没付钱时不给确认收款入口 */
+.pay-hint {
+  flex: 1;
+  font-size: 21rpx;
+  color: var(--color-muted-2);
+  line-height: 1.5;
+}
+
+.act-sm {
+  height: 64rpx;
+  line-height: 64rpx;
+  padding: 0 22rpx;
+  font-size: 22rpx;
+  flex: 0 0 auto;
+}

@@ -1,0 +1,205 @@
+<!-- pages/member/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <text class="nav-title">我的</text>
+  </view>
+
+  <view class="page" style="padding-top:{{navTotal}}px;">
+
+    <!-- 云服务连不上时如实说明，而不是显示「未登录」 -->
+    <view class="cloud-err" wx:if="{{cloudError}}">
+      <view class="ce-main">
+        <text class="ce-t">云服务连接失败</text>
+        <text class="ce-s">{{cloudError}}</text>
+      </view>
+      <view class="ce-btn" bindtap="onRetryCloud" hover-class="btn-hover">重试</view>
+    </view>
+
+    <!-- 个人中心头：渐变头部 + 会员胶囊 + 成长条 + 4 列订单入口（角标为真实订单条数） -->
+    <view class="pf">
+
+      <view class="pf-top">
+        <!-- 微信头像授权：chooseAvatar 只能挂在 button 上，外层用定尺寸的方框约束圆角 -->
+        <view class="ua-wrap" style="width:88rpx;height:88rpx;">
+          <button class="ua-btn" style="width:88rpx;height:88rpx;padding:0;margin:0;" open-type="chooseAvatar" bindchooseavatar="onChooseAvatar">
+            <image class="ua-img" style="width:88rpx;height:88rpx;display:block;" src="{{user.avatar}}" mode="aspectFill" />
+          </button>
+          <view class="ua-cam" wx:if="{{!user.hasAvatar}}">
+            <view class="ic ic-user-outline"></view>
+          </view>
+        </view>
+
+        <view class="pf-info">
+          <view class="pf-row">
+            <!-- 微信昵称授权：type="nickname" 会自动带出微信昵称 -->
+            <input
+              class="pf-nick"
+              type="nickname"
+              value="{{user.name}}"
+              placeholder="点这里设置昵称"
+              placeholder-class="nick-ph"
+              bindblur="onNickname"
+              bindchange="onNickname"
+            />
+            <text class="pf-vip">{{card.level}}</text>
+          </view>
+
+          <view class="pf-lv" wx:if="{{loggedIn}}" bindtap="onCard" hover-class="pf-lv-hover">
+            <text class="pf-lv-n">{{card.growthText}}</text>
+            <view class="pf-bar">
+              <view class="pf-bar-in" style="transform:scaleX({{card.ratio}})"></view>
+            </view>
+            <text class="pf-lv-p">{{card.percent}}%</text>
+          </view>
+          <text class="pf-sub" wx:else>点头像或昵称即可修改</text>
+        </view>
+      </view>
+
+      <view class="pf-hd">
+        <text class="pf-hd-b">我的订单</text>
+        <view class="pf-hd-m" bindtap="goPage" data-url="/pages/order-list/index?status=all" hover-class="btn-hover">
+          <text>全部</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+
+      <view class="pf-grid">
+        <view
+          class="pf-it {{item.key === orderTap ? 'pf-it-on' : ''}}"
+          wx:for="{{orders}}"
+          wx:key="key"
+          data-status="{{item.status}}"
+          data-key="{{item.key}}"
+          bindtap="onOrder"
+          hover-class="pf-it-hover"
+        >
+          <view class="pf-ic">
+            <view class="ic {{item.icon}}"></view>
+            <text class="pf-bdg" wx:if="{{item.badge}}">{{item.badge}}</text>
+          </view>
+          <text class="pf-lb">{{item.label}}</text>
+        </view>
+      </view>
+
+    </view>
+
+    <!-- 会员卡：深金卡面 + 月/季方案切换（价格由门店运营配置，不写死金额） -->
+    <view class="vip">
+
+      <view class="vp-card {{vipTap ? 'vp-tap' : ''}}">
+        <view class="vp-top">
+          <view class="vp-brand">
+            <view class="ic ic-leaf-outline vp-brand-ic"></view>
+            <text class="vp-brand-t">积庆新茶 · {{vipPlanName}}</text>
+          </view>
+          <text class="vp-st">{{card.level}}</text>
+        </view>
+
+        <view class="vp-perks" wx:if="{{card.benefits.length}}">
+          <text class="vp-pk" wx:for="{{card.benefits}}" wx:key="*this">{{item}}</text>
+        </view>
+
+        <view class="vp-line" wx:if="{{vipPlan === 'month'}}">月卡 · 按月续费，权益当月生效</view>
+        <view class="vp-line" wx:else>季卡 · 一次办理 3 个月，权益连续生效</view>
+
+        <view class="vp-hint" wx:if="{{card.hint}}">{{card.hint}}</view>
+      </view>
+
+      <view class="vp-ft">
+        <view class="vp-plans">
+          <view
+            class="vp-pl {{vipPlan === 'month' ? 'vp-pl-on' : ''}}"
+            data-plan="month"
+            bindtap="onVipPlan"
+            hover-class="vp-pl-hover"
+          >
+            <text class="vp-pl-t">月卡</text>
+            <text class="vp-pl-b">价格 · 运营配置</text>
+          </view>
+          <view
+            class="vp-pl {{vipPlan === 'quarter' ? 'vp-pl-on' : ''}}"
+            data-plan="quarter"
+            bindtap="onVipPlan"
+            hover-class="vp-pl-hover"
+          >
+            <text class="vp-pl-t">季卡</text>
+            <text class="vp-pl-b">价格 · 运营配置</text>
+          </view>
+        </view>
+
+        <view class="vp-cta" bindtap="onVipOpen" hover-class="vp-cta-hover">到店开卡</view>
+      </view>
+
+      <view class="vp-note">会员卡售价与开卡由门店运营配置，线上暂不收款</view>
+
+    </view>
+
+    <!-- 资产 -->
+    <view class="assets">
+      <view
+        class="asset"
+        wx:for="{{assets}}"
+        wx:key="key"
+        data-url="{{item.url}}"
+        bindtap="goPage"
+        hover-class="order-hover"
+      >
+        <view class="a-n {{item.text ? 'a-n-t' : ''}}">{{item.n}}<text class="a-n-u" wx:if="{{item.unit}}">{{item.unit}}</text></view>
+        <text class="a-l">{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- 列表 -->
+    <view class="rows">
+      <view
+        class="row"
+        wx:for="{{rows}}"
+        wx:key="key"
+        data-url="{{item.url}}"
+        bindtap="goPage"
+        hover-class="row-hover"
+      >
+        <view class="ic {{item.icon}} row-ico"></view>
+        <text class="row-t">{{item.title}}</text>
+        <view class="row-r">
+          <text>{{item.right}}</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+
+      <!-- 仅管理员可见：运营管理（进分包） -->
+      <view class="row" wx:if="{{isAdmin}}" bindtap="onAdmin" hover-class="row-hover">
+        <view class="ic ic-gift-outline row-ico"></view>
+        <text class="row-t">运营管理</text>
+        <view class="row-r">
+          <text>订单 · 库存 · 审核</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 会员等级 -->
+    <view class="sect sect-top">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">会员等级</text>
+          <text class="h-en">Membership</text>
+        </view>
+      </view>
+    </view>
+
+    <scroll-view class="levels" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="levels-inner">
+        <view class="lv {{item.on ? 'lv-on' : ''}}" wx:for="{{levels}}" wx:key="name">
+          <view class="l-n">{{item.name}}</view>
+          <text class="l-c">{{item.desc}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+
+  </view>
+
+</view>

@@ -1,0 +1,136 @@
+<!-- pages/product/index.wxml -->
+<view class="screen" wx:if="{{product}}">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">商品详情</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:220rpx;">
+
+    <view class="gallery">
+      <image class="img-cover" src="{{product.image}}" mode="aspectFill" />
+      <view class="g-count" wx:if="{{(product.images && product.images.length > 1)}}">1 / {{product.images.length}}</view>
+    </view>
+
+    <view class="head">
+      <view class="price-row">
+        <view class="price price-xl"><text class="rmb">¥</text><text>{{product.price}}</text></view>
+        <text class="price-was" wx:if="{{product.marketPrice}}">¥{{product.marketPrice}}</text>
+        <view class="tag tag-gold head-vip" wx:if="{{memberLabel}}">{{memberLabel}}</view>
+      </view>
+      <view class="head-tags">
+        <view class="tag" wx:for="{{product.tags}}" wx:key="*this">{{item}}</view>
+      </view>
+      <text class="head-title">{{product.name}}</text>
+      <text class="head-sub">{{product.sub}} · {{product.unit}}</text>
+      <view class="promise">
+        <text class="pr-item">7 天无理由</text>
+        <text class="pr-item">顺丰包邮</text>
+        <text class="pr-item">破损先行赔付</text>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="row">
+        <text class="k">已选</text>
+        <text class="v">{{product.specs[0].name}} · {{qty}} 件</text>
+        <text class="r">修改</text>
+      </view>
+      <view class="row row-qty">
+        <text class="k">数量</text>
+        <text class="qty-note {{soldOut || limWarn ? 'is-warn' : ''}}">{{qtyNote}}</text>
+        <view class="ns-box {{shakeCls}}">
+          <view
+            class="ns-btn {{qty <= 1 || soldOut ? 'off' : ''}}"
+            data-step="-1"
+            bindtouchstart="onQtyStart"
+            bindtouchend="onQtyEnd"
+            bindtouchcancel="onQtyEnd"
+            bindtap="onQtyTap"
+            bindlongpress="onQtyHold"
+          >−</view>
+          <view class="ns-num">
+            <view class="ns-d {{rollOutCls}}">{{qtyPrev}}</view>
+            <view class="ns-d {{rollInCls}}">{{qty}}</view>
+          </view>
+          <view
+            class="ns-btn plus {{qty >= maxQty || soldOut ? 'off' : ''}}"
+            data-step="1"
+            bindtouchstart="onQtyStart"
+            bindtouchend="onQtyEnd"
+            bindtouchcancel="onQtyEnd"
+            bindtap="onQtyTap"
+            bindlongpress="onQtyHold"
+          >+</view>
+        </view>
+      </view>
+      <view class="row">
+        <text class="k">配送</text>
+        <text class="v v-sm">广东清远英德发货 · 48 小时内</text>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="block-title">冲泡参数 <text class="block-en">HOW TO BREW</text></view>
+      <view class="brew">
+        <view class="b">
+          <view class="b-n">{{product.brew && product.brew.cold !== '—' ? '3' : '8'}}<text class="b-u">{{product.brew && product.brew.cold !== '—' ? '分钟' : '秒'}}</text></view>
+          <view class="b-l">出汤时间</view>
+        </view>
+        <view class="b">
+          <view class="b-n">{{product.brew ? product.brew.water : '500ml'}}</view>
+          <view class="b-l">用水量</view>
+        </view>
+        <view class="b">
+          <view class="b-n">{{product.brew ? product.brew.hot : '90℃'}}</view>
+          <view class="b-l">热泡水温</view>
+        </view>
+        <view class="b">
+          <view class="b-n">{{product.brew ? product.brew.times : '2 泡'}}</view>
+          <view class="b-l">可续泡</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="row" bindtap="onTrace">
+        <text class="k">溯源</text>
+        <text class="v v-sm">扫描包装上的溯源码，查看本批茶园、加工与检测记录</text>
+        <view class="ic ic-qrcode-outline r-ico"></view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="block-title">这一袋从哪来 <text class="block-en">ORIGIN</text></view>
+      <view class="origin">
+        <image class="origin-img" src="/images/tea-field.jpg" mode="aspectFill" />
+        <view class="origin-txt">
+          <text class="origin-t">英德积庆里 · 3 号坡</text>
+          <text class="origin-d">喀斯特红壤，年均 20.9℃，一芽一叶手采，当日入厂萎凋。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="block">
+      <view class="block-title">商品说明 <text class="block-en">DETAIL</text></view>
+      <text class="desc">{{product.desc}}</text>
+    </view>
+  </view>
+
+  <view class="actionbar">
+    <view class="ico-btn" bindtap="onTrace">
+      <view class="ic ic-qrcode-outline"></view>
+      <text>溯源</text>
+    </view>
+    <view class="ico-btn" bindtap="onCart">
+      <view class="ic ic-shopping-cart-outline"></view>
+      <text>购物车</text>
+    </view>
+    <view class="btn btn-ghost act {{soldOut ? 'act-off' : ''}}" hover-class="btn-hover" bindtap="onAddCart">加入购物车</view>
+    <view class="btn act {{soldOut ? 'act-off' : ''}}" hover-class="btn-hover" bindtap="onBuy">{{soldOut ? '暂时售罄' : '立即购买'}}</view>
+  </view>
+
+</view>

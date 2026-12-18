@@ -1,0 +1,72 @@
+<!-- packages/admin/pages/b2b/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">B 端询价</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <scroll-view class="chips" scroll-x show-scrollbar="{{false}}">
+      <view class="chips-inner">
+        <view
+          class="chip {{tab === item.key ? 'chip-on' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onTab"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="list" wx:if="{{list.length}}">
+      <view class="lcard" wx:for="{{list}}" wx:key="_id">
+        <view class="lc-head">
+          <text class="lc-no">{{item.inquiryNo}} · {{item.type}}</text>
+          <text class="st st-{{item.tone}}">{{item.statusText}}</text>
+        </view>
+
+        <view class="lc-body">
+          <view class="lc-main">
+            <text class="lc-title">{{item.company}}</text>
+            <text class="lc-meta">{{item.contact}} · {{item.phone}}</text>
+            <text class="lc-meta-2">{{item.createdAtText}}</text>
+          </view>
+        </view>
+
+        <view class="quote-row" wx:if="{{item.qty}}">
+          <text class="quote-k">需求量</text>
+          <text class="quote-v">{{item.qty}}</text>
+        </view>
+        <view class="quote-row" wx:if="{{item.demand}}">
+          <text class="quote-k">需求</text>
+          <text class="quote-v">{{item.demand}}</text>
+        </view>
+
+        <view class="acts">
+          <view class="act act-line act-sm" data-phone="{{item.phone}}" catchtap="onCall" hover-class="btn-hover">拨号</view>
+          <view
+            class="act act-primary act-sm"
+            wx:if="{{item.status !== 'FOLLOWED'}}"
+            data-id="{{item._id}}"
+            catchtap="onFollow"
+            hover-class="btn-hover"
+          >标记已跟进</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-ring"><view class="ic ic-users-outline"></view></view>
+      <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 询 价 单'}}</view>
+      <view class="empty-d">{{offline ? '云函数未部署或网络不可用，询价数据不可用' : 'B 端客户提交后会出现在这里'}}</view>
+    </view>
+
+    <view class="list-end" wx:if="{{list.length && !hasMore}}">已 显 示 全 部</view>
+
+  </view>
+
+</view>

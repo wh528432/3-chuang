@@ -1,0 +1,78 @@
+<!-- pages/points-detail/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">积分明细</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 积分总览 -->
+    <view class="head">
+      <view class="hd-top">
+        <text class="hd-l">可 用 积 分</text>
+        <text class="hd-rule">有效期 12 个月</text>
+      </view>
+      <view class="hd-n">{{pointsText}}<text class="hd-u" wx:if="{{loaded}}">分</text></view>
+      <view class="hd-exp" wx:if="{{loaded && expiring > 0}}">
+        <view class="hd-dot"></view>
+        <text>本月底过期 {{expiring}} 分，记得先用</text>
+      </view>
+      <view class="hd-exp hd-exp-off" wx:elif="{{loaded}}">
+        <view class="hd-dot hd-dot-off"></view>
+        <text>本月暂无过期积分</text>
+      </view>
+    </view>
+
+    <!-- 筛选 -->
+    <view class="filters">
+      <view
+        class="fl {{filter === item.key ? 'fl-on' : ''}}"
+        wx:for="{{filters}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onFilter"
+      >{{item.name}}</view>
+    </view>
+
+    <!-- 加载骨架 -->
+    <view class="sk" wx:if="{{loading && !logs.length}}">
+      <view class="sk-row" wx:for="{{[1,2,3,4]}}" wx:key="*this">
+        <view class="skeleton sk-ic"></view>
+        <view class="sk-mid">
+          <view class="skeleton sk-l1"></view>
+          <view class="skeleton sk-l2"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 流水 -->
+    <view class="logs" wx:if="{{logs.length}}">
+      <view class="log" wx:for="{{logs}}" wx:key="_id">
+        <view class="lg-ic"><view class="ic {{item.icon}}"></view></view>
+        <view class="lg-main">
+          <text class="lg-r">{{item.reason}}</text>
+          <text class="lg-t">{{item.timeText}}</text>
+        </view>
+        <text class="lg-a {{item.type === 'earn' ? 'lg-pos' : 'lg-neg'}}">{{item.sign}}{{item.amountText}}</text>
+      </view>
+    </view>
+
+    <view class="more" wx:if="{{logs.length}}">{{hasMore ? '上拉加载更多' : '没有更多了'}}</view>
+
+    <!-- 空态 -->
+    <view class="empty-box" wx:if="{{!logs.length && !loading}}">
+      <view class="empty-ic"><view class="ic ic-leaf-outline"></view></view>
+      <text class="empty-t">{{filter === 'spend' ? '还没有消耗记录' : '还没有积分记录'}}</text>
+      <text class="empty-s">消费、每日签到、邀请好友都能攒积分</text>
+      <view class="btn btn-ghost empty-btn" bindtap="goMall" hover-class="btn-hover">去积分好礼看看</view>
+    </view>
+
+    <view class="foot-note">积分不可转让 · 过期不可恢复</view>
+
+  </view>
+
+</view>

@@ -1,0 +1,215 @@
+// cloudfunctions/user/index.js
+// 用户域：静默登录 / 会员等级 / 成长值 / 签到
+const cloud = require('wx-server-sdk')
+cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
+
+const db = cloud.database()
+
+// 集合未创建时给一句能照做的提示，而不是「服务异常」
+function isNoCollection(err) {
+  const code = err && (err.errCode || err.code)
+  const msg = String((err && (err.errMsg || err.message)) || '')
+  return code === -502005 || /collection.*not exist|Db or Table not exist/i.test(msg)
+}
+const NO_DB_TIP = '数据库集合尚未创建：请打开「我的 → 连接诊断」点「一键初始化」'
+
+const _ = db.command
+const USERS = 'users'
+
+// 会员等级与权益（策划书 表 3-1）
+const LEVELS = [
+  { key: 'normal', name: '普通会员', min: 0, discount: 1, rights: ['消费 1 元 = 1 积分', '新品优先尝鲜', '生日月双倍积分'] },
+  { key: 'silver', name: '银卡会员', min: 500, discount: 0.95, rights: ['正价 9.5 折', '生日茶礼', '茶园体验券 ×1/年'] },
+  { key: 'gold', name: '金卡会员', min: 2000, discount: 0.9, rights: ['正价 9 折', '专属客服', '体验券 ×2/年'] },
+  // 核心会员是邀请制，没有自动升级门槛（之前用 9999999 当占位，会把假数字漏到界面上）
+  { key: 'core', name: '核心会员', min: null, invite: true, discount: 0.9, rights: ['专属拼配与包装', '24 小时客服', '年度私享会'] }
+]
+
+function resolveLevel(totalSpent) {
+  // 只按「有自动门槛」的等级算升级，
+  // 邀请制等级（核心会员）不参与计算，避免把占位数字当成真实差额
+  const auto = LEVELS.filter((l) => typeof l.min === 'number')
+  let cur = auto[0]
+  for (const lv of auto) {
+    if (totalSpent >= lv.min) cur = lv
+  }
+  const idx = auto.findIndex((l) => l.key === cur.key)
+  const next = auto[idx + 1] || null
+  const invite = LEVELS.filter((l) => l.invite && l.min === null)[0] || null
+
+  const percent = next
+    ? Math.max(0, Math.min(100, Math.round(((totalSpent - cur.min) / (next.min - cur.min)) * 100)))
+    : 100
+
+  let hint = '已达成最高等级'
+  if (next) {
+    hint = `再消费 ¥${Math.max(0, next.min - totalSpent)} 升${next.name}，享正价 ${next.discount * 10} 折`
+  } else if (invite) {
+    hint = `${invite.name}为邀请制，由门店邀约开通`
+  }
+
+  return {
+    levelKey: cur.key,
+    levelName: cur.name,
+    discount: cur.discount,
+    rights: cur.rights,
+    nextLevelName: next ? next.name : '',
+    gap: next ? Math.max(0, next.min - totalSpent) : 0,
+    percent,
+    hint
+  }
+}
+
+async function getOrCreateUser(openid) {
+  const res = await db.collection(USERS).where({ openid }).limit(1).get()
+  if (res.data && res.data.length) return res.data[0]
+
+  const now = Date.now()
+  const doc = {
+    openid,
+    nickName: '',
+    avatarUrl: '',
+    phone: '',
+    totalSpent: 0,
+    points: 0,
+    growth: 0,
+    levelKey: 'normal',
+    inviteBy: '',
+    signInDate: '',
+    signInStreak: 0,
+    createdAt: now,
+    updatedAt: now
+  }
+  const add = await db.collection(USERS).add({ data: doc })
+  return Object.assign({ _id: add._id }, doc)
+}
+
+exports.main = async (event) => {
+  const { OPENID } = cloud.getWXContext()
+  if (!OPENID) return { ok: false, msg: '无法获取用户身份' }
+  const action = event.action || 'login'
+
+  try {
+    if (action === 'login') {
+      const user = await getOrCreateUser(OPENID)
+      const lv = resolveLevel(user.totalSpent || 0)
+
+      // 等级变更时回写
+      if (lv.levelKey !== user.levelKey) {
+        await db.collection(USERS).doc(user._id).update({
+          data: { levelKey: lv.levelKey, updatedAt: Date.now() }
+        })
+      }
+
+      return {
+        ok: true,
+        data: {
+          token: '',
+          user: {
+            openid: OPENID,
+            nickName: user.nickName,
+            avatarUrl: user.avatarUrl,
+            points: user.points,
+            totalSpent: user.totalSpent
+          },
+          member: {
+            levelKey: lv.levelKey,
+            levelName: lv.levelName,
+            discount: lv.discount,
+            rights: lv.rights,
+            points: user.points,
+            growth: Math.round(user.totalSpent),
+            percent: lv.percent,
+            gap: lv.gap,
+            hint: lv.hint
+          }
+        }
+      }
+    }
+
+    // 头像内联存储：云存储未开通（STORAGE_BUCKET_NOT_FOUND）时的最后一条路。
+    // 客户端先把头像压到 96px、转 base64 传上来，这里直接存成 data URI，
+    // 不经过云存储也能在所有页面正常显示。
+    if (action === 'saveAvatarInline') {
+      const b64 = String(event.base64 || '')
+      if (!b64) return { ok: false, msg: '缺少图片数据' }
+      if (b64.length > 600 * 1024) return { ok: false, msg: '图片过大，请换一张或稍后开启云存储' }
+      const user = await getOrCreateUser(OPENID)
+      const dataUri = 'data:image/jpeg;base64,' + b64
+      await db.collection(USERS).doc(user._id).update({
+        data: { avatarUrl: dataUri, avatarInline: true, updatedAt: Date.now() }
+      })
+      return { ok: true, data: { avatarUrl: dataUri, inline: true } }
+    }
+
+    // 头像兜底上传：客户端 wx.cloud.uploadFile 失败时，把 base64 传上来由云函数写云存储
+    // （开发者工具 / 部分安卓机上 chooseAvatar 的临时路径无法直接 uploadFile，走这条路一定能成）
+    if (action === 'saveAvatar') {
+      const b64 = String(event.base64 || '')
+      if (!b64) return { ok: false, msg: '缺少图片数据' }
+      if (b64.length > 3 * 1024 * 1024) return { ok: false, msg: '图片太大，请换一张' }
+      const user = await getOrCreateUser(OPENID)
+      let buf
+      try {
+        buf = Buffer.from(b64, 'base64')
+      } catch (e) {
+        return { ok: false, msg: '图片数据解析失败' }
+      }
+      const ext = /png/i.test(event.ext || '') ? 'png' : 'jpg'
+      let up
+      try {
+        up = await cloud.uploadFile({
+          cloudPath: `avatars/${OPENID}-${Date.now()}.${ext}`,
+          fileContent: buf
+        })
+      } catch (e) {
+        return { ok: false, msg: '云存储写入失败：' + ((e && e.message) || '') }
+      }
+      const fileID = up && up.fileID
+      if (!fileID) return { ok: false, msg: '云存储未返回 fileID' }
+      await db.collection(USERS).doc(user._id).update({
+        data: { avatarUrl: fileID, updatedAt: Date.now() }
+      })
+      return { ok: true, data: { avatarUrl: fileID } }
+    }
+
+    if (action === 'profile') {
+      const user = await getOrCreateUser(OPENID)
+      const data = {}
+      if (event.nickName) data.nickName = String(event.nickName).slice(0, 24)
+      if (event.avatarUrl) data.avatarUrl = String(event.avatarUrl)
+      if (event.phone) data.phone = String(event.phone).slice(0, 20)
+      data.updatedAt = Date.now()
+      await db.collection(USERS).doc(user._id).update({ data })
+      return { ok: true, data: true }
+    }
+
+    if (action === 'signin') {
+      const user = await getOrCreateUser(OPENID)
+      const today = new Date().toISOString().slice(0, 10)
+      if (user.signInDate === today) {
+        return { ok: false, msg: '今天已经签过了' }
+      }
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
+      const streak = user.signInDate === yesterday ? (user.signInStreak || 0) + 1 : 1
+      const today2 = Number(today.replace(/-/g, ''))
+      const gift = Number(String(today2).slice(-2)) % 7 === 0 ? 20 : 10
+
+      await db.collection(USERS).doc(user._id).update({
+        data: {
+          signInDate: today,
+          signInStreak: streak,
+          points: _.inc(gift),
+          updatedAt: Date.now()
+        }
+      })
+      return { ok: true, data: { gift, streak, points: (user.points || 0) + gift } }
+    }
+
+    return { ok: false, msg: '不支持的操作：' + action }
+  } catch (err) {
+    console.error('[user] error', err)
+    if (isNoCollection(err)) return { ok: false, msg: NO_DB_TIP }
+    return { ok: false, msg: '服务异常，请稍后重试' }
+  }
+}

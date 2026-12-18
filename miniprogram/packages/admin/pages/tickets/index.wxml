@@ -1,0 +1,62 @@
+<!-- 售后工单 -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">售后工单</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="seg">
+      <view class="seg-i {{tab === item.key ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">{{item.name}}</view>
+    </view>
+
+    <view class="tk" wx:for="{{list}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpen" hover-class="btn-hover">
+      <view class="tk-hd">
+        <text class="tk-sub">{{item.subject}}</text>
+        <text class="tk-st tk-st-{{item.status}}">{{item.statusText}}</text>
+        <view class="tk-badge" wx:if="{{item.unread}}">{{item.unread}}</view>
+      </view>
+      <text class="tk-last">{{item.lastText}}</text>
+      <view class="tk-ft">
+        <text class="tk-no">{{item.ticketNo}}{{item.orderNo ? ' · ' + item.orderNo : ''}}</text>
+        <text class="tk-time">{{item.updatedAtText}}</text>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-t">没有工单</view>
+      <view class="empty-d">用户在小程序「售后客服」里点「转人工」后会出现在这里</view>
+    </view>
+
+    <view class="bottom-gap"></view>
+  </view>
+
+  <view class="mask" wx:if="{{open}}" bindtap="onClose"></view>
+  <view class="sheet" wx:if="{{open}}">
+    <view class="sheet-h">
+      <view class="sheet-t">
+        <text class="sheet-title">{{detail.subject}}</text>
+        <text class="sheet-no">{{detail.ticketNo}} · {{detail.statusText}}</text>
+      </view>
+      <view class="sheet-x" bindtap="onClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+    <scroll-view class="msgs" scroll-y scroll-into-view="{{scrollTo}}">
+      <view class="msg {{item.role}}" wx:for="{{messages}}" wx:key="id" id="m{{index}}">
+        <text class="msg-t">{{item.text}}</text>
+      </view>
+    </scroll-view>
+    <view class="reply" wx:if="{{detail.status !== 'closed'}}">
+      <input class="ipt" value="{{draft}}" placeholder="回复用户…" placeholder-class="ipt-ph" bindinput="onInput" confirm-type="send" bindconfirm="onReply" />
+      <view class="btn-send {{draft ? '' : 'is-off'}}" bindtap="onReply" hover-class="btn-hover">发送</view>
+    </view>
+    <view class="closed" wx:else>工单已关闭</view>
+    <view class="close-row" wx:if="{{detail.status !== 'closed'}}">
+      <view class="btn-ghost" bindtap="onCloseTicket" hover-class="btn-hover">关闭工单</view>
+    </view>
+  </view>
+
+</view>

@@ -1,0 +1,152 @@
+<!-- packages/admin/pages/sessions/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">{{navTitle}}</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="seg" wx:if="{{!only}}">
+      <view
+        class="seg-i {{tab === item.key ? 'on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTab"
+      >{{item.name}}</view>
+    </view>
+
+    <!-- 档期 -->
+    <block wx:if="{{tab === 'session'}}">
+      <view class="list" wx:if="{{days.length}}">
+        <view class="day {{item.closed ? 'day-closed' : ''}}" wx:for="{{days}}" wx:key="date">
+          <view class="day-head">
+            <view class="day-date">
+              <text class="day-d">{{item.label}}</text>
+              <text class="day-w">{{item.week}}</text>
+              <text class="day-w">已订 {{item.bookedTotal}} / {{item.capacityTotal}}</text>
+            </view>
+            <view class="day-close">
+              <text>{{item.closed ? '闭园' : '开放'}}</text>
+              <view class="tg-wrap day-tg" data-date="{{item.date}}" catchtap="onCloseDay">
+                <view class="tg {{item.closed ? '' : 'on'}}"></view>
+              </view>
+            </view>
+          </view>
+
+          <view class="slot" wx:for="{{item.slots}}" wx:for-item="slot" wx:key="time">
+            <text class="slot-t">{{slot.time}}</text>
+            <view class="slot-num">
+              <text>已订 </text>
+              <text class="slot-num-strong">{{slot.booked}}</text>
+              <text> / 容量 </text>
+              <text class="slot-num-strong">{{slot.capacity}}</text>
+              <text> · 余 {{slot.left}}</text>
+            </view>
+            <view
+              class="step {{slot.capacity <= slot.booked ? 'step-off' : ''}}"
+              data-date="{{item.date}}"
+              data-time="{{slot.time}}"
+              data-delta="-1"
+              catchtap="onStep"
+              hover-class="btn-hover"
+            >-</view>
+            <view
+              class="step"
+              data-date="{{item.date}}"
+              data-time="{{slot.time}}"
+              data-delta="1"
+              catchtap="onStep"
+              hover-class="btn-hover"
+            >+</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!days.length && !loading}}">
+        <view class="empty-ring"><view class="ic ic-calendar-outline"></view></view>
+        <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 档 期'}}</view>
+        <view class="empty-d">{{offline ? '云函数未部署或网络不可用，档期数据不可用' : '体验档期集合还没有数据'}}</view>
+      </view>
+    </block>
+
+    <!-- 预约核销 -->
+    <block wx:else>
+      <scroll-view class="chips" scroll-x show-scrollbar="{{false}}">
+        <view class="chips-inner">
+          <view
+            class="chip {{bookingTab === item.key ? 'chip-on' : ''}}"
+            wx:for="{{bookingTabs}}"
+            wx:key="key"
+            data-key="{{item.key}}"
+            bindtap="onBookingTab"
+          >{{item.name}}</view>
+        </view>
+      </scroll-view>
+
+      <view class="verify-bar">
+        <view class="act act-primary" bindtap="onVerifyOpen" hover-class="btn-hover">输入核销码核销</view>
+      </view>
+
+      <view class="list" wx:if="{{bookings.length}}">
+        <view class="lcard" wx:for="{{bookings}}" wx:key="_id">
+          <view class="lc-head">
+            <text class="lc-no">{{item.bookingNo}}</text>
+            <text class="st st-{{item.tone}}">{{item.statusText}}</text>
+          </view>
+
+          <view class="lc-body">
+            <view class="lc-main">
+              <text class="lc-title">{{item.expName}}</text>
+              <text class="lc-meta">{{item.date}} {{item.slotTime}} · {{item.people}} 人</text>
+              <text class="lc-meta-2">{{item.contactText}}</text>
+            </view>
+            <view class="lc-money"><text class="rmb">¥</text><text>{{item.amountText}}</text></view>
+          </view>
+
+          <view class="lc-foot">
+            <text class="lc-foot-k">核销码</text>
+            <text class="lc-foot-k ticket">{{item.ticketCode || '确认收款后生成'}}</text>
+          </view>
+
+          <view class="acts" wx:if="{{item.canConfirmPaid || item.canVerify}}">
+            <view class="act act-line act-sm" wx:if="{{item.canVerify}}" data-code="{{item.ticketCode}}" catchtap="onVerifyCard" hover-class="btn-hover">核销这一笔</view>
+            <view class="act act-primary act-sm" wx:if="{{item.canConfirmPaid}}" data-id="{{item._id}}" catchtap="onConfirmBookingPaid" hover-class="btn-hover">确认收款</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!bookings.length && !loading}}">
+        <view class="empty-ring"><view class="ic ic-qrcode-outline"></view></view>
+        <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 预 约'}}</view>
+        <view class="empty-d">{{offline ? '云函数未部署或网络不可用，预约数据不可用' : '当前筛选下没有预约记录'}}</view>
+      </view>
+    </block>
+
+  </view>
+
+  <!-- 核销弹层 -->
+  <view class="mask" wx:if="{{verifyOpen}}" bindtap="onVerifyClose"></view>
+  <view class="sheet" wx:if="{{verifyOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">输入核销码</text>
+      <view class="sheet-x" bindtap="onVerifyClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">核销码</text>
+        <input class="field-ipt" value="{{verifyCode}}" placeholder="如 3YZQ4UHZ" placeholder-class="field-ph" bindinput="onVerifyInput" />
+      </view>
+      <text class="verify-err" wx:if="{{verifyErr}}">{{verifyErr}}</text>
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onVerifyClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onVerifySubmit" hover-class="btn-hover">确认核销</view>
+      </view>
+    </view>
+  </view>
+
+</view>

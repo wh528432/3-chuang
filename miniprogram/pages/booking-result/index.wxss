@@ -1,0 +1,191 @@
+/* pages/booking-result/index.wxss */
+
+/* ---------- 成功标识 ---------- */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx var(--page-x) 8rpx;
+}
+.ok-mark {
+  position: relative;
+  width: 132rpx;
+  height: 132rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 14rpx var(--color-primary-soft);
+}
+.ok-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 26rpx;
+  height: 52rpx;
+  box-sizing: border-box;
+  border-right: 7rpx solid var(--color-primary-ink);
+  border-bottom: 7rpx solid var(--color-primary-ink);
+  transform: translate(-50%, -55%) rotate(45deg);
+}
+.done-title {
+  margin-top: 40rpx;
+  font-family: var(--font-display);
+  font-size: 48rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+  color: var(--color-text);
+}
+.done-sub {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.8rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 预约卡 ---------- */
+.ticket {
+  margin: 40rpx var(--page-x) 0;
+  padding: 0 28rpx;
+}
+.tc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 26rpx 0 20rpx;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.tc-no {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.tc-no-k {
+  font-size: 20rpx;
+  letter-spacing: 1.2rpx;
+  color: var(--color-muted-2);
+}
+.tc-no-v {
+  margin-top: 6rpx;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1.2rpx;
+  color: var(--color-text);
+}
+
+/* ---------- 核销码 ---------- */
+.code-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 32rpx 0 30rpx;
+  border-bottom: 2rpx dashed var(--color-line-2);
+}
+.cb-label {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--color-muted-2);
+}
+.cb-code {
+  margin-top: 16rpx;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 56rpx;
+  font-weight: 600;
+  letter-spacing: 9rpx;
+  padding-left: 9rpx;
+  line-height: 1.2;
+  color: var(--color-primary);
+}
+.cb-hint {
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+  text-align: center;
+}
+
+/* ---------- 明细 ---------- */
+.kv {
+  padding: 8rpx 0 24rpx;
+}
+.kv-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 18rpx 0;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.kv-row:last-child {
+  border-bottom: 0;
+  padding-bottom: 8rpx;
+}
+.kv-k {
+  flex: 0 0 auto;
+  font-size: 24rpx;
+  color: var(--color-muted);
+  letter-spacing: 0.4rpx;
+}
+.kv-v {
+  font-size: 28rpx;
+  color: var(--color-text);
+  text-align: right;
+}
+.kv-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.kv-price {
+  font-size: 32rpx;
+}
+
+/* ---------- 提示 ---------- */
+.notes {
+  margin: 28rpx var(--page-x) 0;
+  padding: 24rpx 26rpx;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+}
+.note-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 8rpx 0;
+}
+.note-dot {
+  flex: 0 0 auto;
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 16rpx;
+  border-radius: 50%;
+  background: var(--color-gold);
+}
+.note-t {
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+
+/* ---------- 按钮 ---------- */
+.acts {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  padding: 40rpx var(--page-x) 0;
+}
+.act-ghost {
+  background: var(--color-surface);
+}
+
+.cb-wait {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--color-muted);
+}

@@ -1,0 +1,9 @@
+/* packages/admin/pages/index/index.wxss */
+@import "../../admin.wxss";
+
+.loading-tip {
+  padding: 0 var(--page-x);
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-muted-2);
+}

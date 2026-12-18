@@ -1,0 +1,83 @@
+/* pages/privacy/index.wxss */
+
+.head {
+  padding: 24rpx var(--page-x) 32rpx;
+}
+.head-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+}
+.head-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-muted-2);
+}
+.head-p {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  line-height: 1.8;
+  color: var(--color-text-2);
+}
+
+.list {
+  margin: 0 var(--page-x);
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: 0 28rpx;
+}
+.item {
+  padding: 28rpx 0;
+}
+.item + .item {
+  border-top: 2rpx solid var(--color-line);
+}
+.item-t {
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 0.6rpx;
+}
+.item-d {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 25rpx;
+  line-height: 1.8;
+  color: var(--color-muted);
+}
+
+.block {
+  margin: 24rpx var(--page-x) 0;
+  padding: 28rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.block-t {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.block-p {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 25rpx;
+  line-height: 1.8;
+  color: var(--color-text-2);
+}
+
+.foot-note {
+  padding: 48rpx var(--page-x) 32rpx;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20rpx;
+  letter-spacing: 4.4rpx;
+  color: var(--color-muted-2);
+}

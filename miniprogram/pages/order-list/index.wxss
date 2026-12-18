@@ -1,0 +1,251 @@
+/* pages/order-list/index.wxss */
+
+/* ---------- 状态筛选 ---------- */
+.tabs {
+  display: flex;
+  align-items: stretch;
+  background: var(--color-surface);
+  border-bottom: 2rpx solid var(--color-line);
+}
+.tab {
+  flex: 1;
+  min-width: 0;
+  height: 96rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  font-size: 26rpx;
+  color: var(--color-muted);
+  letter-spacing: 0.5rpx;
+}
+.tab-on {
+  font-family: var(--font-display);
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.tab-line {
+  width: 40rpx;
+  height: 4rpx;
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+}
+
+/* ---------- 订单卡 ---------- */
+.list {
+  padding: 8rpx var(--page-x) 0;
+}
+.ocard {
+  margin-top: 20rpx;
+  padding: 24rpx 24rpx 20rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.ocard-hover {
+  background: var(--color-surface-2);
+}
+.oc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-bottom: 20rpx;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.oc-no {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 22rpx;
+  letter-spacing: 0.6rpx;
+  color: var(--color-muted);
+}
+.oc-status {
+  flex: 0 0 auto;
+  font-size: 24rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-muted);
+}
+.st-PENDING {
+  color: var(--color-primary);
+}
+.st-PAID {
+  color: var(--color-text-2);
+}
+.st-SHIPPED {
+  color: var(--color-green);
+}
+.st-DONE {
+  color: var(--color-muted-2);
+}
+.st-REFUNDING,
+.st-REFUNDED {
+  color: var(--color-danger);
+}
+
+.oc-body {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 0;
+}
+.oc-thumbs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.oc-thumb {
+  width: 128rpx;
+  height: 128rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+}
+.oc-more {
+  width: 48rpx;
+  height: 128rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 22rpx;
+  color: var(--color-muted-2);
+  background: var(--color-surface-2);
+  border-radius: var(--radius-sm);
+}
+.oc-main {
+  flex: 1;
+  min-width: 0;
+}
+.oc-name {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.oc-time {
+  display: block;
+  margin-top: 8rpx;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+}
+
+.oc-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx solid var(--color-line);
+}
+.oc-qty {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 22rpx;
+  color: var(--color-muted);
+}
+.oc-sum {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+}
+.oc-sum-l {
+  font-size: 22rpx;
+  color: var(--color-muted);
+}
+.price-md {
+  font-size: 34rpx;
+}
+
+/* 操作按钮 */
+.oc-acts {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16rpx;
+  margin-top: 18rpx;
+}
+.act {
+  min-width: 168rpx;
+  height: 88rpx;
+  padding: 0 28rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-radius: var(--radius-sm);
+  font-size: 26rpx;
+  letter-spacing: 0.4rpx;
+}
+.act-ghost {
+  border: 2rpx solid var(--color-ink-line);
+  color: var(--color-text);
+}
+.act-primary {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 600;
+}
+/* 联系客服是 button（open-type=contact），去掉原生外观 */
+.act-contact {
+  margin: 0;
+  line-height: 1;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+.act-contact::after {
+  border: 0;
+}
+
+/* ---------- 空态 ---------- */
+.empty-wrap {
+  padding: 140rpx var(--page-x) 80rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.empty-ico {
+  width: 120rpx;
+  height: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2rpx solid var(--color-line);
+  border-radius: 50%;
+  color: var(--color-muted-2);
+  margin-bottom: 32rpx;
+}
+.empty-ico .ic {
+  width: 56rpx;
+  height: 56rpx;
+}
+.empty-wrap .empty {
+  padding: 0;
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  letter-spacing: 2rpx;
+  color: var(--color-text-2);
+}
+.empty-sub {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  color: var(--color-muted-2);
+}
+.empty-btn {
+  margin-top: 48rpx;
+  width: 300rpx;
+}
+
+.list-end {
+  padding: 48rpx 0 24rpx;
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: var(--color-muted-2);
+}

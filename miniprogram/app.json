@@ -1,0 +1,99 @@
+{
+  "pages": [
+    "pages/home/index",
+    "pages/mall/index",
+    "pages/product/index",
+    "pages/experience/index",
+    "pages/member/index",
+    "pages/community/index",
+    "pages/trace/index",
+    "pages/adopt/index",
+    "pages/points/index",
+    "pages/cart/index",
+    "pages/checkout/index",
+    "pages/pay/index",
+    "pages/pay-result/index",
+    "pages/order-list/index",
+    "pages/order-detail/index",
+    "pages/booking/index",
+    "pages/booking-result/index",
+    "pages/my-bookings/index",
+    "pages/verify/index",
+    "pages/b2b/index",
+    "pages/points-detail/index",
+    "pages/coupons/index",
+    "pages/invite/index",
+    "pages/post-create/index",
+    "pages/post-detail/index",
+    "pages/privacy/index",
+    "pages/diagnose/index",
+    "pages/aftersale/index"
+  ],
+  "subPackages": [
+    {
+      "root": "packages/admin",
+      "name": "admin",
+      "pages": [
+        "pages/index/index",
+        "pages/orders/index",
+        "pages/products/index",
+        "pages/sessions/index",
+        "pages/review/index",
+        "pages/b2b/index",
+        "pages/trace/index",
+        "pages/tickets/index"
+      ]
+    }
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#F4F1EA",
+    "backgroundColorTop": "#F4F1EA",
+    "backgroundTextStyle": "dark",
+    "navigationBarBackgroundColor": "#F4F1EA",
+    "navigationBarTitleText": "积庆新茶",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#6A6154",
+    "selectedColor": "#A32F26",
+    "backgroundColor": "#FAF8F4",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/home/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/mall/index",
+        "text": "商城"
+      },
+      {
+        "pagePath": "pages/experience/index",
+        "text": "体验"
+      },
+      {
+        "pagePath": "pages/community/index",
+        "text": "茶友会"
+      },
+      {
+        "pagePath": "pages/member/index",
+        "text": "我的"
+      }
+    ]
+  },
+  "requiredPrivateInfos": [
+    "chooseAddress",
+    "chooseLocation",
+    "getLocation"
+  ],
+  "permission": {
+    "scope.userLocation": {
+      "desc": "用于在收货地址里选择真实位置，以及推荐最近的茶园体验与门店"
+    }
+  },
+  "lazyCodeLoading": "requiredComponents",
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

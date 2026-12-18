@@ -1,0 +1,175 @@
+<!-- packages/admin/pages/products/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">商品管理</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="seg">
+      <view
+        class="seg-i {{tab === item.key ? 'on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTab"
+      >{{item.name}}</view>
+    </view>
+
+    <!-- 商品 -->
+    <block wx:if="{{tab === 'product'}}">
+      <view class="list" wx:if="{{list.length}}">
+        <view class="lcard" wx:for="{{list}}" wx:key="_id">
+          <view class="lc-body">
+            <image class="thum" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" lazy-load />
+            <view class="lc-main">
+              <text class="lc-title ellipsis">{{item.name}}</text>
+              <text class="lc-meta">库存 {{item.stock}} · 已售 {{item.sold}}</text>
+              <view class="lc-money"><text class="rmb">¥</text><text>{{item.priceText}}</text></view>
+            </view>
+            <view class="tg-wrap" data-id="{{item._id}}" catchtap="onToggle">
+              <view class="tg {{item.onSale ? 'on' : ''}}"></view>
+            </view>
+          </view>
+
+          <view class="lc-foot">
+            <text class="lc-foot-k">{{item.onSale ? '在售中' : '已下架'}}</text>
+            <view class="act act-line act-sm" data-id="{{item._id}}" catchtap="onEdit" hover-class="btn-hover">改价改库存</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!list.length && !loading}}">
+        <view class="empty-ring"><view class="ic ic-coffee-outline"></view></view>
+        <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 商 品'}}</view>
+        <view class="empty-d">{{offline ? '云函数未部署或网络不可用，商品数据不可用' : '商品集合还没有数据'}}</view>
+      </view>
+    </block>
+
+    <!-- 优惠券 -->
+    <block wx:else>
+      <view class="hd">
+        <view class="hd-l">
+          <text class="hd-t">优惠券</text>
+          <text class="hd-en">COUPON</text>
+        </view>
+        <view class="act act-line act-sm" bindtap="onCouponNew" hover-class="btn-hover">新建优惠券</view>
+      </view>
+
+      <view class="list" wx:if="{{coupons.length}}">
+        <view class="lcard" wx:for="{{coupons}}" wx:key="_id">
+          <view class="lc-head">
+            <text class="lc-no">{{item.typeText}} · 满 {{item.minSpendText}} 可用</text>
+            <text class="st st-{{item.valid ? 'ok' : 'dim'}}">{{item.statusText}}</text>
+          </view>
+          <view class="lc-body">
+            <view class="lc-main">
+              <text class="lc-title">{{item.name}}</text>
+              <text class="lc-meta">{{item.valueText}} · 已领 {{item.taken}} / {{item.total}}</text>
+              <text class="lc-meta-2">{{item.startAtText}} 至 {{item.endAtText}}</text>
+            </view>
+          </view>
+          <view class="acts">
+            <view
+              class="act act-line act-sm"
+              data-id="{{item._id}}"
+              data-valid="{{!item.valid}}"
+              catchtap="onCouponToggle"
+              hover-class="btn-hover"
+            >{{item.valid ? '停用' : '启用'}}</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!coupons.length && !loading}}">
+        <view class="empty-ring"><view class="ic ic-gift-outline"></view></view>
+        <view class="empty-t">{{offline ? '服 务 未 就 绪' : '暂 无 优 惠 券'}}</view>
+        <view class="empty-d">{{offline ? '云函数未部署或网络不可用，优惠券数据不可用' : '新建一张，客人在会员中心就能领'}}</view>
+      </view>
+    </block>
+
+  </view>
+
+  <!-- 改价改库存 -->
+  <view class="mask" wx:if="{{editOpen}}" bindtap="onEditClose"></view>
+  <view class="sheet" wx:if="{{editOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">改价改库存</text>
+      <view class="sheet-x" bindtap="onEditClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">商品</text>
+        <text class="field-v ellipsis">{{editName}}</text>
+      </view>
+      <view class="field">
+        <text class="field-k">售价（元）</text>
+        <input class="field-ipt" type="digit" value="{{editPrice}}" placeholder="0.00" placeholder-class="field-ph" bindinput="onEditPrice" />
+      </view>
+      <view class="field">
+        <text class="field-k">划线价（元）</text>
+        <input class="field-ipt" type="digit" value="{{editMarketPrice}}" placeholder="选填" placeholder-class="field-ph" bindinput="onEditMarketPrice" />
+      </view>
+      <view class="field">
+        <text class="field-k">库存</text>
+        <input class="field-ipt" type="number" value="{{editStock}}" placeholder="0" placeholder-class="field-ph" bindinput="onEditStock" />
+      </view>
+      <view class="field-hint">改价会立即影响前端售价；库存为 0 时客人看到「售罄」。</view>
+
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onEditClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onEditSave" hover-class="btn-hover">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新建优惠券 -->
+  <view class="mask" wx:if="{{couponOpen}}" bindtap="onCouponClose"></view>
+  <view class="sheet" wx:if="{{couponOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">新建优惠券</text>
+      <view class="sheet-x" bindtap="onCouponClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">券名称</text>
+        <input class="field-ipt" value="{{couponName}}" placeholder="如 新客首单立减" placeholder-class="field-ph" bindinput="onCouponName" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">类型</text>
+        <view class="quick">
+          <view class="quick-i {{couponType === 'amount' ? 'on' : ''}}" data-key="amount" bindtap="onCouponType">满减</view>
+          <view class="quick-i {{couponType === 'discount' ? 'on' : ''}}" data-key="discount" bindtap="onCouponType">折扣</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-k">{{couponType === 'amount' ? '立减（元）' : '折扣（0.9）'}}</text>
+        <input class="field-ipt" type="digit" value="{{couponValue}}" placeholder="{{couponType === 'amount' ? '20' : '0.9'}}" placeholder-class="field-ph" bindinput="onCouponValue" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">门槛（元）</text>
+        <input class="field-ipt" type="digit" value="{{couponMin}}" placeholder="0 表示无门槛" placeholder-class="field-ph" bindinput="onCouponMin" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">发放量</text>
+        <input class="field-ipt" type="number" value="{{couponTotal}}" placeholder="100" placeholder-class="field-ph" bindinput="onCouponTotal" />
+      </view>
+
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onCouponClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onCouponSave" hover-class="btn-hover">创建</view>
+      </view>
+    </view>
+  </view>
+
+</view>

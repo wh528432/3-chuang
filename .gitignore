@@ -1,0 +1,21 @@
+# 依赖
+node_modules/
+miniprogram_npm/
+cloudfunctions/**/node_modules/
+
+# 开发者工具私有配置
+project.private.config.json
+.DS_Store
+Thumbs.db
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+*.tmp
+
+# 设计稿预览（体积大，不入库）
+poster-preview/
+
+# 导出数据（可随时重新生成）
+data/*.json
+!data/.gitkeep

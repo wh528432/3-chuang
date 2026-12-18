@@ -1,0 +1,257 @@
+/* pages/points-detail/index.wxss */
+
+/* ---------- 积分总览 ---------- */
+.head {
+  margin: 8rpx var(--page-x) 0;
+  padding: 30rpx 32rpx 26rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.hd-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 20rpx;
+}
+.hd-l {
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: var(--color-muted);
+}
+.hd-rule {
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  letter-spacing: 0.4rpx;
+}
+.hd-n {
+  margin-top: 10rpx;
+  font-family: var(--font-num);
+  font-size: 66rpx;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.6rpx;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.hd-u {
+  margin-left: 8rpx;
+  font-family: var(--font-sans);
+  font-size: 24rpx;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.hd-exp {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 2rpx dashed var(--color-line-2);
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-gold);
+}
+.hd-exp-off {
+  color: var(--color-muted-2);
+}
+.hd-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: var(--color-gold);
+  flex: 0 0 auto;
+}
+.hd-dot-off {
+  background: var(--color-muted-2);
+}
+
+/* ---------- 筛选（分段控件） ---------- */
+.filters {
+  display: flex;
+  margin: 24rpx var(--page-x) 0;
+  border: 2rpx solid var(--color-line-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+.fl {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-muted);
+  box-sizing: border-box;
+}
+.fl + .fl {
+  border-left: 2rpx solid var(--color-line);
+}
+.fl-on {
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+/* ---------- 流水 ---------- */
+.logs {
+  margin: 20rpx var(--page-x) 0;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.log {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 26rpx;
+}
+.log + .log {
+  border-top: 2rpx solid var(--color-line);
+}
+.lg-ic {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  border: 2rpx solid var(--color-line);
+  background: var(--color-surface-2);
+  color: var(--color-muted);
+}
+.lg-ic .ic {
+  width: 32rpx;
+  height: 32rpx;
+}
+.lg-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.lg-r {
+  font-size: 28rpx;
+  line-height: 1.35;
+  color: var(--color-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lg-t {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.lg-a {
+  flex: 0 0 auto;
+  font-family: var(--font-num);
+  font-size: 34rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.2rpx;
+}
+.lg-pos {
+  color: var(--color-primary);
+}
+.lg-neg {
+  color: var(--color-text);
+}
+
+.more {
+  padding: 32rpx 0 8rpx;
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 骨架 ---------- */
+.sk {
+  margin: 20rpx var(--page-x) 0;
+  padding: 8rpx 26rpx;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+}
+.sk-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 22rpx 0;
+}
+.sk-row + .sk-row {
+  border-top: 2rpx solid var(--color-line);
+}
+.sk-ic {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.sk-mid {
+  flex: 1;
+  min-width: 0;
+}
+.sk-l1 {
+  width: 46%;
+  height: 26rpx;
+}
+.sk-l2 {
+  width: 30%;
+  height: 20rpx;
+  margin-top: 12rpx;
+}
+
+/* ---------- 空态 ---------- */
+.empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 140rpx 40rpx 80rpx;
+}
+.empty-ic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 112rpx;
+  height: 112rpx;
+  border-radius: 50%;
+  border: 2rpx dashed var(--color-line-2);
+  color: var(--color-muted-2);
+}
+.empty-ic .ic {
+  width: 44rpx;
+  height: 44rpx;
+}
+.empty-t {
+  margin-top: 24rpx;
+  font-family: var(--font-display);
+  font-size: 30rpx;
+  color: var(--color-text-2);
+}
+.empty-s {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 0.6rpx;
+  color: var(--color-muted-2);
+}
+.empty-btn {
+  margin-top: 36rpx;
+  height: 88rpx;
+}
+
+.foot-note {
+  margin-top: 40rpx;
+  padding: 0 var(--page-x);
+  text-align: center;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: var(--color-muted-2);
+}

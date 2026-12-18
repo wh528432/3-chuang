@@ -1,0 +1,184 @@
+<!-- pages/adopt/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">认养茶树</text>
+  </view>
+
+  <view class="page page-no-tabbar page-actionbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 顶图 -->
+    <view class="adopt-hero">
+      <image class="hero-img" src="{{hero.image}}" mode="aspectFill" />
+      <view class="hero-shade"></view>
+      <view class="hero-in">
+        <view class="eyebrow">{{hero.eyebrow}}</view>
+        <text class="hero-title">{{hero.title}}</text>
+        <view class="cert" wx:if="{{hero.cert}}">{{hero.cert}}</view>
+      </view>
+    </view>
+
+    <!-- 茶园还没建档：如实说明，并告诉运营去哪录 -->
+    <view class="tree-empty" wx:if="{{treeChecked && !treeLoaded}}">
+      <view class="te-ico"><view class="ic ic-plant-outline"></view></view>
+      <text class="te-t">茶园档案尚未录入</text>
+      <text class="te-s">认养必须对应真实的茶树编号、地块与树龄。运营人员在「我的 → 运营管理 → 茶树」建档后，这里会自动显示该树的档案与生长数据。</text>
+    </view>
+
+    <!-- 多棵茶树同时存在时，选一棵来认养 -->
+    <view class="tree-pick" wx:if="{{trees.length}}">
+      <view class="tp-head">
+        <text class="tp-t">选一棵树</text>
+        <text class="tp-s">共 {{treeTotal}} 棵 · 可认养 {{availableCount}} 棵</text>
+      </view>
+      <scroll-view class="tp-scroll" scroll-x enable-flex show-scrollbar="{{false}}">
+        <view
+          class="tp-card {{item.code === treeCode ? 'is-on' : ''}} {{item.state === 'available' ? '' : 'is-off'}}"
+          wx:for="{{trees}}"
+          wx:key="code"
+          data-code="{{item.code}}"
+          bindtap="onPickTree"
+          hover-class="tp-hover"
+        >
+          <text class="tp-code">{{item.code}}</text>
+          <text class="tp-plot">{{item.plot || '未填地块'}}</text>
+          <view class="tp-state tp-{{item.state}}">{{item.stateText}}</view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 档案（云函数没有的字段不出现） -->
+    <view class="profile" wx:if="{{profile.length}}">
+      <view class="pf" wx:for="{{profile}}" wx:key="key">
+        <view class="pf-n">{{item.n}}<text class="pf-u">{{item.unit}}</text></view>
+        <text class="pf-l">{{item.label}}</text>
+      </view>
+    </view>
+
+    <!-- 实时数据：只显示最近一次真实采集 -->
+    <view class="realtime" wx:if="{{realtime.length}}">
+      <view class="rt" wx:for="{{realtime}}" wx:key="key">
+        <view class="rt-v">{{item.v}}<text class="rt-u">{{item.unit}}</text></view>
+        <text class="rt-l">{{item.label}}</text>
+        <view class="rt-bar">
+          <view class="rt-bar-in" style="width:{{item.bar}}%"></view>
+        </view>
+      </view>
+    </view>
+    <view class="data-hint" wx:if="{{treeLoaded && !realtime.length}}">生长数据待采集</view>
+
+    <!-- 慢直播 -->
+    <view class="livebox" wx:if="{{treeLoaded}}" bindtap="onLive" hover-class="livebox-hover">
+      <image class="img-cover" src="{{live.image}}" mode="aspectFill" />
+      <view class="lb-shade"></view>
+      <view class="lb-badge">
+        <view class="lb-dot"></view>
+        <text>{{live.badge}}</text>
+      </view>
+      <view class="lb-play">
+        <view class="ic ic-player-play-filled"></view>
+      </view>
+      <view class="lb-foot">
+        <text>{{live.place}}</text>
+      </view>
+    </view>
+
+    <!-- 认养方案 -->
+    <view class="sect sect-top">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">认养方案</text>
+          <text class="h-en">Adoption</text>
+        </view>
+      </view>
+
+      <view class="plan">
+        <view class="pl-top">
+          <text class="pl-t">{{plan.title}}</text>
+          <view class="pl-p"><text class="rmb">¥</text>{{plan.price}}<text class="unit">{{plan.unit}}</text></view>
+        </view>
+        <view class="pl-list">
+          <view class="pl-item" wx:for="{{plan.items}}" wx:key="*this">
+            <view class="pl-check"></view>
+            <text class="pl-txt">{{item}}</text>
+          </view>
+        </view>
+        <text class="pl-note">{{plan.note}}</text>
+
+        <view class="adopters" wx:if="{{plan.hasCount}}">
+          <text class="adopters-t">{{plan.count}}</text>
+        </view>
+
+        <!-- 优惠券（认养可用） -->
+        <view class="pl-coupon" bindtap="onCouponOpen" hover-class="btn-hover">
+          <view class="pl-coupon-l">
+            <text class="pl-coupon-k">优惠券</text>
+            <text class="pl-coupon-t {{couponId ? 'is-on' : ''}}">{{couponLabel}}</text>
+          </view>
+          <view class="ic ic-chevron-right-outline pl-coupon-go"></view>
+        </view>
+        <view class="pl-disc" wx:if="{{couponDiscount > 0}}">
+          <text>券抵扣</text>
+          <text class="pl-disc-v">−¥{{couponDiscountText}}</text>
+        </view>
+      </view>
+
+    <!-- 选择优惠券 -->
+    <view class="mask" wx:if="{{couponOpen}}" bindtap="onCouponClose"></view>
+    <view class="sheet" wx:if="{{couponOpen}}">
+      <view class="sheet-h">
+        <text class="sheet-t">选择优惠券</text>
+        <view class="sheet-x" bindtap="onCouponClose"><view class="ic ic-chevron-right-outline"></view></view>
+      </view>
+      <scroll-view class="cp-list" scroll-y>
+        <view class="cp-none {{couponId ? '' : 'is-on'}}" bindtap="onCouponClear" hover-class="btn-hover">
+          <text class="cp-none-t">不使用优惠券</text>
+        </view>
+        <view
+          class="cp {{couponId === item._id ? 'is-on' : ''}}"
+          wx:for="{{couponList}}"
+          wx:key="_id"
+          data-id="{{item._id}}"
+          bindtap="onPickCoupon"
+          hover-class="btn-hover"
+        >
+          <view class="cp-face">
+            <text class="cp-face-n">{{item.faceValue}}</text>
+            <text class="cp-face-u">{{item.faceUnit}}</text>
+          </view>
+          <view class="cp-mid">
+            <text class="cp-name">{{item.name}}</text>
+            <text class="cp-cond">{{item.condText}} · {{item.validText}}</text>
+          </view>
+        </view>
+        <view class="cp-empty" wx:if="{{!couponList.length}}">还没有可用的优惠券</view>
+      </scroll-view>
+    </view>
+    </view>
+
+  </view>
+
+  <!-- 底部操作条 -->
+  <view class="actionbar" wx:if="{{treeLoaded}}">
+    <view class="act-info">
+      <text class="act-label">{{bar.label}}</text>
+      <view class="act-price-row">
+        <view class="price act-price"><text class="rmb">¥</text><text>{{bar.price}}</text></view>
+        <text class="act-unit">{{bar.unit}}</text>
+      </view>
+    </view>
+    <view class="btn act-btn {{adoptState.state === 'taken' ? 'is-off' : ''}}" hover-class="btn-hover" bindtap="onAdopt">
+      {{adoptState.state === 'taken'
+        ? '这棵已被认养'
+        : adoptState.paid
+          ? '已认养'
+          : adoptState.waiting
+            ? '等待确认'
+            : '立即认养'}}
+    </view>
+  </view>
+
+</view>

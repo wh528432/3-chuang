@@ -1,0 +1,20 @@
+<!-- custom-tab-bar/index.wxml -->
+<view class="tabbar">
+  <!-- 胶囊层：位置由 selected 计算（WXSS 没有 :has），拉伸关键帧每次切换换 animation-name 重播 -->
+  <view class="tb-pill-layer">
+    <view class="tb-pill" style="left:{{selected * 20}}%;animation-name:tb-stretch-{{selected}};"></view>
+  </view>
+
+  <view
+    wx:for="{{list}}"
+    wx:key="text"
+    class="tab {{selected === index ? 'tab-on' : ''}}"
+    data-index="{{index}}"
+    bindtap="onTap"
+    hover-class="tab-hover"
+    hover-stay-time="80"
+  >
+    <view class="ic {{item.icon}}"></view>
+    <text class="tab-text">{{item.text}}</text>
+  </view>
+</view>

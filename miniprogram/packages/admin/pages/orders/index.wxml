@@ -1,0 +1,147 @@
+<!-- packages/admin/pages/orders/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">订单管理</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 状态筛选 -->
+    <scroll-view class="chips" scroll-x show-scrollbar="{{false}}">
+      <view class="chips-inner">
+        <view
+          class="chip {{tab === item.key ? 'chip-on' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onTab"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <view class="list" wx:if="{{list.length}}">
+      <view class="lcard" wx:for="{{list}}" wx:key="orderNo">
+        <view class="lc-head">
+          <text class="lc-no">{{item.orderNo}}</text>
+          <text class="st st-{{item.tone}}">{{item.statusText}}</text>
+        </view>
+
+        <view class="lc-body">
+          <image class="thum" wx:if="{{item.thumb}}" src="{{item.thumb}}" mode="aspectFill" lazy-load />
+          <view class="lc-main">
+            <text class="lc-title ellipsis">{{item.title}}</text>
+            <text class="lc-meta">{{item.qty}} 件 · {{item.createdAtText}}</text>
+            <text class="lc-meta-2" wx:if="{{item.receiver}}">{{item.receiver}}</text>
+            <text class="lc-meta-2" wx:if="{{item.addressText}}">{{item.addressText}}</text>
+          </view>
+          <view class="lc-money"><text class="rmb">¥</text><text>{{item.payAmountText}}</text></view>
+        </view>
+
+        <view class="lc-foot" wx:if="{{item.expressText}}">
+          <text class="lc-foot-k">物流</text>
+          <text class="lc-foot-k">{{item.expressText}}</text>
+        </view>
+
+        <view class="lc-meta-2" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+
+        <view class="lc-meta-2" wx:if="{{item.payRequestedText}}">{{item.payRequestedText}}</view>
+
+      <view class="acts" wx:if="{{item.canConfirmReceipt || item.canShip || item.canRefund}}">
+          <view
+            class="act act-primary act-sm"
+            wx:if="{{item.canConfirmReceipt}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onConfirmReceipt"
+            hover-class="btn-hover"
+          >确认收款</view>
+          <view
+            class="act act-line act-sm"
+            wx:if="{{item.canRefund}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onRefundReject"
+            hover-class="btn-hover"
+          >拒绝退款</view>
+          <view
+            class="act act-danger act-sm"
+            wx:if="{{item.canRefund}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onRefundAgree"
+            hover-class="btn-hover"
+          >同意退款</view>
+          <view
+            class="act act-primary act-sm"
+            wx:if="{{item.canShip}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onShip"
+            hover-class="btn-hover"
+          >填写发货</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-ring"><view class="ic ic-shopping-cart-outline"></view></view>
+      <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 订 单'}}</view>
+      <view class="empty-d">{{offline ? '云函数未部署或网络不可用，订单数据不可用' : '当前筛选下没有需要处理的单子'}}</view>
+    </view>
+
+    <view class="list-end" wx:if="{{list.length && hasMore}}">上拉加载更多</view>
+    <view class="list-end" wx:if="{{list.length && !hasMore}}">已 显 示 全 部 {{list.length}} 单</view>
+
+  </view>
+
+  <!-- 发货弹层 -->
+  <view class="mask" wx:if="{{shipOpen}}" bindtap="onShipClose"></view>
+  <view class="sheet" wx:if="{{shipOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">填写发货信息</text>
+      <view class="sheet-x" bindtap="onShipClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">快递公司</text>
+        <input
+          class="field-ipt"
+          value="{{shipCompany}}"
+          placeholder="如 顺丰速运"
+          placeholder-class="field-ph"
+          bindinput="onCompanyInput"
+        />
+      </view>
+
+      <view class="quick">
+        <view
+          class="quick-i {{shipCompany === item ? 'on' : ''}}"
+          wx:for="{{companies}}"
+          wx:key="*this"
+          data-name="{{item}}"
+          bindtap="onCompanyPick"
+        >{{item}}</view>
+      </view>
+
+      <view class="field">
+        <text class="field-k">快递单号</text>
+        <input
+          class="field-ipt"
+          value="{{shipNo}}"
+          placeholder="扫码枪或手动输入"
+          placeholder-class="field-ph"
+          bindinput="onNoInput"
+        />
+      </view>
+
+      <view class="field-hint">单号会展示在客人的订单详情里，请仔细核对。</view>
+
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onShipClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onShipConfirm" hover-class="btn-hover">确认发货</view>
+      </view>
+    </view>
+  </view>
+
+</view>

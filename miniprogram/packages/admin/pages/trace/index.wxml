@@ -1,0 +1,235 @@
+<!-- packages/admin/pages/trace/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">溯源与茶树</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="seg">
+      <view
+        class="seg-i {{tab === item.key ? 'on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTab"
+      >{{item.name}}</view>
+    </view>
+
+    <!-- 追溯批次 -->
+    <block wx:if="{{tab === 'batch'}}">
+      <view class="hd">
+        <view class="hd-l">
+          <text class="hd-t">追溯批次</text>
+          <text class="hd-en">BATCH</text>
+        </view>
+        <view class="act act-line act-sm" bindtap="onBatchNew" hover-class="btn-hover">新增批次</view>
+      </view>
+
+      <view class="list" wx:if="{{traces.length}}">
+        <view class="lcard" wx:for="{{traces}}" wx:key="_id">
+          <view class="lc-head">
+            <text class="lc-no">{{item.batch}}</text>
+            <text class="st st-ok">已扫码 {{item.scanCount}}</text>
+          </view>
+
+          <view class="lc-body">
+            <view class="lc-main">
+              <text class="lc-title">{{item.productName || '未绑定商品'}}</text>
+              <text class="lc-meta">采摘 {{item.pickDate}} · {{item.plot || '未填地块'}}</text>
+              <text class="lc-meta-2">报告号 {{item.reportNo || '未录入'}} · {{item.checkResult}}</text>
+            </view>
+          </view>
+
+          <view class="lc-foot">
+            <text class="lc-foot-k">溯源码</text>
+            <text class="lc-foot-k trace-code">{{item.code}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!traces.length && !loading}}">
+        <view class="empty-ring"><view class="ic ic-search-outline"></view></view>
+        <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 批 次'}}</view>
+        <view class="empty-d">{{offline ? '云函数未部署或网络不可用，溯源数据不可用' : '录一个批次，包装上就能印溯源码'}}</view>
+      </view>
+    </block>
+
+    <!-- 茶树日志 -->
+    <block wx:else>
+      <view class="hd">
+        <view class="hd-l">
+          <text class="hd-t">茶树档案</text>
+          <text class="hd-en">TREE</text>
+        </view>
+        <view class="act act-line act-sm" bindtap="onLogNew" hover-class="btn-hover">记生长日志</view>
+        <view class="act act-line act-sm" bindtap="onTreeNew" hover-class="btn-hover">新建茶树</view>
+      </view>
+
+      <view class="list" wx:if="{{trees.length}}">
+        <view class="lcard" wx:for="{{trees}}" wx:key="_id">
+          <view class="lc-head">
+            <text class="lc-no">{{item.code}}</text>
+            <text class="st st-dim">{{item.age}} 年树龄</text>
+          </view>
+
+          <view class="lc-body">
+            <view class="lc-main">
+              <text class="lc-title">{{item.plot || '未填地块'}}</text>
+              <text class="lc-meta">海拔 {{item.altitude}} m · 年产 {{item.yieldKg}} kg</text>
+              <text class="lc-meta-2">{{item.latestText}}</text>
+              <text class="lc-meta-2" wx:if="{{item.latestAt}}">{{item.latestAt}}</text>
+            </view>
+          </view>
+
+          <view class="acts">
+            <view class="act act-line act-sm" data-code="{{item.code}}" catchtap="onTreeEdit" hover-class="btn-hover">改档案</view>
+            <view class="act act-line act-sm" data-code="{{item.code}}" catchtap="onTreeReset" hover-class="btn-hover">重置认养</view>
+            <view class="act act-line act-sm" data-code="{{item.code}}" catchtap="onLogNew" hover-class="btn-hover">记日志</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!trees.length && !loading}}">
+        <view class="empty-ring"><view class="ic ic-plant-outline"></view></view>
+        <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 茶 树'}}</view>
+        <view class="empty-d">{{offline ? '云函数未部署或网络不可用，茶树档案不可用' : '先建一条真实茶树档案，认养页才有内容'}}</view>
+        <view class="act act-line act-sm" wx:if="{{!offline}}" bindtap="onTreeNew" hover-class="btn-hover" style="margin-top:24rpx;">新建茶树</view>
+      </view>
+    </block>
+
+  </view>
+
+  <!-- 新增批次 -->
+  <view class="mask" wx:if="{{batchOpen}}" bindtap="onBatchClose"></view>
+  <view class="sheet" wx:if="{{batchOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">新增追溯批次</text>
+      <view class="sheet-x" bindtap="onBatchClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">批次号</text>
+        <input class="field-ipt" value="{{formBatch}}" placeholder="如 WY-2026-11" placeholder-class="field-ph" bindinput="onFormBatch" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">采摘日期</text>
+        <picker mode="date" value="{{formPickDate}}" bindchange="onPickDate">
+          <view class="field-v">{{formPickDate || '请选择'}}</view>
+        </picker>
+      </view>
+
+      <view class="field">
+        <text class="field-k">地块</text>
+        <input class="field-ipt" value="{{formPlot}}" placeholder="如 三号坡南侧" placeholder-class="field-ph" bindinput="onFormPlot" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">检测报告号</text>
+        <input class="field-ipt" value="{{formReportNo}}" placeholder="按检测机构出具的报告号填写" placeholder-class="field-ph" bindinput="onFormReport" />
+      </view>
+
+      <view class="field-hint">保存后系统会生成一枚一物一码，可在批次列表里查看。</view>
+
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onBatchClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onBatchSave" hover-class="btn-hover">保存批次</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 生长日志 -->
+  <view class="mask" wx:if="{{logOpen}}" bindtap="onLogClose"></view>
+  <view class="sheet" wx:if="{{logOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">记录生长日志</text>
+      <view class="sheet-x" bindtap="onLogClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">茶树编号</text>
+        <input class="field-ipt" value="{{logTreeCode}}" placeholder="如 JQ-T-0326" placeholder-class="field-ph" bindinput="onLogTreeCode" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">土壤湿度（%）</text>
+        <input class="field-ipt" type="digit" value="{{logSoil}}" placeholder="0–100" placeholder-class="field-ph" bindinput="onLogSoil" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">气温（°C）</text>
+        <input class="field-ipt" type="digit" value="{{logTemp}}" placeholder="-20–60" placeholder-class="field-ph" bindinput="onLogTemp" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">日照（小时）</text>
+        <input class="field-ipt" type="digit" value="{{logSun}}" placeholder="如 6.5" placeholder-class="field-ph" bindinput="onLogSun" />
+      </view>
+
+      <view class="field field-col">
+        <text class="field-k-top">备注</text>
+        <textarea
+          class="field-ta"
+          value="{{logNote}}"
+          placeholder="今天做了哪些照料"
+          placeholder-class="field-ph"
+          bindinput="onLogNote"
+        ></textarea>
+      </view>
+
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onLogClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onLogSave" hover-class="btn-hover">保存日志</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 茶树建档 / 改档 -->
+  <view class="mask" wx:if="{{treeOpen}}" bindtap="onTreeClose"></view>
+  <view class="sheet" wx:if="{{treeOpen}}">
+    <view class="sheet-h">
+      <text class="sheet-t">{{treeEdit ? '修改茶树档案' : '新建茶树档案'}}</text>
+      <view class="sheet-x" bindtap="onTreeClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <view class="sheet-b">
+      <view class="field">
+        <text class="field-k">茶树编号</text>
+        <input class="field-ipt" value="{{formTreeCode}}" placeholder="如 JQ-T-0001" placeholder-class="field-ph" bindinput="onFormTreeCode" disabled="{{treeEdit}}" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">地块</text>
+        <input class="field-ipt" value="{{formTreePlot}}" placeholder="如 A 区 3 号坡" placeholder-class="field-ph" bindinput="onFormTreePlot" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">树龄（年）</text>
+        <input class="field-ipt" type="digit" value="{{formTreeAge}}" placeholder="如 12" placeholder-class="field-ph" bindinput="onFormTreeAge" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">海拔（m）</text>
+        <input class="field-ipt" type="digit" value="{{formTreeAltitude}}" placeholder="如 180" placeholder-class="field-ph" bindinput="onFormTreeAltitude" />
+      </view>
+
+      <view class="field">
+        <text class="field-k">年产（kg）</text>
+        <input class="field-ipt" type="digit" value="{{formTreeYield}}" placeholder="如 1.2" placeholder-class="field-ph" bindinput="onFormTreeYield" />
+      </view>
+
+      <view class="sheet-acts">
+        <view class="act act-line" bindtap="onTreeClose" hover-class="btn-hover">取消</view>
+        <view class="act act-primary" bindtap="onTreeSave" hover-class="btn-hover">{{treeEdit ? '保存档案' : '建立档案'}}</view>
+      </view>
+    </view>
+  </view>
+
+</view>

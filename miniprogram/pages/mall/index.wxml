@@ -1,0 +1,83 @@
+<!-- pages/mall/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <text class="nav-title">商城</text>
+  </view>
+
+  <view class="page" style="padding-top:{{navTotal}}px;">
+
+    <!-- 搜索（真机可替换为搜索页） -->
+    <view class="searchbar">
+      <view class="sb">
+        <view class="ic ic-search-outline"></view>
+        <text class="sb-ph">搜「冷泡」「中秋礼盒」</text>
+        <text class="sb-hot">热词</text>
+      </view>
+    </view>
+
+    <!-- 分类 -->
+    <scroll-view class="cats" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="cats-inner">
+        <view
+          wx:for="{{cats}}"
+          wx:key="key"
+          class="cat {{cat === item.key ? 'cat-on' : ''}}"
+          data-key="{{item.key}}"
+          bindtap="onCat"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 排序 -->
+    <view class="sortbar">
+      <text class="sort-item sort-on">综合</text>
+      <text class="sort-item">销量</text>
+      <text class="sort-item">价格 <text class="sort-ar">▲</text></text>
+      <view class="sort-filter">
+        <text>筛选</text>
+        <view class="ic ic-chevron-right-outline"></view>
+      </view>
+    </view>
+
+    <!-- 预售条 -->
+    <view class="presale" bindtap="goProduct" data-id="p-midautumn">
+      <view class="ps-tag">预售</view>
+      <text class="ps-txt"><text class="ps-strong">中秋礼盒</text> · 定金 50 抵 80 · 9/20 发</text>
+      <view class="ic ic-chevron-right-outline ps-arrow"></view>
+    </view>
+
+    <!-- 商品双列 -->
+    <view class="grid" wx:if="{{list.length}}">
+      <view
+        class="gcard"
+        wx:for="{{list}}"
+        wx:key="id"
+        bindtap="goProduct"
+        data-id="{{item.id}}"
+        hover-class="gcard-hover"
+        hover-stay-time="80"
+      >
+        <view class="gcard-img">
+          <image class="img-cover" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view class="gcard-badge {{item.badge === '中秋限量' || item.badge === '限量' ? 'gcard-badge-gold' : ''}}" wx:if="{{item.badge}}">{{item.badge}}</view>
+        </view>
+        <view class="gcard-body">
+          <view class="gcard-name ellipsis-2">{{item.name}}</view>
+          <view class="gcard-sub ellipsis">{{item.sub}}</view>
+          <view class="gcard-foot">
+            <view class="price price-md"><text class="rmb">¥</text><text>{{item.price}}</text></view>
+            <!-- 只显示真实销量；为 0 时不显示，绝不编造 -->
+            <text class="gcard-sold" wx:if="{{item.sold > 0}}">已售 {{item.sold}}</text>
+            <text class="gcard-sold gcard-sold-out" wx:elif="{{item.stock === 0}}">暂时售罄</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:else>该分类下暂时没有货品</view>
+
+    <view class="grid-end">已 显 示 全 部 {{list.length}} 件</view>
+  </view>
+
+</view>

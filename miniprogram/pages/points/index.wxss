@@ -1,0 +1,752 @@
+/* pages/points/index.wxss */
+
+/* 签到日历：纯 CSS（checkbox 控制今日签到、连签天数滚轮与 +10 飘字）。读 --color-surface / --color-text / --color-muted / --color-line / --color-primary / --color-warning / --color-success */
+.ck {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin: 8rpx var(--page-x) 0;
+  padding: 22rpx 24rpx 24rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: 32rpx;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+.ck-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.ck-streak {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 0.4rpx;
+}
+.ck-num {
+  display: inline-block;
+  height: 36rpx;
+  overflow: hidden;
+  color: var(--color-primary);
+  font-family: var(--font-num);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 36rpx;
+  font-variant-numeric: tabular-nums;
+}
+.ck-num-in {
+  transition: transform 420ms var(--ease);
+}
+.ck-num-i {
+  display: block;
+  height: 36rpx;
+  line-height: 36rpx;
+  font-style: normal;
+}
+.ck-num-rolling .ck-num-in {
+  transform: translateY(-36rpx);
+}
+.ck-sub {
+  flex: 0 0 auto;
+  padding: 5rpx 16rpx;
+  border-radius: 18rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  letter-spacing: 0.2rpx;
+  color: var(--color-text-2);
+  background: var(--color-gold-soft);
+  white-space: nowrap;
+}
+.ck-sub-on {
+  color: var(--color-green);
+  background: var(--color-green-soft);
+}
+.ck-grid {
+  display: flex;
+  gap: 10rpx;
+}
+.ck-day {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 112rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  border-radius: 20rpx;
+  background: var(--color-surface-2);
+  box-shadow: inset 0 0 0 2rpx var(--color-line);
+  transition: transform 360ms var(--ease), opacity 360ms var(--ease), box-shadow 360ms var(--ease);
+}
+.ck-ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 50%;
+  background: var(--color-bg-deep);
+  color: var(--color-muted-2);
+  font-family: var(--font-num);
+  font-size: 19rpx;
+  font-weight: 700;
+  transition: transform 400ms var(--ease);
+}
+.ck-chk {
+  width: 20rpx;
+  height: 10rpx;
+  border-left: 4rpx solid currentColor;
+  border-bottom: 4rpx solid currentColor;
+  transform: rotate(-45deg) translate(1rpx, -1rpx);
+}
+.ck-gift-ic {
+  width: 24rpx;
+  height: 24rpx;
+}
+.ck-plus {
+  font-size: 17rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+.ck-dot {
+  font-size: 22rpx;
+  line-height: 1;
+}
+.ck-lb {
+  font-size: 19rpx;
+  letter-spacing: 0.2rpx;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.ck-done {
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 2rpx var(--color-primary-soft);
+}
+.ck-done .ck-ico {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  transform: scale(1.06);
+}
+.ck-done .ck-lb {
+  color: var(--color-primary);
+}
+.ck-today {
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 3rpx var(--color-primary);
+}
+.ck-today .ck-ico {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.ck-today .ck-lb {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.ck-today.ck-done {
+  background: var(--color-primary);
+  box-shadow: 0 10rpx 24rpx -10rpx rgba(163, 47, 38, 0.55);
+}
+.ck-today.ck-done .ck-ico {
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+.ck-today.ck-done .ck-lb,
+.ck-today.ck-done .ck-pop {
+  color: var(--color-primary-ink);
+}
+.ck-gift {
+  background: var(--color-gold-soft);
+  box-shadow: inset 0 0 0 2rpx var(--color-gold-soft);
+}
+.ck-gift .ck-ico {
+  background: var(--color-gold);
+  color: #f2efe6;
+}
+.ck-gift .ck-lb {
+  color: var(--color-text-2);
+}
+.ck-pop {
+  position: absolute;
+  top: 8rpx;
+  font-family: var(--font-num);
+  font-size: 19rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+  opacity: 0;
+  pointer-events: none;
+  animation: ck-fly 600ms var(--ease);
+}
+.ck-cta {
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 36rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  letter-spacing: 0.6rpx;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+.ck-cta-on {
+  background: var(--color-green);
+}
+.ck-cta-hover {
+  transform: scale(0.97);
+}
+@keyframes ck-fly {
+  0% {
+    opacity: 0;
+    transform: translateY(8rpx);
+  }
+  30% {
+    opacity: 1;
+    transform: translateY(-6rpx);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-22rpx);
+  }
+}
+
+/* 积分进度：圆角进度轨道与平滑内条改写自 TDesign 小程序（MIT，© 2021-present TDesign，https://github.com/Tencent/tdesign-miniprogram）的 progress.less；三档礼遇节点与赚分联动为新做。
+   读 --color-surface / --color-text / --color-muted / --color-line / --color-primary / --color-warning / --color-success */
+.pt {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin: 20rpx var(--page-x) 0;
+  padding: 22rpx 26rpx 24rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: 32rpx;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text);
+}
+.pt-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.pt-val {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  font-variant-numeric: tabular-nums;
+}
+.pt-coin {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40rpx;
+  height: 40rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8cf9b, var(--color-gold));
+  color: var(--color-text);
+  font-size: 19rpx;
+  font-weight: 700;
+}
+.pt-coin-t {
+  line-height: 1;
+}
+.pt-num {
+  font-family: var(--font-num);
+  font-size: 44rpx;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -0.4rpx;
+}
+.pt-pop {
+  animation: pt-pop 360ms var(--ease);
+}
+.pt-unit {
+  font-size: 22rpx;
+  color: var(--color-muted);
+}
+.pt-gap {
+  flex: 0 0 auto;
+  padding: 5rpx 16rpx;
+  border-radius: 18rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pt-gap-max {
+  color: var(--color-green);
+  background: var(--color-green-soft);
+}
+.pt-bar {
+  height: 14rpx;
+  border-radius: 8rpx;
+  overflow: hidden;
+  background: var(--color-line);
+}
+.pt-in {
+  width: 100%;
+  height: 100%;
+  border-radius: 8rpx;
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-gold));
+  transition: transform 460ms var(--ease);
+}
+.pt-nodes {
+  display: flex;
+  /* 抵消 .pt 的 20rpx gap 后，让 26rpx 的节点圆心落在 14rpx 轨道中线上 */
+  margin-top: -40rpx;
+}
+.pt-nd {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  transition: opacity 200ms var(--ease);
+}
+.pt-nd-hover {
+  opacity: 0.85;
+}
+.pt-dot {
+  width: 26rpx;
+  height: 26rpx;
+  border-radius: 50%;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 4rpx var(--color-muted-2);
+  transition: transform 340ms var(--ease), box-shadow 340ms var(--ease);
+}
+.pt-hit .pt-dot {
+  background: var(--color-primary);
+  box-shadow: 0 0 0 4rpx var(--color-surface), 0 0 0 8rpx var(--color-primary-soft);
+}
+.pt-sel .pt-dot {
+  transform: scale(1.18);
+}
+.pt-need {
+  font-family: var(--font-num);
+  font-size: 21rpx;
+  font-weight: 600;
+  letter-spacing: 0.2rpx;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pt-gift {
+  max-width: 100%;
+  font-size: 19rpx;
+  color: var(--color-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.pt-hit .pt-gift {
+  color: var(--color-primary);
+}
+.pt-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx solid var(--color-line);
+}
+.pt-tip {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pt-tip-on {
+  color: var(--color-text-2);
+}
+.pt-cta {
+  flex: 0 0 auto;
+  height: 64rpx;
+  padding: 0 26rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32rpx;
+  font-size: 23rpx;
+  font-weight: 600;
+  letter-spacing: 0.4rpx;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  transition: transform 200ms var(--ease), opacity 200ms var(--ease);
+}
+.pt-cta-off {
+  background: var(--color-bg-deep);
+  color: var(--color-muted);
+}
+.pt-cta-hover {
+  transform: scale(0.93);
+}
+.pt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  font-size: 20rpx;
+  letter-spacing: 0.2rpx;
+  color: var(--color-muted-2);
+}
+.pt-more {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  min-height: 64rpx;
+  padding-left: 24rpx;
+  color: var(--color-muted);
+}
+.pt-more .ic {
+  width: 24rpx;
+  height: 24rpx;
+}
+@keyframes pt-pop {
+  0% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- 权益入口 ---------- */
+.entries {
+  display: flex;
+  gap: 20rpx;
+  margin: 20rpx var(--page-x) 0;
+}
+.ent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding: 20rpx 18rpx;
+  min-height: 88rpx;
+  box-sizing: border-box;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+.ent-hover {
+  opacity: 0.9;
+}
+.ent-ic {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.ent-ic .ic {
+  width: 30rpx;
+  height: 30rpx;
+}
+.ent-m {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.ent-t {
+  font-size: 26rpx;
+  color: var(--color-text);
+}
+.ent-s {
+  margin-top: 2rpx;
+  font-size: 18rpx;
+  color: var(--color-muted-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ent-go {
+  flex: 0 0 auto;
+  width: 24rpx;
+  height: 24rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 分类 ---------- */
+.tabs {
+  width: 100%;
+  white-space: nowrap;
+}
+.tabs-inner {
+  display: flex;
+  gap: 16rpx;
+  padding: 20rpx var(--page-x) 12rpx;
+}
+.tab {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  min-height: 88rpx;
+  padding: 0 32rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 24rpx;
+  color: var(--color-text-2);
+  box-sizing: border-box;
+}
+.tab-on {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+
+/* ---------- 兑换双列 ---------- */
+/* 双列：用 grid 固定列宽，避免 flex + 百分比在某些机型上塌成单列 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20rpx;
+  row-gap: 20rpx;
+  padding: 8rpx var(--page-x) 0;
+  box-sizing: border-box;
+}
+.gc {
+  width: auto;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.gc-hover {
+  opacity: 0.9;
+}
+.gc-off {
+  opacity: 0.58;
+}
+.gc-img {
+  position: relative;
+  width: 100%;
+  height: 325rpx;
+  background: var(--color-surface-2);
+}
+.gc-flag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 38rpx;
+  padding: 0 12rpx;
+  border-bottom-right-radius: var(--radius-xs);
+  background: var(--color-green);
+  color: #f2efe6;
+  font-size: 20rpx;
+  letter-spacing: 1.2rpx;
+}
+.gc-body {
+  padding: 18rpx 20rpx 24rpx;
+}
+.gc-name {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 80rpx;
+  font-size: 28rpx;
+  line-height: 1.45;
+  color: var(--color-text);
+}
+.gc-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+.gc-pts {
+  font-family: var(--font-num);
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+.gc-pts-u {
+  font-family: var(--font-sans);
+  font-size: 20rpx;
+  font-weight: 500;
+  margin-left: 2rpx;
+}
+.gc-stock {
+  margin-left: auto;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 规则 ---------- */
+.rule {
+  margin: 32rpx var(--page-x) 0;
+  padding: 24rpx 28rpx;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  font-size: 20rpx;
+  line-height: 1.8;
+  color: var(--color-muted);
+}
+.rule-line + .rule-line {
+  margin-top: 2rpx;
+}
+.rule-b {
+  color: var(--color-text-2);
+  font-weight: 600;
+}
+.rule-t {
+  color: var(--color-muted);
+}
+
+.bottom-gap {
+  height: 48rpx;
+}
+
+/* ===== 布局优化 ===== */
+/* 签到卡：头部更轻、日期格统一、按钮不再压着卡片下缘 */
+.ck {
+  padding: 26rpx 26rpx 28rpx;
+  gap: 22rpx;
+  border-radius: 28rpx;
+}
+.ck-hd {
+  padding-bottom: 2rpx;
+}
+.ck-streak {
+  gap: 6rpx;
+  font-size: 24rpx;
+  font-weight: 500;
+  color: var(--color-text-2);
+}
+.ck-num {
+  height: 38rpx;
+  line-height: 38rpx;
+  font-size: 34rpx;
+}
+.ck-num-i {
+  height: 38rpx;
+  line-height: 38rpx;
+}
+.ck-num-rolling .ck-num-in {
+  transform: translateY(-38rpx);
+}
+.ck-grid {
+  gap: 12rpx;
+}
+.ck-day {
+  height: 104rpx;
+  gap: 6rpx;
+  border-radius: 22rpx;
+}
+.ck-ico {
+  width: 46rpx;
+  height: 46rpx;
+}
+.ck-lb {
+  font-size: 18rpx;
+}
+.ck-cta {
+  height: 76rpx;
+  line-height: 76rpx;
+  border-radius: 38rpx;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+}
+
+/* 积分卡：数字更强、节点标签不挤、底部信息分层 */
+.pt {
+  padding: 26rpx 26rpx 28rpx;
+  gap: 24rpx;
+  border-radius: 28rpx;
+}
+.pt-num {
+  font-size: 48rpx;
+}
+.pt-bar {
+  height: 12rpx;
+}
+.pt-nodes {
+  margin-top: -34rpx;
+}
+.pt-nd {
+  gap: 6rpx;
+  padding: 0 2rpx;
+}
+.pt-dot {
+  width: 22rpx;
+  height: 22rpx;
+}
+.pt-need {
+  font-size: 20rpx;
+}
+.pt-gift {
+  max-width: 96%;
+  font-size: 18rpx;
+}
+.pt-ft {
+  padding-top: 18rpx;
+}
+.pt-cta {
+  height: 60rpx;
+  padding: 0 24rpx;
+  font-size: 22rpx;
+}
+.pt-meta {
+  padding-top: 16rpx;
+  border-top: 2rpx solid var(--color-line);
+}
+
+/* 兑换区标题 */
+.sec-hd {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+  margin: 32rpx var(--page-x) 16rpx;
+}
+.sec-t {
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+}
+.sec-s {
+  font-family: var(--font-num);
+  font-size: 19rpx;
+  letter-spacing: 3rpx;
+  color: var(--color-muted-2);
+  text-transform: uppercase;
+}
+
+/* 入口卡与分类之间留白更清楚 */
+.entries {
+  margin-top: 24rpx;
+}
+.tabs {
+  margin-top: 4rpx;
+}

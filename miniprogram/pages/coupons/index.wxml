@@ -1,0 +1,119 @@
+<!-- pages/coupons/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">优惠券</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- tab -->
+    <view class="tabs">
+      <view
+        class="tb {{tab === item.key ? 'tb-on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTab"
+      >{{item.name}}</view>
+    </view>
+
+    <!-- ---------- 可领取 ---------- -->
+    <block wx:if="{{tab === 'claim'}}">
+      <view class="sect-note">全场券可用于原叶茶、礼盒与体验预约，一单限用一张</view>
+
+      <view class="tickets" wx:if="{{claimList.length}}">
+        <view class="cp {{item.disabled ? 'cp-off' : ''}}" wx:for="{{claimList}}" wx:key="couponId">
+
+          <view class="cp-bg"></view>
+
+          <view class="cp-l">
+            <view class="cp-face">
+              <text class="cp-num">{{item.faceValue}}</text>
+              <text class="cp-unit">{{item.faceUnit}}</text>
+            </view>
+            <text class="cp-cond">{{item.condText}}</text>
+          </view>
+
+          <view class="cp-r">
+            <text class="cp-name">{{item.name}}</text>
+            <text class="cp-valid">{{item.validText}}</text>
+            <text class="cp-stock" wx:if="{{item.leftText}}">{{item.leftText}}</text>
+          </view>
+
+          <view class="cp-act">
+            <view
+              class="cp-btn {{item.disabled ? 'cp-btn-off' : ''}}"
+              wx:if="{{!item.claimed}}"
+              data-id="{{item.couponId}}"
+              bindtap="onClaim"
+              hover-class="cp-btn-hover"
+            >{{item.btnText}}</view>
+            <view class="cp-stamp" wx:else>已领取</view>
+          </view>
+
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!claimList.length && !loading}}">
+        <view class="empty-ic"><view class="ic ic-gift-outline"></view></view>
+        <text class="empty-t">暂时没有可领的券</text>
+        <text class="empty-s">每日签到攒积分，也能在积分好礼换券</text>
+        <view class="btn btn-ghost empty-btn" bindtap="goPoints" hover-class="btn-hover">去积分好礼</view>
+      </view>
+    </block>
+
+    <!-- ---------- 我的券 ---------- -->
+    <block wx:else>
+      <view class="mine-filters">
+        <view
+          class="mf {{mineStatus === item.key ? 'mf-on' : ''}}"
+          wx:for="{{mineFilters}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onMineFilter"
+        >{{item.name}}</view>
+      </view>
+
+      <view class="tickets" wx:if="{{myList.length}}">
+        <view class="cp {{item.usable ? '' : 'cp-off'}}" wx:for="{{myList}}" wx:key="_id">
+
+          <view class="cp-bg"></view>
+
+          <view class="cp-l">
+            <view class="cp-face">
+              <text class="cp-num">{{item.faceValue}}</text>
+              <text class="cp-unit">{{item.faceUnit}}</text>
+            </view>
+            <text class="cp-cond">{{item.condText}}</text>
+          </view>
+
+          <view class="cp-r">
+            <text class="cp-name">{{item.name}}</text>
+            <text class="cp-valid">{{item.validText}}</text>
+          </view>
+
+          <view class="cp-act">
+            <view class="cp-btn" wx:if="{{item.usable}}" bindtap="onUse" hover-class="cp-btn-hover">去使用</view>
+            <view class="cp-stamp" wx:else>{{item.statusText}}</view>
+          </view>
+
+        </view>
+      </view>
+
+      <view class="empty-box" wx:if="{{!myList.length && !loading}}">
+        <view class="empty-ic"><view class="ic ic-gift-outline"></view></view>
+        <text class="empty-t">{{mineStatus === 'used' ? '还没有用过的券' : mineStatus === 'expired' ? '没有过期券' : '还没有券'}}</text>
+        <text class="empty-s">去「可领取」挑一张吧</text>
+        <view class="btn btn-ghost empty-btn" bindtap="onTab" data-key="claim" hover-class="btn-hover">去看看</view>
+      </view>
+    </block>
+
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+
+  </view>
+
+</view>

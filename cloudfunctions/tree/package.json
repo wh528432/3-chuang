@@ -1,0 +1,9 @@
+{
+  "name": "tree",
+  "version": "1.0.0",
+  "description": "积庆新茶 · 茶树认养",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

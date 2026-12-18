@@ -1,0 +1,193 @@
+/* 地址卡片 改写自 TDesign 小程序零售模板（MIT，© 2021-present TDesign，https://github.com/Tencent/tdesign-miniprogram-starter-retail）的 ui-address-item：左勾选、姓名电话与默认标签、右编辑按钮布局；去掉左滑删除，改用纯 CSS 表单单选。
+    读 --color-surface / --color-text / --color-muted / --color-line / --color-primary / --color-danger
+    小程序落地：WXSS 不支持 input:checked + :has，勾选与整行淡主色底一律改数据驱动 ——
+    行上加 is-on，勾选圆点上是 .ad-chk.is-on，勾（.ad-chk::after）靠纯 CSS 画，不引图标。 */
+.ad-card {
+  margin: 24rpx var(--page-x) 0;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.ad-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  transition: background-color 0.22s;
+}
+.ad-row + .ad-row::before {
+  content: "";
+  position: absolute;
+  left: 80rpx;
+  right: 24rpx;
+  top: 0;
+  border-top: 1rpx solid var(--color-line);
+}
+.ad-row.is-on {
+  background: var(--color-primary-soft);
+}
+.ad-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 12rpx 24rpx 24rpx;
+  transition: transform 0.16s;
+}
+.ad-main:active {
+  transform: scale(0.985);
+}
+.ad-chk {
+  position: relative;
+  flex: 0 0 auto;
+  width: 38rpx;
+  height: 38rpx;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3rpx var(--color-line-2);
+  background: var(--color-surface);
+  transition: background-color 0.2s, box-shadow 0.2s, transform 0.3s cubic-bezier(0.3, 1.65, 0.5, 1);
+}
+.ad-chk::after {
+  content: "";
+  position: absolute;
+  left: 13rpx;
+  top: 6rpx;
+  width: 9rpx;
+  height: 17rpx;
+  border: solid var(--color-primary-ink);
+  border-width: 0 4rpx 4rpx 0;
+  transform: rotate(45deg);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.ad-chk.is-on {
+  background: var(--color-primary);
+  box-shadow: inset 0 0 0 3rpx var(--color-primary);
+  transform: scale(1.05);
+}
+.ad-chk.is-on::after {
+  opacity: 1;
+}
+.ad-info {
+  flex: 1;
+  min-width: 0;
+}
+.ad-hd {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
+  line-height: 1.25;
+}
+.ad-name {
+  font-family: var(--font-display);
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+}
+.ad-phone {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.ad-desc {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: var(--color-muted);
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ad-tag {
+  display: inline-block;
+  margin-right: 10rpx;
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-full);
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.ad-edit {
+  flex: 0 0 auto;
+  min-width: 88rpx;
+  height: 88rpx;
+  margin-right: 8rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: transform 0.18s, opacity 0.18s;
+}
+.ad-edit-t {
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-muted-2);
+}
+.ad-edit:active {
+  transform: scale(0.86);
+}
+/* 空态：没有真实地址时才出现，不预填姓名手机号 */
+.ad-empty {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 30rpx 24rpx;
+}
+.ad-empty-ico {
+  flex: 0 0 auto;
+  width: 64rpx;
+  height: 64rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.ad-empty-ico .ic {
+  width: 34rpx;
+  height: 34rpx;
+}
+.ad-empty-main {
+  flex: 1;
+  min-width: 0;
+}
+.ad-empty-t {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+}
+.ad-empty-s {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: var(--color-muted-2);
+}
+.ad-add-row {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 26rpx 24rpx;
+  border-top: 1rpx solid var(--color-line);
+}
+.ad-add-t {
+  flex: 1;
+  font-size: 26rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-primary);
+}
+.ad-arrow {
+  flex: 0 0 auto;
+  width: 30rpx;
+  height: 30rpx;
+  color: var(--color-muted-2);
+}

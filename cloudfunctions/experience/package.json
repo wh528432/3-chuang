@@ -1,0 +1,9 @@
+{
+  "name": "experience",
+  "version": "1.0.0",
+  "description": "积庆新茶 · 体验预约（档期 / 占位 / 核销）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

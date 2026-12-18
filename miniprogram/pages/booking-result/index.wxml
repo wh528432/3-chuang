@@ -1,0 +1,85 @@
+<!-- pages/booking-result/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">预约结果</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="done" wx:if="{{booking}}">
+      <view class="ok-mark"></view>
+      <text class="done-title">{{waiting ? '已付款，等待商家确认' : (needPay ? '预约已提交，待支付' : '预约已确认')}}</text>
+      <text class="done-sub">{{waiting ? '商家确认收款后会生成核销码' : (needPay ? '名额已锁定 · 请完成支付后等待商家确认' : '名额已锁定 · 到园区出示核销码即可入园')}}</text>
+    </view>
+
+    <view class="card ticket" wx:if="{{booking}}">
+      <view class="tc-head">
+        <view class="tc-no">
+          <text class="tc-no-k">预约号</text>
+          <text class="tc-no-v">{{booking.bookingNo}}</text>
+        </view>
+        <text class="tag tag-gold">{{statusText}}</text>
+      </view>
+
+      <view class="code-box">
+        <text class="cb-label" wx:if="{{confirmed}}">入园核销码</text>
+        <text class="cb-code" wx:if="{{confirmed}}">{{booking.ticketCode}}</text>
+        <text class="cb-wait" wx:else>{{waiting ? '等待商家确认收款，确认后生成核销码' : '完成支付后生成核销码'}}</text>
+        <text class="cb-hint">到园区入口出示此码，或由工作人员扫码核销</text>
+      </view>
+
+      <view class="kv">
+        <view class="kv-row">
+          <text class="kv-k">体验包</text>
+          <text class="kv-v">{{booking.expName}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">日期</text>
+          <text class="kv-v">{{booking.dateLabel}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">时段</text>
+          <text class="kv-v kv-num">{{booking.slotTime}}</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">人数</text>
+          <text class="kv-v kv-num">{{booking.people}} 人</text>
+        </view>
+        <view class="kv-row">
+          <text class="kv-k">金额</text>
+          <view class="price kv-price"><text class="rmb">¥</text><text>{{amountText}}</text></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 没有查到真实预约时的空态 -->
+    <view class="empty" wx:if="{{loaded && !booking}}">没有查到这条预约记录</view>
+
+    <view class="notes" wx:if="{{booking}}">
+      <view class="note-row">
+        <view class="note-dot"></view>
+        <text class="note-t">请提前 15 分钟到积庆里游客中心集合，凭核销码领取采茶竹篓。</text>
+      </view>
+      <view class="note-row">
+        <view class="note-dot"></view>
+        <text class="note-t">周一闭园不接待；雨天照常，制茶工坊有室内场地。</text>
+      </view>
+      <view class="note-row">
+        <view class="note-dot"></view>
+        <text class="note-t">出行前一天 18:00 前可在「我的预约」自助取消，余量自动释放。</text>
+      </view>
+    </view>
+
+    <view class="acts">
+    <view class="btn btn-block" hover-class="btn-hover" bindtap="onGoPay" wx:if="{{needPay}}">去支付 ¥{{amountText}}</view>
+    <view class="btn btn-ghost btn-block act-ghost" hover-class="btn-hover" bindtap="onMyBookings">查看我的预约</view>
+      <view class="btn btn-ghost btn-block act-ghost" hover-class="btn-hover" bindtap="onHome">返回首页</view>
+    </view>
+
+  </view>
+
+</view>

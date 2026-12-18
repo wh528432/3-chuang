@@ -1,0 +1,115 @@
+<!-- pages/community/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <text class="nav-title">茶友会</text>
+    <view class="nav-spacer"></view>
+    <view class="nav-icon" bindtap="goPoints" hover-class="btn-hover">
+      <view class="ic ic-gift-outline"></view>
+    </view>
+  </view>
+
+  <view class="page" style="padding-top:{{navTotal}}px;">
+
+    <!-- 话题（来自 content.topics） -->
+    <scroll-view class="topics" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="topics-inner">
+        <view
+          class="topic {{item.on ? 'topic-on' : ''}}"
+          wx:for="{{topics}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onTopic"
+        >
+          <text>{{item.label}}</text>
+          <text class="topic-num" wx:if="{{item.num}}">{{item.num}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 活动卡 -->
+    <view class="event" bindtap="onEvent" hover-class="event-hover">
+      <image class="img-cover" src="{{event.image}}" mode="aspectFill" />
+      <view class="ev-shade"></view>
+      <view class="ev-in">
+        <view class="ev-tag">{{event.tag}}</view>
+        <text class="ev-t">{{event.title}}</text>
+        <text class="ev-d">{{event.desc}}</text>
+      </view>
+    </view>
+
+    <!-- 双列瀑布 -->
+    <view class="feed" wx:if="{{feedLeft.length}}">
+      <view class="col">
+        <view
+          class="p"
+          wx:for="{{feedLeft}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onPost"
+          hover-class="p-hover"
+        >
+          <view class="p-img p-img-{{item.ratio}}">
+            <image class="img-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          </view>
+          <view class="p-body">
+            <text class="p-txt">{{item.text}}</text>
+            <text class="p-tag" wx:if="{{item.topic}}">#{{item.topic}}</text>
+            <view class="p-foot">
+              <view class="ava"><image class="img-cover" src="{{item.avatar}}" mode="aspectFill" /></view>
+              <text class="who ellipsis">{{item.who}}</text>
+            </view>
+            <view class="p-meta">
+              <text class="p-cmt">{{item.comments}} 评论</text>
+              <view class="like {{item.liked ? 'like-on' : ''}}" data-id="{{item.id}}" catchtap="onLike" hover-class="like-hover">
+                <view class="heart"></view>
+                <text class="like-n">{{item.likes}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view class="col">
+        <view
+          class="p"
+          wx:for="{{feedRight}}"
+          wx:key="id"
+          data-id="{{item.id}}"
+          bindtap="onPost"
+          hover-class="p-hover"
+        >
+          <view class="p-img p-img-{{item.ratio}}">
+            <image class="img-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+          </view>
+          <view class="p-body">
+            <text class="p-txt">{{item.text}}</text>
+            <text class="p-tag" wx:if="{{item.topic}}">#{{item.topic}}</text>
+            <view class="p-foot">
+              <view class="ava"><image class="img-cover" src="{{item.avatar}}" mode="aspectFill" /></view>
+              <text class="who ellipsis">{{item.who}}</text>
+            </view>
+            <view class="p-meta">
+              <text class="p-cmt">{{item.comments}} 评论</text>
+              <view class="like {{item.liked ? 'like-on' : ''}}" data-id="{{item.id}}" catchtap="onLike" hover-class="like-hover">
+                <view class="heart"></view>
+                <text class="like-n">{{item.likes}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{loaded && !list.length}}">这一栏还空着 · 点右下角发第一条</view>
+
+    <view class="foot-note" wx:if="{{list.length}}">{{hasMore ? '上 滑 加 载 更 多' : '茶 友 共 创 · 每 周 更 新'}}</view>
+
+  </view>
+
+  <!-- 悬浮发帖 -->
+  <view class="fab" bindtap="onFab" hover-class="fab-hover">
+    <view class="fab-plus"></view>
+  </view>
+
+</view>

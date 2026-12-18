@@ -1,0 +1,65 @@
+/* ============================================================
+   积庆新茶 · 设计令牌（WXSS）
+   风格：杂志编辑 × 新中式茶书 —— 宣纸底、朱砂点题、宋体大标题、硬细线
+   1px 设计稿 = 2rpx
+   ============================================================ */
+page {
+  /* 底色与表面 */
+  --color-bg: #f4f1ea;
+  --color-bg-deep: #ebe5d7;
+  --color-surface: #ffffff;
+  --color-surface-2: #faf8f4;
+
+  /* 文字 */
+  --color-text: #17140f;
+  --color-text-2: #3d372e;
+  --color-muted: #6b6357;
+  --color-muted-2: #6a6154;
+
+  /* 线 */
+  --color-line: #dcd4c4;
+  --color-line-2: #c4baa6;
+  --color-ink-line: #17140f;
+
+  /* 主色与点缀 */
+  --color-primary: #a32f26;
+  --color-primary-deep: #7d211a;
+  --color-primary-ink: #fff8f3;
+  --color-primary-soft: rgba(163, 47, 38, 0.07);
+  --color-gold: #b08a46;
+  --color-gold-soft: rgba(176, 138, 70, 0.12);
+  --color-green: #22493a;
+  --color-green-soft: rgba(34, 73, 58, 0.09);
+  --color-danger: #b3261e;
+  --color-success: #2f6b4f;
+
+  /* 字体 */
+  --font-display: "Songti SC", "STSong", "SimSun", serif;
+  --font-sans: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-num: -apple-system, "PingFang SC", sans-serif;
+
+  /* 间距 / 圆角 */
+  --page-x: 40rpx;
+  --radius-xs: 4rpx;
+  --radius-sm: 8rpx;
+  --radius-md: 16rpx;
+  --radius-lg: 28rpx;
+  --radius-full: 999rpx;
+
+  /* 阴影 */
+  --shadow-sm: 0 2rpx 4rpx rgba(23, 20, 15, 0.05);
+  --shadow-md: 0 8rpx 28rpx rgba(23, 20, 15, 0.07);
+  --shadow-lg: 0 28rpx 80rpx -20rpx rgba(23, 20, 15, 0.22);
+
+  /* 动效 */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: 28rpx;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}

@@ -1,0 +1,132 @@
+<!-- pages/order-list/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">我的订单</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 状态筛选 -->
+    <view class="tabs">
+      <view
+        class="tab {{tab === item.key ? 'tab-on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTab"
+      >
+        <text>{{item.name}}</text>
+        <view class="tab-line" wx:if="{{tab === item.key}}"></view>
+      </view>
+    </view>
+
+    <view class="list" wx:if="{{list.length}}">
+      <view
+        class="ocard"
+        wx:for="{{list}}"
+        wx:key="orderNo"
+        data-no="{{item.orderNo}}"
+        bindtap="onDetail"
+        hover-class="ocard-hover"
+        hover-stay-time="80"
+      >
+        <view class="oc-head">
+          <text class="oc-no">{{item.orderNo}}</text>
+          <text class="oc-status st-{{item.status}}">{{item.statusText}}</text>
+        </view>
+
+        <view class="oc-body">
+          <view class="oc-thumbs">
+            <image
+              class="oc-thumb"
+              wx:for="{{item.thumbs}}"
+              wx:for-item="g"
+              wx:key="key"
+              src="{{g.image}}"
+              mode="aspectFill"
+              lazy-load
+            />
+            <view class="oc-more" wx:if="{{item.items.length > item.thumbs.length}}">+{{item.items.length - item.thumbs.length}}</view>
+          </view>
+          <view class="oc-main">
+            <text class="oc-name ellipsis">{{item.title}}</text>
+            <text class="oc-time">{{item.createdAtText}}</text>
+          </view>
+        </view>
+
+        <view class="oc-foot">
+          <text class="oc-qty">共 {{item.qty}} 件</text>
+          <view class="oc-sum">
+            <text class="oc-sum-l">{{item.status === 'DONE' ? '实付' : '应付'}}</text>
+            <view class="price price-md"><text class="rmb">¥</text><text>{{item.payAmountText}}</text></view>
+          </view>
+        </view>
+
+        <view class="oc-acts">
+          <view
+            class="act act-contact"
+            data-no="{{item.orderNo}}"
+            catchtap="onContact"
+            hover-class="btn-hover"
+          >
+            <view class="ic ic-users-outline"></view>
+            <text>联系商家</text>
+          </view>
+          <view
+            class="act act-ghost"
+            wx:if="{{item.canCancel}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onCancel"
+            hover-class="btn-hover"
+          >取消订单</view>
+          <view
+            class="act act-primary"
+            wx:if="{{item.canGoPay}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onGoPay"
+            hover-class="btn-hover"
+          >去支付</view>
+          <view
+            class="act act-ghost"
+            wx:if="{{item.canRefund}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onRefund"
+            hover-class="btn-hover"
+          >申请售后</view>
+          <view
+            class="act act-ghost"
+            wx:if="{{item.canConfirm}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onConfirm"
+            hover-class="btn-hover"
+          >确认收货</view>
+          <button
+            class="act act-ghost act-contact"
+            wx:if="{{item.canRequestPay}}"
+            data-no="{{item.orderNo}}"
+            catchtap="onRequestPay"
+            open-type="contact"
+            hover-class="btn-hover"
+          >{{item.payRequested ? '再提醒客服' : '我已转账，通知客服'}}</button>
+        </view>
+
+      </view>
+    </view>
+
+    <view class="empty-wrap" wx:elif="{{!loading}}">
+      <view class="empty-ico"><view class="ic ic-coffee-outline"></view></view>
+      <view class="empty">这里还没有单子</view>
+      <view class="empty-sub">挑一款今年的春茶，从这里开始</view>
+      <view class="btn empty-btn" bindtap="goMall" hover-class="btn-hover">去逛逛</view>
+    </view>
+
+    <view class="list-end" wx:if="{{list.length && !hasMore}}">已 显 示 全 部 {{list.length}} 单</view>
+    <view class="list-end" wx:if="{{list.length && hasMore}}">上拉加载更多</view>
+
+  </view>
+
+</view>

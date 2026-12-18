@@ -1,0 +1,303 @@
+/* ============================================================
+   积庆新茶 · 公共件（WXSS）
+   ============================================================ */
+
+/* ---------- 屏幕与安全区 ---------- */
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+}
+
+/* ---------- 自定义导航 ---------- */
+/* 高度由页面内联 padding-top / height 控制，这里只管排版 */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding-left: var(--page-x);
+  padding-right: 202rpx; /* 右侧 101px 留给微信胶囊 */
+  box-sizing: border-box;
+}
+.nav-solid {
+  background: var(--color-bg);
+}
+.nav-transparent {
+  background: transparent;
+}
+.nav-title {
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 0.08rpx;
+  color: var(--color-text);
+}
+.nav-title-light {
+  color: #fff;
+}
+.nav-back {
+  width: 88rpx;
+  height: 88rpx;
+  margin-left: -24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+}
+.nav-back .ic {
+  width: 34rpx;
+  height: 34rpx;
+  transform: rotate(180deg);
+}
+.nav-back.light {
+  color: #fff;
+}
+.nav-spacer {
+  flex: 1;
+}
+
+/* ---------- 内容区 ---------- */
+.page {
+  flex: 1;
+  padding-bottom: 200rpx; /* 给自定义 tabBar 留位 */
+  box-sizing: border-box;
+}
+.page-no-tabbar {
+  padding-bottom: 68rpx;
+}
+.sect {
+  padding: 0 var(--page-x);
+}
+
+/* ---------- 编辑式栏目头 ---------- */
+.sect-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 48rpx 0 24rpx;
+  border-top: 2rpx solid var(--color-ink-line);
+}
+.sect-head-flat {
+  border-top: 0;
+  padding-top: 0;
+}
+.sect-head .h-left {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+.sect-head .h2 {
+  font-family: var(--font-display);
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 0.1rpx;
+  color: var(--color-text);
+  line-height: 1.2;
+}
+.sect-head .h-en {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--color-muted-2);
+}
+.sect-head .h-more {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  font-size: 24rpx;
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+.sect-head .h-more .ic {
+  width: 26rpx;
+  height: 26rpx;
+}
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+  height: 88rpx;
+  padding: 0 44rpx;
+  border: 0;
+  border-radius: var(--radius-sm);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 0.8rpx;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  box-sizing: border-box;
+  line-height: 1;
+}
+.btn::after {
+  border: 0;
+}
+.btn-hover {
+  transform: scale(0.97);
+  opacity: 0.92;
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-text);
+  border: 2rpx solid var(--color-ink-line);
+}
+.btn-sm {
+  height: 72rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+}
+.btn-block {
+  width: 100%;
+}
+
+/* ---------- 价格 ---------- */
+.price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2rpx;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-primary);
+  font-weight: 600;
+  letter-spacing: -0.2rpx;
+}
+.price .rmb {
+  font-size: 0.75em;
+  font-weight: 500;
+}
+.price-was {
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 40rpx;
+  padding: 0 12rpx;
+  border-radius: var(--radius-xs);
+  font-size: 22rpx;
+  letter-spacing: 0.8rpx;
+  line-height: 1;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.tag-gold {
+  background: var(--color-gold-soft);
+  color: #8a6a30;
+}
+.tag-green {
+  background: var(--color-green-soft);
+  color: var(--color-green);
+}
+.tag-hollow {
+  background: transparent;
+  border: 2rpx solid var(--color-line-2);
+  color: var(--color-muted);
+}
+
+/* ---------- 图片 ---------- */
+.img-cover {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+/* ---------- 通用卡 ---------- */
+.card {
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* ---------- 底部操作条 ---------- */
+.actionbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  height: 196rpx;
+  padding: 0 var(--page-x) 68rpx;
+  box-sizing: border-box;
+  background: rgba(250, 248, 244, 0.97);
+  border-top: 2rpx solid var(--color-line);
+}
+
+/* ---------- 空态 / 加载 ---------- */
+.empty {
+  padding: 120rpx 0;
+  text-align: center;
+  font-size: 24rpx;
+  color: var(--color-muted-2);
+  letter-spacing: 2rpx;
+}
+
+/* ---------- 点赞心形（纯 CSS，不用 emoji） ---------- */
+.heart {
+  position: relative;
+  width: 14rpx;
+  height: 14rpx;
+  background: var(--color-muted-2);
+  transform: rotate(45deg);
+  margin-right: 4rpx;
+  flex: 0 0 auto;
+}
+.heart::before,
+.heart::after {
+  content: "";
+  position: absolute;
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  background: inherit;
+}
+.heart::before {
+  top: -7rpx;
+  left: 0;
+}
+.heart::after {
+  left: -7rpx;
+  top: 0;
+}
+.skeleton {
+  background: linear-gradient(90deg, #eee8dc 25%, #f6f1e7 37%, #eee8dc 63%);
+  background-size: 400% 100%;
+  animation: sk 1.4s ease infinite;
+  border-radius: var(--radius-sm);
+}
+@keyframes sk {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+/* ---------- 单行 / 多行省略 ---------- */
+.ellipsis {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

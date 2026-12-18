@@ -1,0 +1,45 @@
+<!-- pages/privacy/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">隐私政策</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:80rpx;">
+
+    <view class="head">
+      <text class="head-title">积庆新茶隐私政策</text>
+      <text class="head-sub">更新日期 {{updated}}</text>
+      <text class="head-p">我们只收集提供服务所必需的信息，且只在你主动使用时收集。下面逐项说明收集什么、为什么、能不能不给。</text>
+    </view>
+
+    <view class="list">
+      <view class="item" wx:for="{{items}}" wx:key="k">
+        <view class="item-t">{{item.t}}</view>
+        <text class="item-d">{{item.d}}</text>
+      </view>
+    </view>
+
+    <view class="block">
+      <text class="block-t">存储与安全</text>
+      <text class="block-p">数据存储在微信云开发（腾讯云）境内节点，仅项目内部必要角色可访问；管理操作全部留痕（操作人、动作、时间）。我们不会出售或共享你的个人信息。</text>
+    </view>
+
+    <view class="block">
+      <text class="block-t">你的权利</text>
+      <text class="block-p">你可以随时要求查询、更正或删除你的个人信息，也可以在「我的」页面联系客服处理。注销账号后，身份标识与积分将被清除，历史订单按法规留存。</text>
+    </view>
+
+    <view class="block">
+      <text class="block-t">联系我们</text>
+      <text class="block-p">通过「我的」页面的「联系客服」与我们沟通。客服微信、电话与营业执照信息由运营在日常配置中维护。</text>
+      <view class="btn btn-ghost btn-sm" hover-class="btn-hover" bindtap="onContact" style="margin-top:20rpx;">如何联系</view>
+    </view>
+
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+  </view>
+
+</view>

@@ -1,0 +1,114 @@
+/* 报名表单：表单项分隔线与错误态提示改写自 TDesign 小程序（MIT，© 2021-present TDesign，https://github.com/Tencent/tdesign-miniprogram）的 form-item.less；场次单选与校验抖动为新做。
+    读 --color-surface / --color-text / --color-muted / --color-line / --color-primary / --color-danger / --color-success
+    小程序落地：单选胶囊与校验态全部数据驱动（.is-on / .is-err / .fm-tip-slot.is-err|is-ok），
+    红字放在固定高度的提示行里，报错不会把卡片撑高；抖动靠两套等价关键帧交替重播。 */
+.fm-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  min-height: 96rpx;
+  border-bottom: 1rpx solid var(--color-line);
+}
+.fm-row-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12rpx;
+  padding: 22rpx 0;
+}
+.fm-label {
+  flex: 0 0 168rpx;
+  font-size: 26rpx;
+  color: var(--color-muted);
+}
+.fm-row-col .fm-label {
+  flex: none;
+}
+.fm-req {
+  color: var(--color-primary);
+  margin-left: 4rpx;
+}
+.fm-input {
+  flex: 1;
+  min-width: 0;
+  height: 88rpx;
+  font-size: 28rpx;
+  line-height: 88rpx;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.fm-textarea {
+  width: 100%;
+  height: 180rpx;
+  font-size: 28rpx;
+  line-height: 1.7;
+  color: var(--color-text);
+}
+.fm-ph {
+  color: var(--color-muted-2);
+}
+/* 校验失败：发丝底线与标签转红，输入内容也转红 */
+.fm-row.is-err {
+  border-bottom-color: var(--color-danger);
+}
+.fm-row.is-err .fm-label,
+.fm-row.is-err .fm-input,
+.fm-row.is-err .fm-textarea {
+  color: var(--color-danger);
+}
+/* 校验通过：底线转绿 */
+.fm-row.is-ok {
+  border-bottom-color: var(--color-success);
+}
+/* 手机号 11 位抖动 */
+.fm-shk-1 {
+  animation: fm-shake-1 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.fm-shk-2 {
+  animation: fm-shake-2 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+/* 固定高度提示位：红字 / 绿字都在这一行里，绝不撑高卡片 */
+.fm-tip-slot {
+  display: flex;
+  align-items: center;
+  height: 44rpx;
+  margin-top: 24rpx;
+  font-size: 22rpx;
+  line-height: 1.2;
+  color: var(--color-muted-2);
+  overflow: hidden;
+}
+.fm-tip-slot.is-err {
+  color: var(--color-danger);
+  font-weight: 600;
+  animation: fm-tip-in-1 0.24s ease-out;
+}
+.fm-tip-slot.is-ok {
+  color: var(--color-success);
+  font-weight: 600;
+}
+/* 提交通过：按钮转绿 */
+.fm-ok {
+  background: var(--color-success);
+}
+.fm-tip {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+@keyframes fm-shake-1 {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8rpx); }
+  55% { transform: translateX(8rpx); }
+  80% { transform: translateX(-4rpx); }
+}
+@keyframes fm-shake-2 {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8rpx); }
+  55% { transform: translateX(8rpx); }
+  80% { transform: translateX(-4rpx); }
+}
+@keyframes fm-tip-in-1 {
+  from { opacity: 0; transform: translateY(-4rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}

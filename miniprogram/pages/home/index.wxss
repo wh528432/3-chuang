@@ -1,0 +1,615 @@
+/* pages/home/index.wxss */
+
+/* ---------- 导航 ---------- */
+.brand-logo {
+  width: 52rpx;
+  height: 52rpx;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.brand-year {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: var(--color-muted-2);
+  margin-top: 6rpx;
+}
+.nav-icon {
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: -12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.nav-icon .ic {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+/* ---------- Hero 轮播 ---------- */
+/* 轮播图 指示条样式改写自 TDesign 小程序（MIT，© 2021-present TDesign，https://github.com/Tencent/tdesign-miniprogram）的 swiper-nav.less：dots-bar 胶囊拉长指示点与页码样式；补写无缝循环拖拽与吸附逻辑。
+   读 --color-surface / --color-text / --color-line / --color-primary / --color-warning / --color-success
+   小程序端（改写自 dsh-design-studio 动效库 m-swiper.html）：track 用 translate3d 跟手，
+   首尾克隆靠 setTimeout 无动画跳回，指示点与页码由 swIndex 驱动。 */
+.hero {
+  position: relative;
+  height: 644rpx;
+  overflow: hidden;
+}
+.hero-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.hero-track-freeze {
+  transition: none;
+}
+.hero-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.hero-img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(23, 20, 15, 0.42) 0%, rgba(23, 20, 15, 0) 34%),
+    linear-gradient(0deg, rgba(23, 20, 15, 0.78) 0%, rgba(23, 20, 15, 0.34) 42%, rgba(23, 20, 15, 0) 74%);
+}
+.hero-in {
+  position: absolute;
+  left: var(--page-x);
+  right: var(--page-x);
+  bottom: 62rpx;
+  color: #fff;
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.84);
+}
+.eyebrow::before {
+  content: "";
+  width: 44rpx;
+  height: 2rpx;
+  background: var(--color-gold);
+  flex: 0 0 auto;
+}
+.hero-title {
+  display: block;
+  margin-top: 20rpx;
+  font-family: var(--font-display);
+  font-size: 62rpx;
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: 4rpx;
+  white-space: pre-line;
+  text-shadow: 0 2rpx 24rpx rgba(0, 0, 0, 0.28);
+}
+.hero-sub {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  letter-spacing: 0.4rpx;
+  color: rgba(255, 255, 255, 0.86);
+}
+.hero-cta {
+  display: flex;
+  align-items: center;
+  gap: 28rpx;
+  margin-top: 32rpx;
+}
+.hero-cta .btn {
+  height: 80rpx;
+  padding: 0 36rpx;
+  font-size: 28rpx;
+}
+.hero-live {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  height: 80rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.8rpx;
+  color: #fff;
+}
+.hero-live .dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: #e2483d;
+  box-shadow: 0 0 0 6rpx rgba(226, 72, 61, 0.28);
+}
+
+/* 右上页码胶囊 */
+.hero-count {
+  position: absolute;
+  right: 24rpx;
+  top: 24rpx;
+  z-index: 3;
+  height: 40rpx;
+  padding: 0 16rpx;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  background: rgba(23, 20, 15, 0.42);
+  color: #fff;
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  font-weight: 600;
+  letter-spacing: 0.8rpx;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 底部胶囊指示点：当前点拉长为胶囊 */
+.hero-dots {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 20rpx;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12rpx;
+}
+.hero-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 6rpx;
+  background: rgba(255, 255, 255, 0.45);
+  transition: width 0.34s cubic-bezier(0.3, 1.25, 0.45, 1), background-color 0.25s;
+}
+.hero-dot-on {
+  width: 40rpx;
+  background: #fff;
+}
+
+/* ---------- 数字条 ---------- */
+.figures {
+  display: flex;
+  margin: 0 var(--page-x);
+  padding: 28rpx 0 30rpx;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.fig {
+  flex: 1;
+  padding-right: 20rpx;
+}
+.fig + .fig {
+  padding-left: 28rpx;
+  border-left: 2rpx solid var(--color-line);
+}
+.fig-num {
+  font-family: var(--font-display);
+  font-size: 40rpx;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.fig-unit {
+  font-family: var(--font-sans);
+  font-size: 20rpx;
+  font-weight: 500;
+  margin-left: 2rpx;
+}
+.fig-cap {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.6rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 金刚区 ---------- */
+.quick {
+  display: flex;
+  padding: 36rpx var(--page-x) 8rpx;
+}
+.quick-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-text-2);
+}
+.quick-hover {
+  opacity: 0.7;
+}
+.quick-ico {
+  width: 84rpx;
+  height: 84rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  box-shadow: var(--shadow-sm);
+  color: var(--color-text-2);
+}
+.quick-ico .ic {
+  width: 42rpx;
+  height: 42rpx;
+}
+.quick-ico-primary {
+  color: var(--color-primary);
+}
+
+/* ---------- 横滑商品 ---------- */
+.hscroll {
+  width: 100%;
+  white-space: nowrap;
+}
+.hscroll-inner {
+  display: flex;
+  gap: 24rpx;
+  padding: 4rpx var(--page-x) 8rpx;
+}
+.pcard {
+  flex: 0 0 264rpx;
+  width: 264rpx;
+}
+.pcard-hover {
+  opacity: 0.86;
+}
+.pcard-img {
+  position: relative;
+  width: 264rpx;
+  height: 264rpx;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.pcard-badge {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 38rpx;
+  padding: 0 12rpx;
+  display: flex;
+  align-items: center;
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  border-bottom-right-radius: var(--radius-xs);
+}
+.pcard-name {
+  margin-top: 16rpx;
+  font-size: 28rpx;
+  line-height: 1.45;
+  color: var(--color-text);
+  white-space: normal;
+}
+.pcard-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 10rpx;
+  margin-top: 10rpx;
+}
+.price-lg {
+  font-size: 32rpx;
+}
+
+/* ---------- 体验预约 ---------- */
+.exp {
+  margin: 48rpx var(--page-x) 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-green);
+  color: #f2efe6;
+  overflow: hidden;
+}
+.exp-imgwrap {
+  position: relative;
+  height: 236rpx;
+  overflow: hidden;
+}
+.exp-img {
+  width: 100%;
+  height: 100%;
+}
+.exp-imgwrap::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 100%;
+  background: linear-gradient(0deg, #22493a 2%, rgba(34, 73, 58, 0.1) 60%);
+}
+.exp-badge {
+  position: absolute;
+  left: 28rpx;
+  top: 24rpx;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  height: 40rpx;
+  padding: 0 16rpx;
+  border-radius: var(--radius-full);
+  background: rgba(23, 20, 15, 0.5);
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: #fff;
+}
+.exp-badge .dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #e2483d;
+}
+.exp-body {
+  position: relative;
+  z-index: 2;
+  margin-top: -28rpx;
+  padding: 0 32rpx 32rpx;
+}
+.exp-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 1.2rpx;
+}
+.exp-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.4rpx;
+  color: rgba(242, 239, 230, 0.72);
+}
+.packs {
+  display: flex;
+  align-items: stretch;
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid rgba(242, 239, 230, 0.18);
+}
+.pack {
+  flex: 1;
+}
+.pack + .pack {
+  border-left: 2rpx solid rgba(242, 239, 230, 0.18);
+  padding-left: 24rpx;
+}
+.pk-name {
+  display: block;
+  font-size: 24rpx;
+  letter-spacing: 0.8rpx;
+  color: rgba(242, 239, 230, 0.76);
+}
+.pk-price {
+  margin-top: 4rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.pk-price .rmb {
+  font-size: 24rpx;
+  font-weight: 500;
+  margin-right: 2rpx;
+}
+.exp-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 28rpx;
+}
+.exp-note {
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: rgba(242, 239, 230, 0.72);
+}
+.exp-btn {
+  height: 88rpx;
+  padding: 0 32rpx;
+  font-size: 28rpx;
+  background: #f2efe6;
+  color: var(--color-green);
+}
+
+/* ---------- 会员条 ---------- */
+.vip {
+  margin: 48rpx var(--page-x) 0;
+  padding: 28rpx 32rpx;
+  border: 2rpx solid var(--color-line-2);
+  border-radius: var(--radius-md);
+  background: linear-gradient(180deg, #fdfbf6, #f7f2e6);
+}
+.vip-hover {
+  opacity: 0.9;
+}
+.vip-top {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.vip-badge {
+  display: flex;
+  align-items: center;
+  height: 42rpx;
+  padding: 0 16rpx;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(120deg, #c9a86a, #a9884a);
+  color: #2c2314;
+  font-size: 24rpx;
+  font-weight: 600;
+  letter-spacing: 1.2rpx;
+}
+.vip-pts {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.vip-pts-n {
+  color: var(--color-primary);
+  font-size: 28rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.vip-bar {
+  margin-top: 22rpx;
+  height: 8rpx;
+  border-radius: 4rpx;
+  background: #e7dfcc;
+  overflow: hidden;
+}
+.vip-bar-in {
+  height: 100%;
+  border-radius: 4rpx;
+  background: linear-gradient(90deg, #c9a86a, #a3271f);
+}
+.vip-hint {
+  margin-top: 14rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 溯源条 ---------- */
+.trace-strip {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  margin: 48rpx var(--page-x) 0;
+  padding: 24rpx 28rpx;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+}
+.trace-ico {
+  width: 40rpx;
+  height: 40rpx;
+  color: var(--color-green);
+}
+.trace-txt {
+  flex: 1;
+  font-size: 24rpx;
+  line-height: 1.55;
+  color: var(--color-text-2);
+}
+.trace-strong {
+  font-weight: 600;
+}
+.trace-arrow {
+  width: 30rpx;
+  height: 30rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 茶友会双列 ---------- */
+.posts {
+  display: flex;
+  gap: 24rpx;
+  padding-bottom: 8rpx;
+}
+.post {
+  flex: 1;
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.post-img {
+  width: 100%;
+  height: 216rpx;
+}
+.post-body {
+  padding: 18rpx 20rpx 20rpx;
+}
+.post-txt {
+  font-size: 24rpx;
+  line-height: 1.55;
+  color: var(--color-text-2);
+}
+.post-foot {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+.ava {
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 50%;
+  background: var(--color-bg-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20rpx;
+  color: var(--color-muted);
+}
+.who {
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+}
+.like {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 页脚 ---------- */
+.foot-note {
+  padding: 48rpx var(--page-x) 32rpx;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20rpx;
+  letter-spacing: 4.4rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 云端未连通提示 ---------- */
+.cloud-alert {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  margin: 8rpx var(--page-x) 0;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-primary-soft);
+  border: 2rpx solid rgba(163, 47, 38, 0.18);
+}
+.cloud-alert-ico {
+  width: 34rpx;
+  height: 34rpx;
+  color: var(--color-primary);
+}
+.cloud-alert-t {
+  flex: 1;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: var(--color-primary-deep);
+}
+.cloud-alert-ar {
+  width: 28rpx;
+  height: 28rpx;
+  color: var(--color-primary);
+}

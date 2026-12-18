@@ -1,0 +1,3 @@
+@import "./styles/tokens.wxss";
+@import "./styles/icons.wxss";
+@import "./styles/common.wxss";

@@ -1,0 +1,94 @@
+<!-- pages/post-create/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">发布动态</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:240rpx;">
+
+    <!-- 正文 -->
+    <view class="card editor">
+      <textarea
+        class="ta"
+        value="{{text}}"
+        bindinput="onInput"
+        maxlength="{{maxText}}"
+        placeholder="这一杯茶，值得记下来……"
+        placeholder-class="ta-ph"
+        show-confirm-bar="{{false}}"
+        cursor-spacing="40"
+      />
+      <view class="ta-foot">
+        <text class="ta-hint">9 张以内 · 上传前自动压缩</text>
+        <text class="ta-count">{{len}}/{{maxText}}</text>
+      </view>
+    </view>
+
+    <!-- 配图 -->
+    <view class="sect-head block-head">
+      <view class="h-left">
+        <text class="h2">配图</text>
+        <text class="h-en">PHOTOS</text>
+      </view>
+      <text class="h-more">{{images.length}}/9</text>
+    </view>
+
+    <view class="grid">
+      <view class="cell" wx:for="{{images}}" wx:key="key">
+        <image class="cell-img" src="{{item.thumb}}" mode="aspectFill" data-idx="{{index}}" bindtap="onPreview" />
+        <view class="cell-del" data-idx="{{index}}" catchtap="onRemoveImage" hover-class="cell-hover"></view>
+        <view class="cell-mask" wx:if="{{item.uploading}}"><text class="cell-tip">上传中</text></view>
+      </view>
+      <view class="cell cell-add" wx:if="{{images.length < 9}}" bindtap="onChooseImage" hover-class="cell-hover">
+        <view class="plus"></view>
+      </view>
+    </view>
+
+    <view class="up-tip" wx:if="{{uploading}}">图片上传中 {{upDone}}/{{upTotal}}，请勿退出</view>
+
+    <!-- 话题 -->
+    <view class="sect-head block-head">
+      <view class="h-left">
+        <text class="h2">话题</text>
+        <text class="h-en">TOPIC</text>
+      </view>
+      <text class="h-more">{{topic ? '再点一次取消' : '单选'}}</text>
+    </view>
+
+    <scroll-view class="topics" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="topics-inner">
+        <view
+          class="chip {{item.on ? 'chip-on' : ''}}"
+          wx:for="{{topics}}"
+          wx:key="name"
+          data-name="{{item.name}}"
+          bindtap="onTopic"
+        >
+          <text>{{item.label}}</text>
+          <text class="chip-num" wx:if="{{item.count}}">{{item.count}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <view class="rule">发布即视为同意社区规范 · 违规内容会被直接拦截，不做展示</view>
+
+  </view>
+
+  <!-- 底部发布 -->
+  <view class="actionbar">
+    <view
+      class="btn btn-block {{canPublish && !publishing && !uploading ? '' : 'btn-off'}}"
+      hover-class="btn-hover"
+      bindtap="onPublish"
+    >
+      <text wx:if="{{uploading}}">图片上传中 {{upDone}}/{{upTotal}}</text>
+      <text wx:elif="{{publishing}}">发布中…</text>
+      <text wx:else>发布</text>
+    </view>
+  </view>
+
+</view>

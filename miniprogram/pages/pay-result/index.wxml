@@ -1,0 +1,57 @@
+<!-- pages/pay-result/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">订单结果</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="res">
+      <view class="mark {{submitted ? 'mark-on' : 'mark-wait'}}">
+        <view class="tick" wx:if="{{submitted}}"></view>
+        <view class="wait" wx:else>
+          <view class="wait-dot"></view>
+          <view class="wait-dot"></view>
+          <view class="wait-dot"></view>
+        </view>
+      </view>
+
+      <text class="r-title">{{submitted ? '订单已提交' : '待客服确认收款'}}</text>
+      <text class="r-en">{{submitted ? 'SUBMITTED' : 'TO CONFIRM'}}</text>
+      <text class="r-sub">{{submitted ? '客服正在确认收款，确认后我们安排发货' : '订单已生成，请在微信里联系客服确认收款'}}</text>
+    </view>
+
+    <view class="block">
+      <view class="row" wx:if="{{orderNo}}">
+        <text class="k">订单号</text>
+        <text class="v v-num">{{orderNo}}</text>
+      </view>
+      <view class="row" wx:if="{{hasAmount}}">
+        <text class="k">{{submitted ? '订单金额' : '应付金额'}}</text>
+        <view class="price row-p"><text class="rmb">¥</text><text>{{amountText}}</text></view>
+      </view>
+      <view class="row">
+        <text class="k">收款方式</text>
+        <text class="v v-sm">客服在微信里确认收款</text>
+      </view>
+    </view>
+
+    <view class="acts">
+      <view class="btn" wx:if="{{orderNo}}" bindtap="onOrder" hover-class="btn-hover">查看订单</view>
+      <view class="btn btn-ghost" bindtap="onMall" hover-class="btn-hover">继续逛逛</view>
+    </view>
+
+    <view class="acts acts-one">
+      <button class="btn btn-ghost act-contact" bindtap="onService" open-type="contact" hover-class="btn-hover">联系客服确认收款</button>
+    </view>
+
+    <view class="tips">客服确认收款后 48 小时内从英德茶厂发出</view>
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+
+  </view>
+
+</view>

@@ -1,0 +1,67 @@
+<!-- packages/admin/pages/review/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">内容审核</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="hd">
+      <view class="hd-l">
+        <text class="hd-t">待审内容</text>
+        <text class="hd-en">REVIEW</text>
+      </view>
+      <text class="hd-r">共 {{list.length}} 条</text>
+    </view>
+
+    <view class="list" wx:if="{{list.length}}">
+      <view class="lcard" wx:for="{{list}}" wx:key="_id">
+        <view class="lc-head">
+          <text class="lc-no">{{item.author}} · {{item.createdAtText}}</text>
+          <text class="st st-warn">待审</text>
+        </view>
+
+        <view class="lc-body">
+          <view class="lc-main">
+            <text class="review-text">{{item.text}}</text>
+            <view class="review-topic" wx:if="{{item.topic}}">{{item.topic}}</view>
+          </view>
+        </view>
+
+        <view class="lc-thumbs" wx:if="{{item.images.length}}">
+          <image
+            class="lc-thumb"
+            wx:for="{{item.images}}"
+            wx:for-item="img"
+            wx:key="*this"
+            src="{{img}}"
+            mode="aspectFill"
+            data-id="{{item._id}}"
+            data-src="{{img}}"
+            catchtap="onImage"
+            lazy-load
+          />
+        </view>
+
+        <view class="acts">
+          <view class="act act-danger act-sm" data-id="{{item._id}}" catchtap="onReject" hover-class="btn-hover">拒绝</view>
+          <view class="act act-primary act-sm" data-id="{{item._id}}" catchtap="onPass" hover-class="btn-hover">通过</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-ring"><view class="ic ic-leaf-outline"></view></view>
+      <view class="empty-t">{{offline ? '服 务 未 就 绪' : '没 有 待 审 内 容'}}</view>
+      <view class="empty-d">{{offline ? '云函数未部署或网络不可用，待审内容不可用' : '茶友发的新动态会自动出现在这里'}}</view>
+    </view>
+
+    <view class="list-end" wx:if="{{list.length && !hasMore}}">已 显 示 全 部</view>
+
+  </view>
+
+</view>

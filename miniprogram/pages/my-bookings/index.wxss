@@ -1,0 +1,399 @@
+/* pages/my-bookings/index.wxss */
+
+/* ---------- 题头 ---------- */
+.intro {
+  padding: 12rpx var(--page-x) 0;
+}
+.intro-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--color-muted-2);
+}
+.intro-eyebrow::before {
+  content: "";
+  width: 40rpx;
+  height: 2rpx;
+  background: var(--color-primary);
+  flex: 0 0 auto;
+}
+.intro-title {
+  display: block;
+  margin-top: 18rpx;
+  font-family: var(--font-display);
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  line-height: 1.32;
+  color: var(--color-text);
+}
+.intro-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 状态筛选 ---------- */
+.flt {
+  display: flex;
+  margin: 32rpx var(--page-x) 0;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.flt-item {
+  position: relative;
+  flex: 1;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26rpx;
+  letter-spacing: 0.8rpx;
+  color: var(--color-muted);
+}
+.flt-item + .flt-item {
+  border-left: 2rpx solid var(--color-line);
+}
+.flt-on {
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.flt-on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4rpx;
+  background: var(--color-primary);
+}
+.demo-tip {
+  margin: 16rpx var(--page-x) 0;
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 预约卡 ---------- */
+.bk-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+  padding: 24rpx var(--page-x) 0;
+}
+.bk {
+  padding: 26rpx 28rpx 22rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+.bk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding-bottom: 18rpx;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.bk-name {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-display);
+  font-size: 34rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+}
+.bk-meta {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  padding: 20rpx 0 0;
+}
+.bk-ic {
+  width: 26rpx;
+  height: 26rpx;
+  color: var(--color-muted-2);
+}
+.bk-m {
+  font-size: 24rpx;
+  color: var(--color-text-2);
+  letter-spacing: 0.4rpx;
+}
+.bk-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+}
+.bk-dot {
+  font-size: 22rpx;
+  color: var(--color-line-2);
+}
+
+/* ---------- 核销码 ---------- */
+.bk-code {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6rpx;
+  margin-top: 20rpx;
+  padding: 16rpx 20rpx;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+}
+.bk-code-main {
+  display: flex;
+  align-items: baseline;
+  gap: 14rpx;
+}
+.bk-code-k {
+  flex: 0 0 auto;
+  font-size: 20rpx;
+  letter-spacing: 0.8rpx;
+  color: var(--color-muted-2);
+}
+.bk-code-v {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  color: var(--color-primary);
+}
+.bk-code-no {
+  font-family: var(--font-num);
+  font-size: 18rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 卡底 ---------- */
+.bk-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+.bk-price {
+  flex: 0 0 auto;
+  font-size: 36rpx;
+}
+.bk-acts {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 14rpx;
+}
+.bk-btn {
+  height: 88rpx;
+  padding: 0 24rpx;
+  font-size: 24rpx;
+  letter-spacing: 0.4rpx;
+}
+.bk-btn.btn-ghost {
+  background: transparent;
+}
+/* 联系客服是 button（open-type=contact），去掉原生外观 */
+.bk-contact {
+  margin: 0;
+  line-height: 1;
+}
+.bk-contact::after {
+  border: 0;
+}
+
+/* ---------- 空态 ---------- */
+.empty-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 120rpx var(--page-x) 0;
+}
+.empty-mark {
+  width: 96rpx;
+  height: 96rpx;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: 50%;
+  background: var(--color-surface-2);
+}
+.empty-t {
+  margin-top: 32rpx;
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--color-text-2);
+}
+.empty-s {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+}
+.empty-btn {
+  margin-top: 36rpx;
+  padding: 0 56rpx;
+}
+
+/* ---------- 卡片操作区整理 ---------- */
+.bk-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  margin-top: 22rpx;
+}
+.bk-acts {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  flex: 0 0 auto;
+}
+.bk-btn {
+  min-width: 168rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 26rpx;
+  font-size: 25rpx;
+  border-radius: var(--radius-full);
+  box-sizing: border-box;
+}
+.bk-pay {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  border: 1rpx solid var(--color-primary);
+}
+.bk-links {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14rpx;
+}
+.bk-link {
+  font-size: 22rpx;
+  color: var(--color-muted);
+  padding: 8rpx 4rpx;
+  text-decoration: underline;
+  text-underline-offset: 6rpx;
+}
+
+/* 核销码块更紧凑 */
+.bk-code {
+  margin-top: 20rpx;
+  padding: 18rpx 22rpx;
+}
+.bk-code-v {
+  font-size: 40rpx;
+  letter-spacing: 3rpx;
+}
+.bk-code-no {
+  margin-top: 6rpx;
+}
+
+/* 空态 */
+.empty-wrap {
+  padding: 120rpx 40rpx 0;
+  text-align: center;
+}
+.empty-mark {
+  width: 96rpx;
+  height: 96rpx;
+  margin: 0 auto 26rpx;
+  border-radius: 50%;
+  border: 2rpx dashed var(--color-line-2);
+}
+.empty-t {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.empty-s {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--color-muted-2);
+}
+.empty-btn {
+  display: inline-block;
+  margin-top: 32rpx;
+  padding: 0 46rpx;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 26rpx;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+
+/* ---------- 状态标签配色 ---------- */
+.tag-red {
+  background: rgba(163, 47, 38, 0.10);
+  color: var(--color-danger);
+}
+.tag-gold {
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
+}
+.tag-green {
+  background: var(--color-green-soft);
+  color: var(--color-success);
+}
+.tag-hollow {
+  background: transparent;
+  border: 1rpx solid var(--color-line-2);
+  color: var(--color-muted-2);
+}
+
+/* ---------- 五个页签平分，不换行 ---------- */
+.flt {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin: 24rpx var(--page-x) 0;
+  padding: 6rpx;
+  background: var(--color-surface);
+  border: 1rpx solid var(--color-line);
+  border-radius: var(--radius-full);
+}
+.flt-item {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 64rpx;
+  line-height: 64rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--color-muted);
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+}
+.flt-on {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 600;
+}
+
+/* 未确认收款时的说明 */
+.bk-wait {
+  margin-top: 18rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: var(--color-muted);
+}

@@ -1,0 +1,25 @@
+/* packages/admin/pages/sessions/index.wxss */
+@import "../../admin.wxss";
+
+.day-tg {
+  width: 88rpx;
+}
+
+.ticket {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--color-text);
+}
+
+.verify-bar {
+  margin: 0 var(--page-x) 20rpx;
+}
+.verify-err {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--color-danger);
+}

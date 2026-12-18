@@ -1,0 +1,423 @@
+/* pages/aftersale/index.wxss */
+.screen {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+.nav-act {
+  position: absolute;
+  right: var(--page-x);
+  bottom: 22rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+/* ---------- 对话 ---------- */
+.chat {
+  height: calc(100vh - 200rpx - 240rpx);
+  padding: 8rpx var(--page-x) 0;
+  box-sizing: border-box;
+}
+.chat-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  padding-bottom: 20rpx;
+}
+.msg,
+.typing {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+}
+.msg.user {
+  flex-direction: row-reverse;
+}
+.avatar {
+  flex: 0 0 auto;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 22rpx;
+  color: var(--color-primary-ink);
+  background: linear-gradient(135deg, #e8cf9b, var(--color-gold));
+}
+.bubble {
+  max-width: 74%;
+  padding: 20rpx 24rpx;
+  border-radius: 22rpx;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+.bubble.user {
+  background: var(--color-primary);
+  box-shadow: none;
+}
+.bubble-t {
+  font-size: 25rpx;
+  line-height: 1.6;
+  color: var(--color-text);
+  word-break: break-word;
+}
+.bubble.user .bubble-t {
+  color: var(--color-primary-ink);
+}
+
+/* 快捷问题 */
+.quick {
+  padding: 12rpx 0 0;
+  white-space: nowrap;
+}
+.quick-inner {
+  display: flex;
+  gap: 12rpx;
+  padding: 0 var(--page-x);
+}
+.q {
+  flex: 0 0 auto;
+  padding: 14rpx 24rpx;
+  border-radius: 28rpx;
+  font-size: 23rpx;
+  color: var(--color-text-2);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+
+/* 输入条 */
+.inputbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 16rpx var(--page-x) calc(16rpx + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  box-shadow: 0 -2rpx 0 var(--color-line);
+}
+.input-wrap {
+  flex: 1;
+  min-width: 0;
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  padding: 0 24rpx;
+  border-radius: 38rpx;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+.input {
+  width: 100%;
+  font-size: 25rpx;
+  color: var(--color-text);
+}
+.input-ph {
+  color: var(--color-muted-2);
+}
+.send {
+  flex: 0 0 auto;
+  height: 76rpx;
+  padding: 0 32rpx;
+  display: flex;
+  align-items: center;
+  border-radius: 38rpx;
+  font-size: 25rpx;
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+.send.is-off {
+  opacity: 0.45;
+}
+.human {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(108rpx + env(safe-area-inset-bottom));
+  z-index: 29;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  padding: 12rpx;
+  font-size: 22rpx;
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
+.human .ic {
+  width: 24rpx;
+  height: 24rpx;
+}
+
+/* ---------- 工单列表 ---------- */
+.tk {
+  margin: 0 var(--page-x) 18rpx;
+  padding: 24rpx 26rpx;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+.tk-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.tk-sub {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tk-st {
+  flex: 0 0 auto;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  background: var(--color-gold-soft);
+  color: var(--color-text-2);
+}
+.tk-st-replied {
+  background: var(--color-green-soft);
+  color: var(--color-success);
+}
+.tk-st-closed {
+  background: var(--color-bg-deep);
+  color: var(--color-muted);
+}
+.tk-last {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 22rpx;
+  color: var(--color-muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.tk-ft {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+}
+.tk-no {
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+}
+.tk-badge {
+  min-width: 30rpx;
+  height: 30rpx;
+  line-height: 30rpx;
+  padding: 0 8rpx;
+  border-radius: 15rpx;
+  text-align: center;
+  font-size: 18rpx;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+
+/* ---------- 工单会话弹层 ---------- */
+.mask {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 120;
+  background: rgba(23, 20, 15, 0.42);
+}
+.tsheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 121;
+  height: 72vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22rpx var(--page-x) calc(20rpx + env(safe-area-inset-bottom));
+  border-radius: 28rpx 28rpx 0 0;
+  background: var(--color-bg);
+}
+.tsheet-h {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding-bottom: 16rpx;
+  border-bottom: 1rpx solid var(--color-line);
+}
+.tsheet-t {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.tsheet-title {
+  font-family: var(--font-display);
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.tsheet-no {
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  color: var(--color-muted);
+}
+.tsheet-x {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(90deg);
+  color: var(--color-muted);
+}
+.tsheet-x .ic {
+  width: 26rpx;
+  height: 26rpx;
+}
+.tmsgs {
+  flex: 1;
+  min-height: 0;
+  padding: 20rpx 0;
+}
+.tmsg {
+  display: flex;
+  margin-bottom: 16rpx;
+}
+.tmsg.user {
+  justify-content: flex-end;
+}
+.tmsg-t {
+  max-width: 76%;
+  padding: 16rpx 22rpx;
+  border-radius: 18rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+  word-break: break-word;
+}
+.tmsg.user .tmsg-t {
+  background: var(--color-primary-soft);
+  box-shadow: none;
+  color: var(--color-primary);
+}
+.tinput {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  padding-top: 16rpx;
+  border-top: 1rpx solid var(--color-line);
+}
+.tinput .input {
+  flex: 1;
+  height: 72rpx;
+  padding: 0 22rpx;
+  border-radius: 36rpx;
+  font-size: 24rpx;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+.tinput .send {
+  height: 72rpx;
+  padding: 0 28rpx;
+  font-size: 24rpx;
+}
+.tclosed {
+  padding: 24rpx 0;
+  text-align: center;
+  font-size: 22rpx;
+  color: var(--color-muted);
+}
+/* 头部：商家名 + 在线状态 */
+.nav-mid {
+  position: absolute;
+  left: 50%;
+  bottom: 14rpx;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+}
+.nav-mid .nav-title {
+  position: static;
+  transform: none;
+  font-size: 30rpx;
+}
+.nav-sub {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  font-size: 19rpx;
+  color: var(--color-muted);
+}
+.dot-live {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 50%;
+  background: var(--color-success);
+  box-shadow: 0 0 0 4rpx rgba(47, 107, 79, 0.16);
+}
+
+/* 系统提示：客服已介入 */
+.msg.sys {
+  justify-content: center;
+}
+.bubble.sys {
+  max-width: 86%;
+  padding: 12rpx 20rpx;
+  border-radius: 14rpx;
+  background: var(--color-gold-soft);
+  box-shadow: none;
+}
+.bubble.sys .bubble-t {
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: var(--color-text-2);
+  text-align: center;
+}
+/* 人工已介入：状态点换成金色 */
+.dot-live.is-human {
+  background: var(--color-gold);
+  box-shadow: 0 0 0 4rpx rgba(184, 146, 74, 0.18);
+}
+
+/* 底部整体成块，避免各块互相遮挡 */
+.bottomstack {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  padding: 12rpx 0 calc(12rpx + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+  box-shadow: 0 -2rpx 0 var(--color-line);
+}
+.bottomstack .quick {
+  padding: 0 0 10rpx;
+}
+.bottomstack .human {
+  position: static;
+  padding: 8rpx 0 14rpx;
+}
+.bottomstack .inputbar {
+  position: static;
+  padding: 0 var(--page-x);
+  box-shadow: none;
+}

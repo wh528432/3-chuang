@@ -1,0 +1,285 @@
+<!-- pages/booking/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">预约体验</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:260rpx;">
+
+    <!-- 页面题头 -->
+    <view class="intro">
+      <view class="intro-eyebrow">Booking · 积庆里茶园</view>
+      <text class="intro-title">选个日子，来茶园坐坐</text>
+      <view class="intro-meta">
+        <text class="im">周一闭园</text>
+        <text class="im-dot">·</text>
+        <text class="im">每场 09:00 / 13:30 / 15:30</text>
+        <text class="im-dot">·</text>
+        <text class="im">提前 15 分钟到游客中心</text>
+      </view>
+    </view>
+
+    <!-- 体验包 -->
+    <view class="sect">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">体验包</text>
+          <text class="h-en">Package</text>
+        </view>
+        <text class="h-more">三档可选</text>
+      </view>
+    </view>
+
+    <view class="packs">
+      <view
+        class="pack {{pickedPack === index ? 'pack-on' : ''}}"
+        wx:for="{{packs}}"
+        wx:key="id"
+        data-idx="{{index}}"
+        bindtap="onPickPack"
+        hover-class="pack-hover"
+        hover-stay-time="80"
+      >
+        <view class="pk-main">
+          <view class="pk-row">
+            <text class="pk-name">{{item.name}}</text>
+            <text class="pk-dur">{{item.duration}}</text>
+          </view>
+          <text class="pk-inc">{{item.includes}}</text>
+          <text class="pk-suit">{{item.suit}}</text>
+        </view>
+        <view class="pk-side">
+          <view class="pk-price"><text class="rmb">¥</text>{{item.price}}<text class="pk-unit">/人</text></view>
+          <view class="pk-radio"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 日期 -->
+    <view class="sect">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">选择日期</text>
+          <text class="h-en">Date</text>
+        </view>
+        <text class="h-more" wx:if="{{days.length}}">未来 {{days.length}} 天</text>
+      </view>
+    </view>
+
+    <!-- 7 列日期条 + 3 列时段胶囊：档期与余量全部来自 experience.sessions -->
+    <view class="cal" wx:if="{{days.length}}">
+      <view class="cal-week">
+        <view
+          class="cal-day {{item.closed ? 'cal-day-off' : ''}} {{pickedDate === item.date ? 'cal-day-on' : ''}}"
+          wx:for="{{days}}"
+          wx:key="date"
+          data-date="{{item.date}}"
+          bindtap="onPickDate"
+        >
+          <text class="cd-w">{{item.isToday ? '今天' : item.wk}}</text>
+          <text class="cd-d">{{item.day}}</text>
+          <text class="cd-x">{{item.cap}}</text>
+        </view>
+      </view>
+
+      <view class="cal-slots" wx:if="{{day && day.slots.length}}">
+        <view
+          class="cal-slot {{item.off ? 'cal-slot-off' : ''}} {{pickedSlot === index ? 'cal-slot-on' : ''}} {{item.short ? 'cal-slot-short' : ''}}"
+          wx:for="{{day.slots}}"
+          wx:key="time"
+          data-idx="{{index}}"
+          bindtap="onPickSlot"
+        >
+          <text class="cs-t">{{item.time}}</text>
+          <text class="cs-n">{{item.note}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="slot-hint" wx:if="{{noSlotHint && days.length}}">{{noSlotHint}}</view>
+    <view class="empty" wx:if="{{!days.length}}">暂未开放预约</view>
+
+    <!-- 人数 -->
+    <view class="sect">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">出行人数</text>
+          <text class="h-en">People</text>
+        </view>
+        <text class="h-more">每单 1–10 人</text>
+      </view>
+    </view>
+
+    <view class="card row-card">
+      <view class="rc-label">
+        <text class="rc-t">成人 / 儿童统一计价</text>
+        <text class="rc-s">1.2 米以下儿童免票，需成人陪同</text>
+      </view>
+      <view class="step">
+        <view
+          class="step-btn {{people <= 1 ? 'step-off' : ''}}"
+          data-d="-1"
+          bindtap="onStep"
+          hover-class="step-hover"
+        >−</view>
+        <text class="step-n">{{people}}</text>
+        <view
+          class="step-btn {{people >= maxPeople ? 'step-off' : ''}}"
+          data-d="1"
+          bindtap="onStep"
+          hover-class="step-hover"
+        >+</view>
+      </view>
+    </view>
+
+    <!-- 联系人 -->
+    <view class="sect">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">联系人</text>
+          <text class="h-en">Contact</text>
+        </view>
+        <text class="h-more">用于接站与改期</text>
+      </view>
+    </view>
+
+    <view class="card form">
+      <view class="field">
+        <text class="f-label">姓名</text>
+        <input
+          class="f-input"
+          type="text"
+          maxlength="20"
+          placeholder="请输入联系人姓名"
+          placeholder-class="f-ph"
+          value="{{contact.name}}"
+          bindinput="onName"
+        />
+      </view>
+      <view
+        class="field {{phoneErr ? 'field-bad' : ''}}"
+        style="animation-name:{{phoneShake ? 'f-shake-' + phoneShake : 'none'}};"
+      >
+        <text class="f-label">手机号</text>
+        <input
+          class="f-input"
+          type="number"
+          maxlength="11"
+          placeholder="用于接站与改期通知"
+          placeholder-class="f-ph"
+          value="{{contact.phone}}"
+          bindinput="onPhone"
+        />
+      </view>
+      <view class="f-err" wx:if="{{nameErr || phoneErr}}">{{nameErr || phoneErr}}</view>
+      <view class="field field-remark">
+        <text class="f-label">备注</text>
+        <textarea
+          class="f-textarea"
+          maxlength="200"
+          placeholder="口味偏好、随行儿童、到店时间…"
+          placeholder-class="f-ph"
+          value="{{remark}}"
+          bindinput="onRemark"
+          auto-height
+        />
+      </view>
+    </view>
+
+    <!-- 金额 -->
+    <view class="sect">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">费用明细</text>
+          <text class="h-en">Summary</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="card sum">
+      <view class="sum-row">
+        <text class="sum-k">{{packs[pickedPack].name}} · 单价</text>
+        <text class="sum-v">¥{{packs[pickedPack].price}}</text>
+      </view>
+      <view class="sum-row">
+        <text class="sum-k">人数</text>
+        <text class="sum-v">× {{people}}</text>
+      </view>
+      <view class="sum-row sum-coupon" bindtap="onCouponOpen" hover-class="btn-hover">
+        <text class="sum-k">优惠券</text>
+        <view class="sum-cp">
+          <text class="sum-cp-t {{couponId ? 'is-on' : ''}}">{{couponLabel}}</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+      <view class="sum-row" wx:if="{{couponDiscount > 0}}">
+        <text class="sum-k">券抵扣</text>
+        <text class="sum-v sum-disc">−¥{{couponDiscountText}}</text>
+      </view>
+      <view class="sum-row sum-total">
+        <text class="sum-k">合计</text>
+        <view class="price sum-price"><text class="rmb">¥</text><text>{{amountText}}</text></view>
+      </view>
+      <text class="sum-note">含材料、器具与带走茶样；到店核销后不支持部分退款</text>
+    </view>
+
+    <!-- 选择优惠券 -->
+    <view class="mask" wx:if="{{couponOpen}}" bindtap="onCouponClose"></view>
+    <view class="sheet" wx:if="{{couponOpen}}">
+      <view class="sheet-h">
+        <text class="sheet-t">选择优惠券</text>
+        <view class="sheet-x" bindtap="onCouponClose"><view class="ic ic-chevron-right-outline"></view></view>
+      </view>
+      <scroll-view class="cp-list" scroll-y>
+        <view class="cp-none {{couponId ? '' : 'is-on'}}" bindtap="onCouponClear" hover-class="btn-hover">
+          <text class="cp-none-t">不使用优惠券</text>
+        </view>
+        <view
+          class="cp {{couponId === item._id ? 'is-on' : ''}}"
+          wx:for="{{couponList}}"
+          wx:key="_id"
+          data-id="{{item._id}}"
+          bindtap="onPickCoupon"
+          hover-class="btn-hover"
+        >
+          <view class="cp-face">
+            <text class="cp-face-n">{{item.faceValue}}</text>
+            <text class="cp-face-u">{{item.faceUnit}}</text>
+          </view>
+          <view class="cp-mid">
+            <text class="cp-name">{{item.name}}</text>
+            <text class="cp-cond">{{item.condText}} · {{item.validText}}</text>
+          </view>
+        </view>
+        <view class="cp-empty" wx:if="{{!couponList.length}}">还没有可用的优惠券</view>
+      </scroll-view>
+    </view>
+
+    <view class="rule">
+      <text class="rule-t">改期与取消</text>
+      <text class="rule-d">出行日前一天 18:00 前可在「我的预约」自助取消，余量自动释放；当天取消请联系小程序客服。</text>
+    </view>
+
+  </view>
+
+  <!-- 底部操作条 -->
+  <view class="actionbar">
+    <view class="act-info">
+      <text class="act-label">{{actLabel}}</text>
+      <view class="act-price-row">
+        <view class="price act-price"><text class="rmb">¥</text><text>{{amountText}}</text></view>
+        <text class="act-tip">{{people}} 人 · {{packs[pickedPack].duration}}</text>
+      </view>
+    </view>
+    <view
+      class="btn act-btn {{submitting ? 'act-btn-busy' : ''}}"
+      hover-class="btn-hover"
+      bindtap="onSubmit"
+    >{{submitting ? '提交中…' : ctaText}}</view>
+  </view>
+
+</view>

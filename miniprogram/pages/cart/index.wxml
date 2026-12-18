@@ -1,0 +1,110 @@
+<!-- pages/cart/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">购物车</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:260rpx;">
+
+    <!-- 会员与运费提示 -->
+    <view class="notice" wx:if="{{list.length && memberText}}">
+      <text class="notice-t">{{memberText}}</text>
+      <text class="notice-s">{{freightText}}</text>
+    </view>
+
+    <!-- 列表 -->
+    <view class="lines" wx:if="{{list.length}}">
+      <view class="line" wx:for="{{list}}" wx:key="_id">
+
+        <view class="line-top">
+          <view class="ck-hit {{item.offSale ? 'ck-dis' : ''}}" data-id="{{item._id}}" bindtap="onToggle">
+            <view class="ck {{item.checked && !item.offSale ? 'ck-on' : ''}}"></view>
+          </view>
+
+          <view class="thumb" data-id="{{item.productId}}" bindtap="onProduct">
+            <image class="img-cover" src="{{item.image}}" mode="aspectFill" lazy-load />
+            <view class="thumb-off" wx:if="{{item.offSale}}">已下架</view>
+          </view>
+
+          <view class="info">
+            <text class="l-name ellipsis-2">{{item.name}}</text>
+            <text class="l-spec">{{item.specName}} · {{item.unit}}</text>
+            <view class="l-price">
+              <view class="price price-md"><text class="rmb">¥</text><text>{{item.priceText}}</text></view>
+              <text class="l-stock">库存 {{item.stock}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view class="line-foot">
+          <view class="del-hit" data-id="{{item._id}}" bindtap="onRemove" hover-class="btn-hover">
+            <text class="del">删除</text>
+          </view>
+          <view class="ns-wrap">
+            <text class="qty-note {{item.noteWarn ? 'is-warn' : ''}}" wx:if="{{item.qtyNote}}">{{item.qtyNote}}</text>
+            <view class="ns-box {{item.shakeCls}}">
+              <view
+                class="ns-btn {{item.qty <= 1 || item.soldOut ? 'off' : ''}}"
+                data-index="{{index}}"
+                data-step="-1"
+                bindtouchstart="onQtyStart"
+                bindtouchend="onQtyEnd"
+                bindtouchcancel="onQtyEnd"
+                bindtap="onQtyTap"
+                bindlongpress="onQtyHold"
+              >−</view>
+              <view class="ns-num">
+                <view class="ns-d {{item.outCls}}">{{item.prev}}</view>
+                <view class="ns-d {{item.inCls}}">{{item.qty}}</view>
+              </view>
+              <view
+                class="ns-btn plus {{item.qty >= item.max || item.soldOut ? 'off' : ''}}"
+                data-index="{{index}}"
+                data-step="1"
+                bindtouchstart="onQtyStart"
+                bindtouchend="onQtyEnd"
+                bindtouchcancel="onQtyEnd"
+                bindtap="onQtyTap"
+                bindlongpress="onQtyHold"
+              >+</view>
+            </view>
+          </view>
+        </view>
+
+      </view>
+    </view>
+
+    <!-- 空态 -->
+    <view class="empty-wrap" wx:else>
+      <view class="empty-ico"><view class="ic ic-shopping-cart-outline"></view></view>
+      <view class="empty">购物车还空着</view>
+      <view class="empty-sub">春茶已经下树，去看看今年的新味</view>
+      <view class="btn empty-btn" bindtap="goMall" hover-class="btn-hover">去逛逛</view>
+    </view>
+
+    <view class="foot-note" wx:if="{{list.length}}">订单满 ¥99 包邮 · 7 天无理由退换</view>
+
+  </view>
+
+  <!-- 底部结算条 -->
+  <view class="actionbar" wx:if="{{list.length}}">
+    <view class="all" bindtap="onAllCheck">
+      <view class="ck-hit">
+        <view class="ck {{allChecked ? 'ck-on' : ''}}"></view>
+      </view>
+      <text class="all-t">全选</text>
+    </view>
+
+    <view class="sum">
+      <text class="sum-l">合计</text>
+      <view class="price sum-p"><text class="rmb">¥</text><text>{{totalText}}</text></view>
+    </view>
+
+    <view class="btn settle" bindtap="onSettle" hover-class="btn-hover">去结算<text class="settle-n" wx:if="{{count}}">（{{count}}）</text></view>
+  </view>
+
+</view>

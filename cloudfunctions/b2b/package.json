@@ -1,0 +1,9 @@
+{
+  "name": "b2b",
+  "version": "1.0.0",
+  "description": "积庆新茶 · B 端合作与询价",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

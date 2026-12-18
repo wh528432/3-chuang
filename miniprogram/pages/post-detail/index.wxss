@@ -1,0 +1,224 @@
+/* pages/post-detail/index.wxss */
+
+/* ---------- 导航右侧 ---------- */
+.nav-act {
+  display: flex;
+  align-items: center;
+  height: 88rpx;
+  padding: 0 8rpx;
+  font-size: 26rpx;
+  letter-spacing: 0.8rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 大图轮播（4:3） ---------- */
+.gallery {
+  width: 100%;
+  height: 75vw;
+  background: var(--color-bg-deep);
+}
+.gall-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- 作者 / 正文 ---------- */
+.body {
+  margin: 24rpx var(--page-x) 0;
+  padding: 28rpx 28rpx 30rpx;
+}
+.author {
+  display: flex;
+  align-items: center;
+  gap: 18rpx;
+}
+.author-ava {
+  flex: 0 0 auto;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+}
+.author-in {
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.who {
+  font-size: 26rpx;
+  font-weight: 600;
+  letter-spacing: 0.2rpx;
+  color: var(--color-text);
+}
+.time {
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  letter-spacing: 0.2rpx;
+}
+.post-text {
+  display: block;
+  margin-top: 24rpx;
+  font-size: 30rpx;
+  line-height: 1.9;
+  letter-spacing: 0.3rpx;
+  color: var(--color-text-2);
+}
+.post-topic {
+  display: inline-flex;
+  align-items: center;
+  height: 48rpx;
+  margin-top: 22rpx;
+  padding: 0 18rpx;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  font-size: 22rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-primary);
+}
+
+/* ---------- 评论 ---------- */
+.cmt-head .sect-head {
+  padding-top: 44rpx;
+  padding-bottom: 8rpx;
+}
+.cmt {
+  display: flex;
+  gap: 20rpx;
+  padding: 26rpx 0;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.cmt-ava {
+  flex: 0 0 auto;
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+}
+.cmt-in {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.cmt-top {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+.cmt-who {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.cmt-time {
+  margin-left: auto;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.cmt-text {
+  font-size: 26rpx;
+  line-height: 1.7;
+  letter-spacing: 0.2rpx;
+  color: var(--color-text-2);
+  word-break: break-all;
+}
+.more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 96rpx;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  letter-spacing: 1.2rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 底部输入条 ---------- */
+.bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 20rpx var(--page-x) calc(20rpx + env(safe-area-inset-bottom));
+  background: rgba(250, 248, 244, 0.97);
+  border-top: 2rpx solid var(--color-line);
+}
+.bar-input {
+  flex: 1;
+  min-width: 0;
+  height: 84rpx;
+  padding: 0 26rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 26rpx;
+  color: var(--color-text);
+  box-sizing: border-box;
+}
+.bar-ph {
+  font-size: 26rpx;
+  color: var(--color-muted-2);
+}
+.bar-like {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  min-width: 96rpx;
+  height: 88rpx;
+  padding: 0 10rpx;
+  box-sizing: border-box;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.bar-like .heart {
+  width: 20rpx;
+  height: 20rpx;
+  margin-right: 6rpx;
+}
+.bar-like .heart::before,
+.bar-like .heart::after {
+  width: 20rpx;
+  height: 20rpx;
+}
+.bar-like .heart::before {
+  top: -10rpx;
+}
+.bar-like .heart::after {
+  left: -10rpx;
+}
+.bar-like-on {
+  color: var(--color-primary);
+}
+.heart.heart-on {
+  background: var(--color-primary);
+}
+.bar-n {
+  font-family: var(--font-num);
+  font-size: 22rpx;
+}
+.bar-send {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88rpx;
+  padding: 0 26rpx;
+  font-size: 26rpx;
+  letter-spacing: 0.8rpx;
+  color: var(--color-muted-2);
+}
+.bar-send-on {
+  color: var(--color-primary);
+  font-weight: 600;
+}

@@ -1,0 +1,158 @@
+<!-- pages/pay/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">付款</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:240rpx;">
+
+    <view class="err-box" wx:if="{{loadError}}">
+      <text class="err-t">{{loadError}}</text>
+      <view class="err-act" bindtap="onBack2" hover-class="btn-hover">返回重新进入</view>
+    </view>
+
+    <!-- 金额卡 -->
+    <view class="amt-card">
+      <text class="amt-label">应 付 金 额</text>
+      <view class="amt-value"><text class="rmb">¥</text><text class="num">{{amountText}}</text></view>
+      <view class="amt-rule"></view>
+      <text class="amt-desc">{{description || '正在读取单据…'}}</text>
+      <view class="amt-no" bindtap="onCopyNo">
+        <text class="amt-no-k">单号</text>
+        <text class="amt-no-v">{{outTradeNo || '—'}}</text>
+        <view class="amt-no-copy" wx:if="{{outTradeNo}}">复制</view>
+      </view>
+    </view>
+
+    <!-- 优惠券（付款前可换） -->
+    <view class="cp-bar" wx:if="{{canUseCoupon}}" bindtap="onCouponOpen" hover-class="btn-hover">
+      <view class="cp-bar-l">
+        <text class="cp-bar-k">优惠券</text>
+        <text class="cp-bar-t {{couponId ? 'is-on' : ''}}">{{couponLabel}}</text>
+      </view>
+      <view class="ic ic-chevron-right-outline cp-bar-go"></view>
+    </view>
+
+    <!-- 支付方式 -->
+    <view class="sect">
+      <view class="sect-hd">
+        <text class="sect-t">支付方式</text>
+        <text class="sect-en">PAYMENT</text>
+      </view>
+
+      <view class="pay-card">
+        <view class="pm {{method === 'demo' ? 'is-on' : ''}}" data-m="demo" bindtap="onPickMethod" hover-class="pm-hover">
+          <view class="pm-ic pm-ic-wx"><view class="ic ic-gift-outline"></view></view>
+          <view class="pm-main">
+            <view class="pm-line">
+              <text class="pm-t">微信支付</text>
+              <text class="pm-badge">演示</text>
+            </view>
+            <text class="pm-s">确认即完成，不会真实扣款</text>
+          </view>
+          <view class="pm-radio {{method === 'demo' ? 'is-on' : ''}}"></view>
+        </view>
+
+        <view class="pm {{method === 'offline' ? 'is-on' : ''}}" data-m="offline" bindtap="onPickMethod" hover-class="pm-hover">
+          <view class="pm-ic"><view class="ic ic-users-outline"></view></view>
+          <view class="pm-main">
+            <view class="pm-line">
+              <text class="pm-t">线下转账</text>
+            </view>
+            <text class="pm-s">转账给客服，客服确认后生效</text>
+          </view>
+          <view class="pm-radio {{method === 'offline' ? 'is-on' : ''}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 线下收款信息 -->
+    <view class="sect" wx:if="{{method === 'offline'}}">
+      <view class="sect-hd">
+        <text class="sect-t">收款信息</text>
+        <text class="sect-en">TRANSFER</text>
+      </view>
+
+      <view class="pay-card">
+        <block wx:if="{{qrcode}}">
+          <view class="qr-wrap">
+            <image class="qr-img" src="{{qrcode}}" mode="aspectFit" show-menu-by-longpress bindtap="onViewQrcode" />
+            <text class="qr-tip">长按保存，微信扫码转账</text>
+          </view>
+        </block>
+        <view class="pm-row" wx:else>
+          <text class="pm-row-k">收款码</text>
+          <text class="pm-row-v pm-row-weak">未配置</text>
+        </view>
+
+        <view class="pm-row" wx:if="{{kefu}}" bindtap="onCopyKefu" hover-class="pm-hover">
+          <text class="pm-row-k">客服微信</text>
+          <text class="pm-row-v">{{kefu}}</text>
+          <text class="pm-row-act">复制</text>
+        </view>
+        <view class="pm-row" wx:else>
+          <text class="pm-row-k">客服微信</text>
+          <text class="pm-row-v pm-row-weak">未配置</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="foot-note">
+      <text>个人主体小程序无法开通微信支付，在线支付为演示模式，不会真实扣款；真实收款请用线下转账，由客服后台确认。</text>
+    </view>
+
+    <!-- 选择优惠券 -->
+    <view class="mask" wx:if="{{couponOpen}}" bindtap="onCouponClose"></view>
+    <view class="sheet" wx:if="{{couponOpen}}">
+      <view class="sheet-h">
+        <text class="sheet-t">选择优惠券</text>
+        <view class="sheet-x" bindtap="onCouponClose"><view class="ic ic-chevron-right-outline"></view></view>
+      </view>
+      <scroll-view class="cp-list" scroll-y>
+        <view class="cp-none {{couponId ? '' : 'is-on'}}" bindtap="onCouponClear" hover-class="btn-hover">
+          <text class="cp-none-t">不使用优惠券</text>
+        </view>
+        <view
+          class="cp {{couponId === item._id ? 'is-on' : ''}}"
+          wx:for="{{couponList}}"
+          wx:key="_id"
+          data-id="{{item._id}}"
+          bindtap="onPickCoupon"
+          hover-class="btn-hover"
+        >
+          <view class="cp-face">
+            <text class="cp-face-n">{{item.faceValue}}</text>
+            <text class="cp-face-u">{{item.faceUnit}}</text>
+          </view>
+          <view class="cp-mid">
+            <text class="cp-name">{{item.name}}</text>
+            <text class="cp-cond">{{item.condText}} · {{item.validText}}</text>
+          </view>
+        </view>
+        <view class="cp-empty" wx:if="{{!couponList.length}}">还没有可用的优惠券</view>
+      </scroll-view>
+    </view>
+
+  </view>
+
+  <view class="actionbar">
+    <view class="act-info">
+      <text class="act-label">{{method === 'demo' ? '微信支付 · 演示' : (requested ? '已通知客服' : '线下转账')}}</text>
+      <view class="act-price-row">
+        <view class="price act-price"><text class="rmb">¥</text><text>{{amountText}}</text></view>
+      </view>
+    </view>
+    <view
+      class="btn act-btn {{paying || notifying ? 'is-busy' : ''}}"
+      hover-class="btn-hover"
+      bindtap="{{method === 'demo' ? 'onDemoPay' : 'onNotifyTransfer'}}"
+    >
+      {{method === 'demo' ? (paying ? '支付中…' : '立即支付') : (notifying ? '通知中…' : (requested ? '再次通知' : '我已转账'))}}
+    </view>
+  </view>
+
+</view>

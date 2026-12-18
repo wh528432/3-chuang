@@ -1,0 +1,114 @@
+<!-- pages/invite/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">邀请有礼</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 邀请卡 -->
+    <view class="inv">
+      <text class="inv-eye">I N V I T A T I O N</text>
+      <text class="inv-title">邀 请 有 礼</text>
+      <text class="inv-slogan">积善之家，必有余庆</text>
+      <text class="inv-sub">好友用你的邀请码绑定成功，双方各得 100 积分</text>
+
+      <view class="code-card">
+        <view class="code-main">
+          <text class="code-l">我 的 邀 请 码</text>
+          <text class="code-n">{{inviteCode || '待获取'}}</text>
+        </view>
+        <view class="code-copy" bindtap="onCopy" hover-class="btn-hover">复制</view>
+      </view>
+    </view>
+
+    <!-- 邀请统计 -->
+    <view class="stats" wx:if="{{hasStats}}">
+      <view class="st">
+        <view class="st-n">{{invitedCount}}</view>
+        <text class="st-l">已 邀 人 数</text>
+      </view>
+      <view class="st-line"></view>
+      <view class="st">
+        <view class="st-n">{{earnedPoints}}</view>
+        <text class="st-l">已 得 积 分</text>
+      </view>
+    </view>
+
+    <view class="stats-off" wx:if="{{!hasStats}}">邀请数据暂未同步</view>
+
+    <!-- 邀请明细：证明到底有没有人绑成功 -->
+    <view class="recent">
+      <view class="recent-hd">
+        <text class="recent-t">邀请明细</text>
+        <text class="recent-n">{{invitedCount}} 人</text>
+      </view>
+      <view class="recent-row" wx:for="{{recent}}" wx:key="*this">
+        <view class="recent-dot"></view>
+        <text class="recent-txt">{{item.text}}</text>
+      </view>
+      <text class="recent-empty" wx:if="{{!recent.length}}">还没有人使用你的邀请码</text>
+    </view>
+
+    <!-- 权益说明 -->
+    <view class="block">
+      <view class="block-head">
+        <text class="bh-cn">邀请权益</text>
+        <text class="bh-en">Rules</text>
+      </view>
+      <view class="rule" wx:for="{{rules}}" wx:key="key">
+        <text class="rule-n">{{index + 1}}</text>
+        <text class="rule-t">{{item.t}}</text>
+      </view>
+    </view>
+
+    <!-- 分享海报 -->
+    <view class="block">
+      <view class="block-head">
+        <text class="bh-cn">分享海报</text>
+        <text class="bh-en">Poster</text>
+      </view>
+
+      <view class="poster">
+        <canvas type="2d" id="poster" class="poster-cv"></canvas>
+        <view class="poster-load" wx:if="{{posterLoading}}">
+          <view class="skeleton poster-sk"></view>
+        </view>
+      </view>
+
+      <view class="pa">
+        <view class="btn btn-ghost pa-btn" bindtap="onSave" hover-class="btn-hover">保存到相册</view>
+        <button class="btn pa-btn pa-main" open-type="share" hover-class="btn-hover">邀请好友</button>
+      </view>
+      <view class="pa-note">海报已带上你的邀请码 · 长按图片也可保存</view>
+    </view>
+
+    <!-- 绑定邀请码 -->
+    <view class="bind">
+      <view class="bind-head">
+        <text class="bind-t">有好友的邀请码？</text>
+        <text class="bind-s">绑定即得 100 积分 · 邀请人数不设上限</text>
+      </view>
+      <view class="bind-row">
+        <input
+          class="bind-in"
+          value="{{inputCode}}"
+          maxlength="6"
+          placeholder="输入 6 位邀请码"
+          placeholder-class="bind-ph"
+          bindinput="onInput"
+        />
+        <view class="btn bind-btn" bindtap="onBind" hover-class="btn-hover">绑定</view>
+      </view>
+      <view class="bind-done" wx:if="{{boundCount > 0}}">已绑定 {{boundCount}} 位好友 · 还能继续绑定</view>
+    </view>
+
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+
+  </view>
+
+</view>

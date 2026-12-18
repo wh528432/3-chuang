@@ -1,0 +1,17 @@
+/* packages/admin/pages/trace/index.wxss */
+@import "../../admin.wxss";
+
+.trace-code {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 25rpx;
+  font-weight: 600;
+  letter-spacing: 1.6rpx;
+  color: var(--color-text);
+}
+
+/* picker 内的文字要吃掉剩余宽度，跟输入框对齐 */
+.field picker {
+  flex: 1;
+  min-width: 0;
+}

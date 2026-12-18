@@ -1,0 +1,107 @@
+<!-- pages/trace/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">一物一码溯源</text>
+    <view class="nav-spacer"></view>
+    <view class="nav-back" style="margin-left:0;margin-right:-24rpx;" bindtap="onScan" hover-class="btn-hover">
+      <view class="ic ic-qrcode-outline"></view>
+    </view>
+  </view>
+
+  <view class="page page-no-tabbar {{head && reportNo ? 'page-actionbar' : ''}}" style="padding-top:{{navTotal}}px;">
+
+    <!-- 没有 ?code=：扫描 / 手动输入入口 -->
+    <view class="search" wx:if="{{!head}}">
+      <view class="sr-mark"><view class="ic ic-qrcode-outline"></view></view>
+      <text class="sr-title">请扫描包装上的溯源码</text>
+      <text class="sr-sub">每个包装都有唯一编号，扫码或手动输入即可查看这一袋茶的来路</text>
+
+      <view class="sr-row">
+        <input
+          class="sr-input"
+          value="{{input}}"
+          placeholder="输入包装上的溯源码"
+          placeholder-class="sr-ph"
+          confirm-type="search"
+          bindinput="onInput"
+          bindconfirm="onQuery"
+        />
+        <view class="btn btn-sm sr-btn" bindtap="onQuery" hover-class="btn-hover">查询</view>
+      </view>
+
+      <view class="btn btn-ghost btn-block sr-scan" bindtap="onScan" hover-class="btn-hover">扫码溯源</view>
+
+      <text class="sr-fail" wx:if="{{failed}}">没有查到这枚溯源码，请核对包装上的编号，或联系客服</text>
+    </view>
+
+    <!-- 溯源码卡 -->
+    <view class="trace-head" wx:if="{{head}}">
+      <view class="th-ok">
+        <view class="th-ok-dot"></view>
+        <text>{{head.ok}}</text>
+      </view>
+      <view class="th-code">{{head.code}}</view>
+      <text class="th-prod" wx:if="{{head.prod}}">{{head.prod}}</text>
+      <view class="th-meta" wx:if="{{head.meta.length}}">
+        <view class="th-m" wx:for="{{head.meta}}" wx:key="k">
+          <text class="th-m-k">{{item.k}}</text>
+          <text class="th-m-v">{{item.v}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 时间轴 -->
+    <block wx:if="{{head && timeline.length}}">
+      <view class="sect sect-top">
+        <view class="sect-head head-sm">
+          <view class="h-left">
+            <text class="h2">这一袋的一生</text>
+            <text class="h-en">From Leaf</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="timeline">
+        <view class="tl" wx:for="{{timeline}}" wx:key="key">
+          <view class="dot {{item.dot ? 'dot-' + item.dot : ''}}"></view>
+          <text class="t-time">{{item.time}}</text>
+          <view class="t-title">{{item.title}}</view>
+          <text class="t-desc">{{item.desc}}</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 产地与检测 -->
+    <view class="sect" wx:if="{{head}}">
+      <view class="origin-card" wx:if="{{origin}}">
+        <view class="oc-img">
+          <image class="img-cover" src="{{origin.image}}" mode="aspectFill" />
+        </view>
+        <view class="oc-body">
+          <view class="oc-t" wx:if="{{origin.title}}">{{origin.title}}</view>
+          <text class="oc-d" wx:if="{{origin.desc}}">{{origin.desc}}</text>
+        </view>
+      </view>
+
+      <view class="check" wx:if="{{checks.length}}">
+        <view class="c-row" wx:for="{{checks}}" wx:key="key">
+          <text class="c-k">{{item.k}}</text>
+          <text class="c-v {{item.muted ? 'c-v-muted' : ''}}">{{item.v}}</text>
+        </view>
+      </view>
+
+      <text class="trace-note">{{note}}</text>
+    </view>
+
+  </view>
+
+  <!-- 底部操作条：只有云端返回报告编号时才有 -->
+  <view class="actionbar" wx:if="{{head && reportNo}}">
+    <view class="btn act-half" hover-class="btn-hover" bindtap="onReport">查看检测报告编号</view>
+  </view>
+
+</view>

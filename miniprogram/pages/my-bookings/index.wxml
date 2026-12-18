@@ -1,0 +1,94 @@
+<!-- pages/my-bookings/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">我的预约</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="intro">
+      <view class="intro-eyebrow">My Bookings</view>
+      <text class="intro-title">我预约的茶园时光</text>
+      <text class="intro-sub">周一闭园 · 到园出示核销码即可入园</text>
+    </view>
+
+    <!-- 状态筛选 -->
+    <view class="flt">
+      <view
+        class="flt-item {{tab === item.key ? 'flt-on' : ''}}"
+        wx:for="{{tabs}}"
+        wx:key="key"
+        data-key="{{item.key}}"
+        bindtap="onTab"
+      >{{item.name}}</view>
+    </view>
+
+    <!-- 预约卡 -->
+    <view class="bk-list" wx:if="{{list.length}}">
+      <view class="bk" wx:for="{{list}}" wx:key="_id">
+        <view class="bk-head">
+          <view class="bk-name">{{item.expName}}</view>
+          <text class="tag {{item.tagClass}}">{{item.statusText}}</text>
+        </view>
+
+        <view class="bk-meta">
+          <view class="ic ic-calendar-outline bk-ic"></view>
+          <text class="bk-m">{{item.dateLabel}}</text>
+          <text class="bk-dot">·</text>
+          <text class="bk-m bk-num">{{item.slotTime}}</text>
+          <text class="bk-dot">·</text>
+          <text class="bk-m bk-num">{{item.people}} 人</text>
+        </view>
+
+        <view class="bk-code" wx:if="{{item.showCode}}">
+          <view class="bk-code-main">
+            <text class="bk-code-k">核销码</text>
+            <text class="bk-code-v">{{item.ticketCode}}</text>
+          </view>
+          <text class="bk-code-no">NO. {{item.bookingNo}}</text>
+        </view>
+
+        <view class="bk-wait" wx:if="{{item.hintText}}">{{item.hintText}}</view>
+
+        <view class="bk-foot">
+          <view class="price bk-price"><text class="rmb">¥</text><text>{{item.amountText}}</text></view>
+          <view class="bk-acts">
+            <view
+              class="btn bk-btn bk-pay"
+              wx:if="{{item.canPay}}"
+              data-no="{{item.bookingNo}}"
+              catchtap="onGoPay"
+              hover-class="btn-hover"
+            >去支付</view>
+            <view
+              class="btn bk-btn"
+              wx:if="{{item.showCode}}"
+              data-id="{{item._id}}"
+              data-code="{{item.ticketCode}}"
+              catchtap="onCode"
+              hover-class="btn-hover"
+            >查看核销码</view>
+          </view>
+        </view>
+
+        <view class="bk-links" wx:if="{{item.canCancel}}">
+          <text class="bk-link" data-id="{{item._id}}" catchtap="onCancel">取消预约</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空态 -->
+    <view class="empty-wrap" wx:if="{{!loading && !list.length}}">
+      <view class="empty-mark"></view>
+      <text class="empty-t">{{emptyTitle}}</text>
+      <text class="empty-s">{{emptySub}}</text>
+      <view class="btn empty-btn" hover-class="btn-hover" bindtap="onMore">去预约体验</view>
+    </view>
+
+  </view>
+
+</view>

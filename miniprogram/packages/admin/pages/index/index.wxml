@@ -1,0 +1,121 @@
+<!-- packages/admin/pages/index/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <text class="nav-title">管理台</text>
+    <view class="nav-spacer"></view>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 服务未就绪：云函数不可用，不摆假数据 -->
+    <view class="empty-box" wx:if="{{offline && !loading}}">
+      <view class="empty-ring"><view class="ic ic-leaf-outline"></view></view>
+      <view class="empty-t">服 务 未 就 绪</view>
+      <view class="empty-d">云函数未部署或网络不可用</view>
+      <view class="empty-d">经营指标全部取自真实订单，没有示例数据</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onRetry" hover-class="btn-hover">重新加载</view>
+    </view>
+
+    <!-- 非管理员：无权限空态 -->
+    <view class="empty-box" wx:if="{{!isAdmin && !offline && !loading}}">
+      <view class="empty-ring"><view class="ic ic-user-outline"></view></view>
+      <view class="empty-t">无 权 限</view>
+      <view class="empty-d">这个入口只对积庆新茶的运营同事开放</view>
+      <view class="empty-d">需要处理订单请联系主理人开通</view>
+      <view class="btn btn-ghost empty-btn" bindtap="onBack" hover-class="btn-hover">返回「我的」</view>
+    </view>
+
+    <block wx:if="{{isAdmin && !offline}}">
+
+      <!-- 身份卡 -->
+      <view class="idcard">
+        <view class="idcard-l">
+          <view class="idcard-k">ADMIN CONSOLE</view>
+          <view class="idcard-name">{{me.name || '运营同事'}}</view>
+          <view class="idcard-sub">{{me.roleText}}{{today ? ' · ' + today : ''}}</view>
+        </view>
+        <view class="idcard-chip">{{me.roleText || '运营'}}</view>
+      </view>
+
+      <!-- 8 项指标：2 列 4 行 -->
+      <view class="hd">
+        <view class="hd-l">
+          <text class="hd-t">今日经营</text>
+          <text class="hd-en">TODAY</text>
+        </view>
+        <text class="hd-r">下拉刷新</text>
+      </view>
+
+      <view class="loading-tip" wx:if="{{!metrics.length}}">正在读取经营数据</view>
+
+      <view class="metrics" wx:if="{{metrics.length}}">
+        <view
+          class="metric {{item.alert ? 'metric-alert' : ''}}"
+          wx:for="{{metrics}}"
+          wx:key="key"
+        >
+          <view class="metric-k">{{item.label}}</view>
+          <view class="metric-v">
+            <text class="metric-u" wx:if="{{item.unit}}">{{item.unit}}</text>
+            <text>{{item.value}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 近 7 天 GMV：纯 CSS 柱状图 -->
+      <view class="hd">
+        <view class="hd-l">
+          <text class="hd-t">近 7 天 GMV</text>
+          <text class="hd-en">7 DAYS</text>
+        </view>
+        <text class="hd-r">已支付口径</text>
+      </view>
+
+      <view class="chart">
+        <view class="chart-top">
+          <text class="chart-sum">¥{{gmvWeekText}}</text>
+          <text class="chart-tip">已支付口径 · 柱高按日占比</text>
+        </view>
+        <view class="bars">
+          <view class="bar-col {{item.today ? 'bar-col-today' : ''}}" wx:for="{{gmv7}}" wx:key="date">
+            <text class="bar-val">{{item.valText}}</text>
+            <view class="bar-track">
+              <view class="bar-fill {{item.zero ? 'zero' : ''}}" style="height:{{item.pct}}%"></view>
+            </view>
+            <text class="bar-lb">{{item.label}}</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 九宫格入口 -->
+      <view class="hd">
+        <view class="hd-l">
+          <text class="hd-t">功能入口</text>
+          <text class="hd-en">TOOLS</text>
+        </view>
+      </view>
+
+      <view class="grid">
+        <view
+          class="grid-cell"
+          wx:for="{{entries}}"
+          wx:key="key"
+          data-url="{{item.url}}"
+          bindtap="onEntry"
+          hover-class="grid-cell-hover"
+          hover-stay-time="80"
+        >
+          <view class="grid-ico"><view class="ic {{item.icon}}"></view></view>
+          <text class="grid-t">{{item.name}}</text>
+          <view class="grid-badge" wx:if="{{item.badge > 0}}">{{item.badge}}</view>
+        </view>
+      </view>
+
+      <view class="list-end">积 庆 新 茶 · 管 理 后 台</view>
+
+    </block>
+
+  </view>
+
+</view>

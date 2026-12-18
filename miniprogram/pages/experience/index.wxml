@@ -1,0 +1,141 @@
+<!-- pages/experience/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <text class="nav-title">预约体验</text>
+  </view>
+
+  <view class="page page-actionbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 顶图 -->
+    <view class="exp-hero">
+      <image class="hero-img" src="{{hero.image}}" mode="aspectFill" />
+      <view class="hero-shade"></view>
+      <view class="hero-in">
+        <view class="eyebrow">{{hero.eyebrow}}</view>
+        <text class="hero-title">{{hero.title}}</text>
+        <text class="hero-sub">{{hero.sub}}</text>
+      </view>
+    </view>
+
+    <!-- 三档体验包 -->
+    <view class="packs">
+      <view
+        class="pack {{item.on ? 'pack-on' : ''}}"
+        wx:for="{{packs}}"
+        wx:key="name"
+        data-idx="{{index}}"
+        bindtap="onPickPack"
+        hover-class="pack-hover"
+        hover-stay-time="80"
+      >
+        <view class="p-main">
+          <view class="p-row">
+            <text class="p-name">{{item.name}}</text>
+            <text class="p-time">{{item.time}}</text>
+          </view>
+          <text class="p-inc">{{item.inc}}</text>
+        </view>
+        <view class="p-side">
+          <view class="p-price"><text class="rmb">¥</text>{{item.price}}<text class="unit">/人</text></view>
+          <text class="p-left">{{item.left}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 选择档期 -->
+    <view class="sect sect-top">
+      <view class="sect-head sect-head-flat head-sm">
+        <view class="h-left">
+          <text class="h2">选择档期</text>
+          <text class="h-en">Schedule</text>
+        </view>
+        <text class="h-more">可约 7 天</text>
+      </view>
+    </view>
+
+    <scroll-view class="dates" scroll-x enable-flex show-scrollbar="{{false}}" wx:if="{{hasSchedule}}">
+      <view class="dates-inner">
+        <view
+          class="date {{item.state ? 'date-' + item.state : ''}}"
+          wx:for="{{days}}"
+          wx:key="date"
+          data-idx="{{index}}"
+          bindtap="onPickDate"
+        >
+          <text class="d-w">{{item.w}}</text>
+          <text class="d-d">{{item.d}}</text>
+          <text class="d-s">{{item.s}}</text>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 时段 -->
+    <view class="slots" wx:if="{{hasSchedule}}">
+      <view
+        class="slot {{item.state ? 'slot-' + item.state : ''}}"
+        wx:for="{{slots}}"
+        wx:key="time"
+        data-idx="{{index}}"
+        bindtap="onPickSlot"
+      >
+        <text class="s-t">{{item.time}}</text>
+        <text class="s-n">{{item.leftText}}</text>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!hasSchedule}}">暂未开放预约</view>
+
+    <!-- 一日游路线 -->
+    <view class="sect sect-top">
+      <view class="sect-head head-sm">
+        <view class="h-left">
+          <text class="h2">一日游路线</text>
+          <text class="h-en">One Day Route</text>
+        </view>
+        <view class="h-more" bindtap="onRouteMore">
+          <text>查看详情</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+
+      <view class="route">
+        <view class="r-step" wx:for="{{route}}" wx:key="title">
+          <view class="r-idx">{{item.idx}}</view>
+          <view class="r-t">{{item.title}}</view>
+          <text class="r-d">{{item.desc}}</text>
+          <view class="r-line" wx:if="{{item.line}}"></view>
+        </view>
+      </view>
+
+      <!-- 慢直播 -->
+      <view class="live-card" bindtap="goLive" hover-class="live-hover">
+        <view class="lc-img">
+          <image class="img-cover" src="{{live.image}}" mode="aspectFill" />
+          <view class="lc-live">
+            <view class="lc-dot"></view>
+            <text>{{live.badge}}</text>
+          </view>
+        </view>
+        <view class="lc-body">
+          <text class="lc-t">{{live.title}}</text>
+        </view>
+        <view class="ic ic-chevron-right-outline lc-arrow"></view>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 底部操作条 -->
+  <view class="actionbar actionbar-tab">
+    <view class="act-info">
+      <text class="act-label">{{selected.label}}</text>
+      <view class="act-price-row">
+        <view class="price act-price"><text class="rmb">¥</text><text>{{selected.price}}</text></view>
+        <text class="act-pack">{{selected.pack}}</text>
+      </view>
+    </view>
+    <view class="btn act-btn" hover-class="btn-hover" bindtap="onBook">立即预约</view>
+  </view>
+
+</view>

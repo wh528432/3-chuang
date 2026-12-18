@@ -1,0 +1,103 @@
+<!-- pages/b2b/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">B 端合作</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 能力 -->
+    <view class="hero">
+      <text class="hero-eyebrow">TEA BASE · B2B</text>
+      <text class="hero-title">为新茶饮门店，<text class="hero-title-2">供一杯稳定的红茶底</text></text>
+      <text class="hero-sub">英红九号产地直供 · 定制发酵度与拼配 · 每批附检测报告</text>
+    </view>
+
+    <view class="caps">
+      <view class="cap" wx:for="{{caps}}" wx:key="t">
+        <view class="cap-ico"><view class="ic {{item.icon}}"></view></view>
+        <view class="cap-t">{{item.t}}</view>
+        <text class="cap-d">{{item.d}}</text>
+      </view>
+    </view>
+
+    <!-- 成功态 -->
+    <view class="done" wx:if="{{done}}">
+      <view class="done-ring"><view class="ic ic-leaf-outline done-ico"></view></view>
+      <text class="done-t">已提交</text>
+      <text class="done-no">编号 {{done.inquiryNo}}</text>
+      <text class="done-tip">{{done.tip}}</text>
+      <view class="done-actions">
+        <view class="btn btn-ghost btn-sm" hover-class="btn-hover" bindtap="onCopy" data-text="{{done.inquiryNo}}">复制编号</view>
+        <view class="btn btn-sm" hover-class="btn-hover" bindtap="onAgain">再填一份</view>
+      </view>
+    </view>
+
+    <!-- 表单 -->
+    <view class="card form" wx:else>
+      <view class="form-tabs">
+        <view class="ft {{type === 'inquiry' ? 'ft-on' : ''}}" data-type="inquiry" bindtap="onType">定制询价</view>
+        <view class="ft {{type === 'sample' ? 'ft-on' : ''}}" data-type="sample" bindtap="onType">申请寄样</view>
+      </view>
+
+      <view class="fm-row">
+        <text class="fm-label">公司 / 门店</text>
+        <input class="fm-input" placeholder="选填" placeholder-class="fm-ph" data-field="company" value="{{form.company}}" bindinput="onInput" />
+      </view>
+      <view class="fm-row {{errField === 'contact' ? 'is-err' : ''}}">
+        <text class="fm-label">联系人<text class="fm-req">*</text></text>
+        <input class="fm-input" placeholder="怎么称呼你" placeholder-class="fm-ph" data-field="contact" value="{{form.contact}}" bindinput="onInput" />
+      </view>
+      <view class="fm-row {{errField === 'phone' ? 'is-err' : ''}} {{phoneShkCls}}">
+        <text class="fm-label">手机号<text class="fm-req">*</text></text>
+        <input class="fm-input" type="number" maxlength="11" placeholder="11 位手机号" placeholder-class="fm-ph" data-field="phone" value="{{form.phone}}" bindinput="onInput" />
+      </view>
+      <view class="fm-row">
+        <text class="fm-label">月需求量</text>
+        <input class="fm-input" placeholder="如 50kg / 月（选填）" placeholder-class="fm-ph" data-field="qty" value="{{form.qty}}" bindinput="onInput" />
+      </view>
+      <view class="fm-row fm-row-col {{errField === 'demand' ? 'is-err' : ''}}">
+        <text class="fm-label">{{type === 'sample' ? '寄样地址与备注' : '需求描述'}}<text class="fm-req" wx:if="{{type === 'inquiry'}}">*</text></text>
+        <textarea class="fm-textarea" maxlength="500" placeholder="{{type === 'sample' ? '收件地址、联系人、需要哪几款样品' : '门店类型、想要的茶感（浓强鲜爽 / 花香 / 奶底适配）、现有设备'}}" placeholder-class="fm-ph" data-field="demand" value="{{form.demand}}" bindinput="onInput" />
+      </view>
+
+      <!-- 固定高度提示行：红字校验不撑高卡片 -->
+      <view class="fm-tip-slot {{tipState ? 'is-' + tipState : ''}}">
+        <text class="fm-tip">{{tipText || (type === 'sample' ? '样品 3 个工作日内寄出' : '提交后顾问会通过手机号联系你')}}</text>
+      </view>
+
+      <view class="btn btn-block {{formOk ? 'fm-ok' : ''}}" hover-class="btn-hover" bindtap="onSubmit">
+        {{submitting ? '提交中…' : (formOk ? '已提交' : (type === 'sample' ? '申请寄样' : '提交询价'))}}
+      </view>
+      <text class="form-note">提交即表示同意我们通过手机号与你联系，不会用于其他用途。</text>
+    </view>
+
+    <!-- 检测报告 -->
+    <view class="sect">
+      <view class="sect-head">
+        <view class="h-left">
+          <text class="h2">检测报告</text>
+          <text class="h-en">Reports</text>
+        </view>
+      </view>
+      <view class="report" wx:for="{{reports}}" wx:key="no">
+        <view class="rp-main">
+          <text class="rp-name">{{item.name}}</text>
+          <text class="rp-meta">{{item.no}} · {{item.date}}</text>
+          <text class="rp-items">{{item.items}}</text>
+        </view>
+        <view class="rp-btn" bindtap="onCopy" data-text="{{item.no}}">复制报告号</view>
+      </view>
+
+      <!-- 没有公开报告时如实说明，不编造报告号 -->
+      <view class="empty" wx:if="{{!reports.length}}">暂无公开检测报告，可在下方询价时索取</view>
+    </view>
+
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+  </view>
+
+</view>

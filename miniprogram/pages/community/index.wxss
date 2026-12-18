@@ -1,0 +1,286 @@
+/* pages/community/index.wxss */
+
+/* ---------- 导航右侧 ---------- */
+.nav-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88rpx;
+  height: 88rpx;
+  margin-right: -4rpx;
+  color: var(--color-text);
+}
+.nav-icon .ic {
+  width: 38rpx;
+  height: 38rpx;
+}
+
+/* ---------- 话题 ---------- */
+.topics {
+  width: 100%;
+  white-space: nowrap;
+}
+.topics-inner {
+  display: flex;
+  gap: 16rpx;
+  padding: 4rpx var(--page-x) 12rpx;
+}
+.topic {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  min-height: 88rpx;
+  padding: 0 32rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  font-size: 24rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-text-2);
+  box-sizing: border-box;
+}
+.topic-on {
+  background: var(--color-text);
+  border-color: var(--color-text);
+  color: var(--color-bg);
+  font-weight: 600;
+}
+.topic-num {
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  color: var(--color-muted);
+}
+.topic-on .topic-num {
+  color: rgba(244, 241, 234, 0.72);
+}
+
+/* ---------- 活动卡 ---------- */
+.event {
+  position: relative;
+  display: block;
+  margin: 0 var(--page-x) 24rpx;
+  height: 236rpx;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.event-hover {
+  opacity: 0.92;
+}
+.ev-shade {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, rgba(23, 20, 15, 0.86) 0%, rgba(23, 20, 15, 0.5) 52%, rgba(23, 20, 15, 0.1) 100%);
+}
+.ev-in {
+  position: absolute;
+  left: 28rpx;
+  top: 0;
+  bottom: 0;
+  right: 28rpx;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  color: #fff;
+}
+.ev-tag {
+  display: flex;
+  align-items: center;
+  height: 36rpx;
+  padding: 0 12rpx;
+  border-radius: 4rpx;
+  background: var(--color-primary);
+  font-size: 20rpx;
+  letter-spacing: 1.2rpx;
+  color: #fff;
+}
+.ev-t {
+  margin-top: 14rpx;
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 0.8rpx;
+  line-height: 1.35;
+}
+.ev-d {
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  color: rgba(255, 255, 255, 0.8);
+  letter-spacing: 0.4rpx;
+}
+
+/* ---------- 双列瀑布 ---------- */
+.feed {
+  display: flex;
+  gap: 20rpx;
+  padding: 0 var(--page-x) 8rpx;
+}
+.col {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+.p {
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.p-hover {
+  opacity: 0.9;
+}
+.p-img {
+  width: 100%;
+  background: var(--color-surface-2);
+  overflow: hidden;
+}
+.p-img-11 {
+  height: 325rpx;
+}
+.p-img-34 {
+  height: 433rpx;
+}
+.p-img-43 {
+  height: 244rpx;
+}
+.p-body {
+  padding: 18rpx 20rpx 22rpx;
+}
+.p-txt {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+.p-tag {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-primary);
+}
+.p-foot {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+.p-foot .ava {
+  flex: 0 0 auto;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+}
+.p-foot .who {
+  flex: 1;
+  min-width: 0;
+  font-size: 20rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 评论数 / 点赞（触控区 88rpx） ---------- */
+.p-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -8rpx -14rpx;
+}
+.p-cmt {
+  padding-left: 8rpx;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  letter-spacing: 0.2rpx;
+}
+.like {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8rpx;
+  min-width: 96rpx;
+  height: 88rpx;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.like-on {
+  color: var(--color-primary);
+}
+.like-on .heart {
+  background: var(--color-primary);
+}
+.like-n {
+  font-family: var(--font-num);
+}
+.like-hover {
+  opacity: 0.68;
+}
+
+/* ---------- 页脚 ---------- */
+.foot-note {
+  padding: 36rpx 0 16rpx;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 20rpx;
+  letter-spacing: 4rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 悬浮发帖 ---------- */
+.fab {
+  position: fixed;
+  right: 32rpx;
+  bottom: 240rpx;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  box-shadow: 0 12rpx 40rpx rgba(163, 47, 38, 0.34);
+}
+.fab-hover {
+  transform: scale(0.94);
+  opacity: 0.92;
+}
+.fab-plus {
+  position: relative;
+  width: 44rpx;
+  height: 44rpx;
+}
+.fab-plus::before,
+.fab-plus::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: currentColor;
+  border-radius: 2rpx;
+}
+.fab-plus::before {
+  width: 40rpx;
+  height: 4rpx;
+  margin-left: -20rpx;
+  margin-top: -2rpx;
+}
+.fab-plus::after {
+  width: 4rpx;
+  height: 40rpx;
+  margin-left: -2rpx;
+  margin-top: -20rpx;
+}

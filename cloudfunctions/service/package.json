@@ -1,0 +1,9 @@
+{
+  "name": "service",
+  "version": "1.0.0",
+  "description": "售后客服：机器人问答 + 工单",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

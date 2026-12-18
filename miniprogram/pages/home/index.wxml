@@ -1,0 +1,220 @@
+<!-- pages/home/index.wxml -->
+<view class="screen">
+
+  <!-- 顶部导航：品牌 + 搜索 -->
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <image class="brand-logo" src="/images/logo.jpg" mode="aspectFill" />
+    <text class="nav-title">积庆新茶</text>
+    <text class="brand-year">1961</text>
+    <view class="nav-spacer"></view>
+    <view class="nav-icon" bindtap="goPage" data-url="/pages/mall/index">
+      <view class="ic ic-search-outline"></view>
+    </view>
+  </view>
+
+  <view class="page" style="padding-top:{{navTotal}}px;">
+
+    <!-- 云端没连通时给一条明确提示，别让用户以为「没内容」就是没内容 -->
+    <view class="cloud-alert" wx:if="{{cloudError}}" bindtap="goDiagnose">
+      <view class="ic ic-leaf-outline cloud-alert-ico"></view>
+      <text class="cloud-alert-t">云端未连通，数据读不到。点此查看诊断</text>
+      <view class="ic ic-chevron-right-outline cloud-alert-ar"></view>
+    </view>
+
+    <!-- Hero 轮播：3 张真实运营图，图与文案都来自云端 banner / utils/catalog 里的既有事实，不编活动 -->
+    <view class="hero">
+      <view
+        class="hero-track {{swFreeze ? 'hero-track-freeze' : ''}}"
+        style="transform:translate3d(calc({{swPos * -100}}% + {{swDx}}px), 0, 0);"
+        bindtouchstart="onSwStart"
+        bindtouchmove="onSwMove"
+        bindtouchend="onSwEnd"
+        bindtouchcancel="onSwEnd"
+      >
+        <view class="hero-slide" wx:for="{{track}}" wx:key="key">
+          <image class="hero-img" src="{{item.image}}" mode="aspectFill" />
+          <view class="hero-shade"></view>
+          <view class="hero-in">
+            <view class="eyebrow" wx:if="{{item.eyebrow}}">{{item.eyebrow}}</view>
+            <text class="hero-title">{{item.title}}</text>
+            <text class="hero-sub">{{item.sub}}</text>
+            <view class="hero-cta">
+              <view
+                class="btn"
+                hover-class="btn-hover"
+                catchtap="onSlideTap"
+                data-idx="{{item.idx}}"
+              >{{item.cta}}</view>
+              <view class="hero-live" wx:if="{{item.link}}" catchtap="onSlideTap" data-idx="{{item.idx}}" data-link="1">
+                <view class="dot"></view>
+                <text>{{item.link}}</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 右上页码 -->
+      <view class="hero-count">{{swIndex + 1}} / {{swCount}}</view>
+
+      <!-- 底部胶囊指示点 -->
+      <view class="hero-dots">
+        <view
+          class="hero-dot {{swIndex === index ? 'hero-dot-on' : ''}}"
+          wx:for="{{slides}}"
+          wx:key="key"
+          data-i="{{index}}"
+          catchtap="onDotTap"
+        ></view>
+      </view>
+    </view>
+
+    <!-- 数字条 -->
+    <view class="figures">
+      <view class="fig" wx:for="{{figures}}" wx:key="cap">
+        <view class="fig-num">{{item.num}}<text class="fig-unit">{{item.unit}}</text></view>
+        <view class="fig-cap">{{item.cap}}</view>
+      </view>
+    </view>
+
+    <!-- 金刚区 -->
+    <view class="quick">
+      <view
+        class="quick-item"
+        wx:for="{{quicknav}}"
+        wx:key="text"
+        bindtap="goPage"
+        data-url="{{item.url}}"
+        hover-class="quick-hover"
+        hover-stay-time="80"
+      >
+        <view class="quick-ico {{item.primary ? 'quick-ico-primary' : ''}}">
+          <view class="ic {{item.icon}}"></view>
+        </view>
+        <text class="quick-text">{{item.text}}</text>
+      </view>
+    </view>
+
+    <!-- 本周热销 -->
+    <view class="sect">
+      <view class="sect-head">
+        <view class="h-left">
+          <text class="h2">本周热销</text>
+          <text class="h-en">Spring Picks</text>
+        </view>
+        <view class="h-more" bindtap="goPage" data-url="/pages/mall/index">
+          <text>全部商品</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+    </view>
+
+    <scroll-view class="hscroll" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="hscroll-inner">
+        <view
+          class="pcard"
+          wx:for="{{hotProducts}}"
+          wx:key="id"
+          bindtap="goProduct"
+          data-id="{{item.id}}"
+          hover-class="pcard-hover"
+          hover-stay-time="80"
+        >
+          <view class="pcard-img">
+            <image class="img-cover" src="{{item.image}}" mode="aspectFill" lazy-load />
+            <view class="pcard-badge" wx:if="{{item.badge}}">{{item.badge}}</view>
+          </view>
+          <view class="pcard-name ellipsis-2">{{item.name}}</view>
+          <view class="pcard-meta">
+            <view class="price price-lg">
+              <text class="rmb">¥</text>
+              <text>{{item.price}}</text>
+            </view>
+            <text class="price-was" wx:if="{{item.marketPrice}}">¥{{item.marketPrice}}</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
+
+    <!-- 体验预约 -->
+    <view class="exp">
+      <view class="exp-imgwrap">
+        <image class="exp-img" src="{{exp.image}}" mode="aspectFill" />
+        <view class="exp-badge">
+          <view class="dot"></view>
+          <text>{{exp.liveText}}</text>
+        </view>
+      </view>
+      <view class="exp-body">
+        <text class="exp-title">{{exp.title}}</text>
+        <text class="exp-sub">{{exp.sub}}</text>
+        <view class="packs">
+          <view class="pack" wx:for="{{exp.packs}}" wx:key="name">
+            <text class="pk-name">{{item.name}}</text>
+            <view class="pk-price"><text class="rmb">¥</text>{{item.price}}</view>
+          </view>
+        </view>
+        <view class="exp-foot">
+          <text class="exp-note">{{exp.note}}</text>
+          <view class="btn btn-sm exp-btn" hover-class="btn-hover" bindtap="goPage" data-url="/pages/experience/index">选档期</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 会员条：只在拿到真实会员数据时显示，未登录不展示假积分 -->
+    <view class="vip" wx:if="{{member}}" bindtap="goPage" data-url="/pages/member/index" hover-class="vip-hover">
+      <view class="vip-top">
+        <view class="vip-badge">{{member.levelName}}</view>
+        <view class="vip-pts">积分 <text class="vip-pts-n">{{member.points}}</text></view>
+      </view>
+      <view class="vip-bar">
+        <view class="vip-bar-in" style="width:{{member.percent}}%"></view>
+      </view>
+      <view class="vip-hint">{{member.isNew ? '入会后消费 1 元 = 1 积分，可兑茶品与体验' : member.hint}}</view>
+    </view>
+
+    <!-- 溯源引导 -->
+    <view class="trace-strip" bindtap="goPage" data-url="/pages/trace/index" hover-class="vip-hover">
+      <view class="ic ic-qrcode-outline trace-ico"></view>
+      <text class="trace-txt"><text class="trace-strong">一物一码</text>：扫码查看这罐茶的茶园、批次与检测报告</text>
+      <view class="ic ic-chevron-right-outline trace-arrow"></view>
+    </view>
+
+    <!-- 茶友会：只显示云端真实存在的帖子 -->
+    <view class="sect" wx:if="{{posts.length}}">
+      <view class="sect-head">
+        <view class="h-left">
+          <text class="h2">茶友会</text>
+          <text class="h-en">Community</text>
+        </view>
+        <view class="h-more" bindtap="goPage" data-url="/pages/community/index">
+          <text>进入社区</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+    </view>
+
+    <view class="sect posts" wx:if="{{posts.length}}">
+      <view
+        class="post"
+        wx:for="{{posts}}"
+        wx:key="_id"
+        bindtap="goPage"
+        data-url="/pages/community/index"
+      >
+        <image class="post-img" src="{{item.cover || (item.images && item.images[0])}}" mode="aspectFill" lazy-load />
+        <view class="post-body">
+          <text class="post-txt ellipsis-2">{{item.text}}</text>
+          <view class="post-foot">
+            <view class="ava">{{item.authorName ? item.authorName[0] : '茶'}}</view>
+            <text class="who">{{item.authorName || '茶友'}}</text>
+            <view class="like"><view class="heart"></view><text>{{item.likes}}</text></view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+  </view>
+
+</view>

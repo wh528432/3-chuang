@@ -1,0 +1,183 @@
+<!-- pages/points/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">积分好礼</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 签到日历：7 天连续签到条，数据来自 member.signinInfo，打卡成功才推进 -->
+    <view class="ck" wx:if="{{loaded}}">
+      <view class="ck-hd">
+        <view class="ck-streak">
+          <text class="ck-streak-t">已连续签到</text>
+          <view class="ck-num {{ckRoll ? 'ck-num-rolling' : ''}}">
+            <view class="ck-num-in">
+              <text class="ck-num-i">{{prevStreak}}</text>
+              <text class="ck-num-i">{{streak}}</text>
+            </view>
+          </view>
+          <text class="ck-streak-t">天</text>
+        </view>
+        <text class="ck-sub {{signedToday ? 'ck-sub-on' : ''}}">{{signedToday ? '今日已领 +' + signinBase + ' 分' : '今日 +' + signinBase + ' 分'}}</text>
+      </view>
+
+      <view class="ck-grid">
+        <view
+          class="ck-day {{item.on ? 'ck-done' : ''}} {{item.today ? 'ck-today' : ''}} {{item.gift ? 'ck-gift' : ''}}"
+          wx:for="{{week}}"
+          wx:key="key"
+        >
+          <text class="ck-pop" wx:if="{{item.today && item.on}}">+{{signinBase}}</text>
+          <view class="ck-ico">
+            <view class="ck-chk" wx:if="{{item.on}}"></view>
+            <view class="ic ic-gift-outline ck-gift-ic" wx:elif="{{item.gift}}"></view>
+            <text class="ck-plus" wx:elif="{{item.today}}">+{{signinBase}}</text>
+            <text class="ck-dot" wx:else>·</text>
+          </view>
+          <text class="ck-lb">{{item.today ? '今天' : item.label}}</text>
+        </view>
+      </view>
+
+      <view
+        class="ck-cta {{signedToday ? 'ck-cta-on' : ''}}"
+        bindtap="onCheckin"
+        hover-class="ck-cta-hover"
+      >{{signedToday ? '今日已签到 · 明天 +' + signinBase + ' 分' : '立即签到领 ' + signinBase + ' 积分'}}</view>
+    </view>
+
+    <view class="empty" wx:if="{{!loaded}}">签到数据暂未同步</view>
+
+    <!-- 积分进度：三档兑换节点对应积分商城真实商品，进度按真实积分算 -->
+    <view class="pt" wx:if="{{loaded}}">
+
+      <view class="pt-hd">
+        <view class="pt-val">
+          <view class="pt-coin"><text class="pt-coin-t">分</text></view>
+          <text class="pt-num {{ptsPop ? 'pt-pop' : ''}}">{{pointsText}}</text>
+          <text class="pt-unit">积分</text>
+        </view>
+        <text class="pt-gap {{ptMax ? 'pt-gap-max' : ''}}">{{ptGap}}</text>
+      </view>
+
+      <view class="pt-bar">
+        <view class="pt-in" style="transform:scaleX({{ptsPercent / 100}})"></view>
+      </view>
+
+      <view class="pt-nodes">
+        <view
+          class="pt-nd {{item.hit ? 'pt-hit' : ''}} {{ptSel === index ? 'pt-sel' : ''}}"
+          wx:for="{{ptsNodes}}"
+          wx:key="need"
+          data-i="{{index}}"
+          bindtap="onNode"
+          hover-class="pt-nd-hover"
+        >
+          <view class="pt-dot"></view>
+          <text class="pt-need">{{item.need}}分</text>
+          <text class="pt-gift">{{item.short}}</text>
+        </view>
+      </view>
+
+      <view class="pt-ft">
+        <text class="pt-tip {{ptTipOn ? 'pt-tip-on' : ''}}">{{ptTip}}</text>
+        <view
+          class="pt-cta {{ptCtaOff ? 'pt-cta-off' : ''}}"
+          bindtap="onNodeCta"
+          hover-class="pt-cta-hover"
+        >{{ptCta}}</view>
+      </view>
+
+      <view class="pt-meta">
+        <text class="pt-expire">{{expireText}}</text>
+        <view class="pt-more" bindtap="onDetail" hover-class="btn-hover">
+          <text>积分明细</text>
+          <view class="ic ic-chevron-right-outline"></view>
+        </view>
+      </view>
+
+    </view>
+
+    <!-- 权益入口 -->
+    <view class="entries">
+      <view class="ent" bindtap="onCoupons" hover-class="ent-hover">
+        <view class="ent-ic"><view class="ic ic-gift-outline"></view></view>
+        <view class="ent-m">
+          <text class="ent-t">领券中心</text>
+          <text class="ent-s">新人券 · 满减券</text>
+        </view>
+        <view class="ic ic-chevron-right-outline ent-go"></view>
+      </view>
+      <view class="ent" bindtap="onInvite" hover-class="ent-hover">
+        <view class="ent-ic"><view class="ic ic-users-outline"></view></view>
+        <view class="ent-m">
+          <text class="ent-t">邀请有礼</text>
+          <text class="ent-s">得 100 积分 / 人</text>
+        </view>
+        <view class="ic ic-chevron-right-outline ent-go"></view>
+      </view>
+    </view>
+
+    <!-- 兑换区标题 -->
+    <view class="sec-hd">
+      <text class="sec-t">积分兑换</text>
+      <text class="sec-s">GIFTS</text>
+    </view>
+
+    <!-- 分类 -->
+    <scroll-view class="tabs" scroll-x enable-flex show-scrollbar="{{false}}">
+      <view class="tabs-inner">
+        <view
+          class="tab {{tab === item.key ? 'tab-on' : ''}}"
+          wx:for="{{tabs}}"
+          wx:key="key"
+          data-key="{{item.key}}"
+          bindtap="onTab"
+        >{{item.name}}</view>
+      </view>
+    </scroll-view>
+
+    <!-- 兑换双列 -->
+    <view class="grid">
+      <view
+        class="gc {{item.soldOut ? 'gc-off' : ''}}"
+        wx:for="{{gifts}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onGift"
+        hover-class="gc-hover"
+        hover-stay-time="80"
+      >
+        <view class="gc-img">
+          <image class="img-cover" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view class="gc-flag">{{item.flag}}</view>
+        </view>
+        <view class="gc-body">
+          <view class="gc-name">{{item.name}}</view>
+          <view class="gc-foot">
+            <view class="gc-pts">{{item.pointsText}}<text class="gc-pts-u">分</text></view>
+            <text class="gc-stock">{{item.stockText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!gifts.length}}">该分类下暂无兑换好礼</view>
+
+    <!-- 规则 -->
+    <view class="rule">
+      <view class="rule-line" wx:for="{{rules}}" wx:key="key">
+        <text class="rule-b">{{item.b}}</text>
+        <text class="rule-t">{{item.t}}</text>
+      </view>
+    </view>
+
+    <view class="bottom-gap"></view>
+
+  </view>
+
+</view>

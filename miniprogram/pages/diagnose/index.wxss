@@ -1,0 +1,153 @@
+/* pages/diagnose/index.wxss */
+
+.mono {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.4rpx;
+}
+.ok { color: var(--color-success); }
+.bad { color: var(--color-danger); }
+
+.env {
+  margin: 16rpx var(--page-x) 0;
+  padding: 8rpx 28rpx;
+}
+.env-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  min-height: 88rpx;
+}
+.env-row + .env-row {
+  border-top: 2rpx solid var(--color-line);
+}
+.env-k {
+  flex: 0 0 180rpx;
+  font-size: 26rpx;
+  color: var(--color-muted);
+}
+.env-v {
+  flex: 1;
+  font-size: 26rpx;
+  color: var(--color-text);
+  word-break: break-all;
+}
+.env-copy {
+  flex: 0 0 auto;
+  height: 60rpx;
+  padding: 0 20rpx;
+  display: flex;
+  align-items: center;
+  border: 2rpx solid var(--color-line-2);
+  border-radius: var(--radius-sm);
+  font-size: 24rpx;
+  color: var(--color-text-2);
+}
+
+.init-btn {
+  margin: 28rpx var(--page-x) 0;
+}
+.hint {
+  display: block;
+  margin: 14rpx var(--page-x) 0;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--color-muted-2);
+}
+.brief {
+  margin: 20rpx var(--page-x) 0;
+  padding: 20rpx 24rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-green-soft);
+  color: var(--color-green);
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+/* 云函数行 */
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  min-height: 84rpx;
+  padding: 0 var(--page-x);
+  background: var(--color-surface);
+}
+.row + .row {
+  border-top: 2rpx solid var(--color-line);
+}
+.dot {
+  width: 14rpx;
+  height: 14rpx;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+.dot-ok { background: var(--color-success); }
+.dot-bad { background: var(--color-danger); }
+.row-t {
+  font-size: 26rpx;
+  color: var(--color-text);
+}
+.row-k {
+  font-size: 22rpx;
+  color: var(--color-muted-2);
+}
+.row-s {
+  margin-left: auto;
+  font-size: 22rpx;
+}
+
+/* 集合网格 */
+.colls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+.coll {
+  width: calc((100% - 20rpx) / 3);
+  box-sizing: border-box;
+  padding: 12rpx 10rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+  text-align: center;
+}
+.coll-bad {
+  background: var(--color-bg-deep);
+  border-style: dashed;
+}
+.coll-n {
+  display: block;
+  font-size: 20rpx;
+  color: var(--color-text-2);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.coll-c {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: var(--color-muted-2);
+}
+
+.tips {
+  padding: 4rpx var(--page-x) 0;
+}
+.tip {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: var(--color-text-2);
+}
+.tip + .tip {
+  margin-top: 10rpx;
+}
+.ghost-init { background: transparent; border: 2rpx solid var(--color-ink-line); color: var(--color-text); margin-top: 20rpx; }
+
+.danger-init {
+  background: rgba(163, 47, 38, 0.06);
+  border: 2rpx solid var(--color-danger);
+  color: var(--color-danger);
+  margin-top: 20rpx;
+}

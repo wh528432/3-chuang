@@ -1,0 +1,99 @@
+<!-- pages/post-detail/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">茶友动态</text>
+    <view class="nav-spacer"></view>
+    <text class="nav-act" bindtap="onReport" hover-class="btn-hover">举报</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:240rpx;">
+
+    <!-- 取不到真实帖子时如实说明，不展示编造内容 -->
+    <view class="empty" wx:if="{{notFound}}">帖子不存在或已删除</view>
+
+    <block wx:if="{{post}}">
+
+      <!-- 大图轮播（4:3） -->
+      <swiper
+        class="gallery"
+        wx:if="{{post.images.length}}"
+        indicator-dots="{{post.images.length > 1}}"
+        indicator-color="rgba(255, 255, 255, 0.45)"
+        indicator-active-color="#ffffff"
+        circular="{{post.images.length > 1}}"
+        duration="260"
+      >
+        <swiper-item wx:for="{{post.images}}" wx:key="*this">
+          <image class="gall-img" src="{{item}}" mode="aspectFill" data-idx="{{index}}" bindtap="onPreview" />
+        </swiper-item>
+      </swiper>
+
+      <!-- 作者 / 正文 / 话题 -->
+      <view class="card body">
+        <view class="author">
+          <view class="author-ava"><image class="img-cover" src="{{avatar}}" mode="aspectFill" /></view>
+          <view class="author-in">
+            <text class="who">{{who}}</text>
+            <text class="time">{{timeText}}</text>
+          </view>
+        </view>
+        <text class="post-text" wx:if="{{post.text}}">{{post.text}}</text>
+        <view class="post-topic" wx:if="{{post.topic}}">#{{post.topic}}</view>
+      </view>
+
+      <!-- 评论 -->
+      <view class="sect cmt-head">
+        <view class="sect-head">
+          <view class="h-left">
+            <text class="h2">评论</text>
+            <text class="h-en">{{totalComments}} COMMENTS</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="sect">
+        <view class="cmt" wx:for="{{comments}}" wx:key="id">
+          <view class="cmt-ava"><image class="img-cover" src="{{item.avatar}}" mode="aspectFill" /></view>
+          <view class="cmt-in">
+            <view class="cmt-top">
+              <text class="cmt-who">{{item.who}}</text>
+              <text class="cmt-time">{{item.timeText}}</text>
+            </view>
+            <text class="cmt-text">{{item.text}}</text>
+          </view>
+        </view>
+
+        <view class="empty" wx:if="{{!comments.length}}">还没有人说话 · 来说第一句</view>
+        <view class="more" wx:if="{{hasMore}}" bindtap="onMore" hover-class="btn-hover">看更多评论</view>
+      </view>
+
+    </block>
+
+    <view class="empty" wx:else>加载中…</view>
+
+  </view>
+
+  <!-- 底部：评论输入 + 点赞 -->
+  <view class="bar">
+    <input
+      class="bar-input"
+      value="{{draft}}"
+      bindinput="onInput"
+      bindconfirm="onSend"
+      confirm-type="send"
+      placeholder="说点什么…"
+      placeholder-class="bar-ph"
+      cursor-spacing="24"
+    />
+    <view class="bar-like {{liked ? 'bar-like-on' : ''}}" bindtap="onLike" hover-class="btn-hover">
+      <view class="heart {{liked ? 'heart-on' : ''}}"></view>
+      <text class="bar-n">{{likes}}</text>
+    </view>
+    <view class="bar-send {{canSend ? 'bar-send-on' : ''}}" bindtap="onSend" hover-class="btn-hover">发送</view>
+  </view>
+
+</view>

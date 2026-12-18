@@ -1,0 +1,125 @@
+<!-- pages/diagnose/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">连接诊断</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:80rpx;">
+
+    <!-- 环境 -->
+    <view class="card env">
+      <view class="env-row">
+        <text class="env-k">云环境 ID</text>
+        <text class="env-v mono" bindtap="onCopyEnv">{{env || '未配置'}}</text>
+        <view class="env-copy" bindtap="onCopyEnv" hover-class="btn-hover">复制</view>
+      </view>
+      <view class="env-row">
+        <text class="env-k">AppID</text>
+        <text class="env-v mono">{{appid || '—'}}</text>
+      </view>
+      <view class="env-row">
+        <text class="env-k">云函数可达</text>
+        <text class="env-v {{fnOk === fnList.length && fnOk > 0 ? 'ok' : 'bad'}}">{{fnOk}} / {{fnList.length}}</text>
+      </view>
+      <view class="env-row">
+        <text class="env-k">集合就绪</text>
+        <text class="env-v {{collectionReady === collectionTotal && collectionTotal > 0 ? 'ok' : 'bad'}}">{{collectionReady}} / {{collectionTotal || '—'}}</text>
+      </view>
+      <view class="env-row">
+        <text class="env-k">写入权限</text>
+        <text class="env-v {{writeOk ? 'ok' : 'bad'}}">{{writeOk ? '云函数可写' : '写不进去'}}</text>
+      </view>
+      <view class="env-row" wx:if="{{!writeOk && writeMsg}}">
+        <text class="env-k">写入报错</text>
+        <text class="env-v bad" style="font-size:22rpx;">{{writeMsg}}</text>
+      </view>
+      <view class="env-row">
+        <text class="env-k">我的 openid</text>
+        <text class="env-v mono" bindtap="onCopyOpenid" style="font-size:22rpx;">{{openid || '读取中…'}}</text>
+        <view class="env-copy" bindtap="onCopyOpenid" hover-class="btn-hover">复制</view>
+      </view>
+    </view>
+
+    <view class="btn btn-block init-btn" hover-class="btn-hover" bindtap="onInit">
+      {{running ? '初始化中…' : '一键初始化（建集合 + 写入目录数据）'}}
+    </view>
+    <text class="hint">初始化只写策划书里的商品/体验/配置，不写任何销量、积分、订单这类经营数据。</text>
+
+    <view class="btn btn-block init-btn ghost-init" hover-class="btn-hover" bindtap="onClaimAdmin">
+      {{claiming ? '设置中…' : '把我设为管理员（仅首次可用）'}}
+    </view>
+    <text class="hint">设好后「我的」页会出现「运营管理」，可以发货、改库存、审核内容。</text>
+
+    <view class="btn btn-block init-btn ghost-init" hover-class="btn-hover" bindtap="onAudit">
+      查看每个集合还剩多少条
+    </view>
+
+    <view class="btn btn-block init-btn danger-init" hover-class="btn-hover" bindtap="onResetAll">
+      {{resetting ? '清空中…（不要退出）' : '一键清空所有数据'}}
+    </view>
+    <text class="hint">删除：订单/预约/认养/积分/优惠券/工单聊天/购物车/地址/帖子，并把积分、认养人数、档期占用归零；商品、茶树档案、配置、管理员保留。</text>
+
+    <view class="btn btn-block init-btn ghost-init" hover-class="btn-hover" bindtap="onStorageTest">
+      {{storaging ? '检测中…' : '云存储自检（头像传不上去时点这个）'}}
+    </view>
+
+    <view class="brief" wx:if="{{lastResult}}">{{lastResult}}</view>
+
+    <!-- 云函数探活 -->
+    <view class="sect">
+      <view class="sect-head">
+        <view class="h-left">
+          <text class="h2">云函数</text>
+          <text class="h-en">Functions</text>
+        </view>
+      </view>
+      <view class="row" wx:for="{{fnList}}" wx:key="name">
+        <view class="dot {{item.ok ? 'dot-ok' : 'dot-bad'}}"></view>
+        <text class="row-t">{{item.label}}</text>
+        <text class="row-k mono">{{item.name}}</text>
+        <text class="row-s {{item.ok ? 'ok' : 'bad'}}">{{item.note}}</text>
+      </view>
+      <view class="empty" wx:if="{{!fnList.length}}">正在探测…</view>
+    </view>
+
+    <!-- 集合 -->
+    <view class="sect">
+      <view class="sect-head">
+        <view class="h-left">
+          <text class="h2">集合</text>
+          <text class="h-en">Collections</text>
+        </view>
+      </view>
+      <view class="colls" wx:if="{{collectionList.length}}">
+        <view class="coll {{item.ok ? '' : 'coll-bad'}}" wx:for="{{collectionList}}" wx:key="name">
+          <text class="coll-n mono">{{item.name}}</text>
+          <text class="coll-c">{{item.ok ? item.count + ' 条' : (item.reason || '未创建')}}</text>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{!collectionList.length}}">还没读到集合状态，先部署 initDB</view>
+    </view>
+
+    <!-- 说明 -->
+    <view class="sect">
+      <view class="sect-head">
+        <view class="h-left">
+          <text class="h2">差在哪一步</text>
+          <text class="h-en">How to fix</text>
+        </view>
+      </view>
+      <view class="tips">
+        <text class="tip">1. 云函数 0/9：右键 cloudfunctions 下每个函数 → 上传并部署（云端安装依赖）。</text>
+        <text class="tip">2. 集合 0/40：点上面「一键初始化」，或控制台手动建。</text>
+        <text class="tip">3. 环境对不上：确认 app.js 里 env 与小程序后台云开发环境一致，且该环境归属 AppID {{appid}}。</text>
+        <text class="tip">4. 管理员入口不显示：在 admins 集合插入 {openid, role:'admin', name:'你的名字'}。</text>
+        <text class="tip">5. 头像/发帖配图传不上去（报 STORAGE_BUCKET_NOT_FOUND）：云存储还没开通。去云开发控制台 → 存储 → 开通，开通前头像会用「内联小图」方式存进数据库照样能显示。</text>
+      </view>
+    </view>
+
+  </view>
+
+</view>

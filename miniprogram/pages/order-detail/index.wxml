@@ -1,0 +1,190 @@
+<!-- pages/order-detail/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">订单详情</text>
+  </view>
+
+  <view class="page page-no-tabbar" wx:if="{{order}}" style="padding-top:{{navTotal}}px;padding-bottom:{{hasAction ? 260 : 68}}rpx;">
+
+    <!-- 状态头 -->
+    <view class="head">
+      <view class="head-top">
+      <text class="head-status">{{order.statusText}}</text>
+      <text class="head-demo" wx:if="{{order.demoPaid}}">演示支付 · 未真实扣款</text>
+        <text class="head-en">{{order.statusEn}}</text>
+      </view>
+      <text class="head-sub">{{order.headSub}}</text>
+      <view class="head-line"></view>
+    </view>
+
+    <!-- 物流时间轴：只取真实物流，没有就整块不渲染 -->
+    <view class="block" wx:if="{{tlNow}}">
+      <view class="block-head">
+        <text class="block-t">物流</text>
+        <text class="block-en">TRACKING</text>
+        <text class="block-n" wx:if="{{order.expressText}}">{{order.expressText}}</text>
+      </view>
+      <view class="tl-list">
+        <view class="tl-node is-now">
+          <view class="tl-dot"></view>
+          <view class="tl-body">
+            <view class="tl-hd">
+              <text class="tl-t">{{tlNow.t}}</text>
+              <text class="tl-time">{{tlNow.time}}</text>
+            </view>
+            <text class="tl-desc" wx:if="{{tlNow.desc}}">{{tlNow.desc}}</text>
+          </view>
+        </view>
+
+        <block wx:if="{{tlRest.length}}">
+          <view class="tl-more {{tlOpen ? 'is-open' : ''}}">
+            <view class="tl-more-in">
+              <view
+                class="tl-node {{index === tlRest.length - 1 ? 'is-last' : ''}}"
+                wx:for="{{tlRest}}"
+                wx:key="key"
+              >
+                <view class="tl-dot"></view>
+                <view class="tl-body">
+                  <view class="tl-hd">
+                    <text class="tl-t">{{item.t}}</text>
+                    <text class="tl-time">{{item.time}}</text>
+                  </view>
+                  <text class="tl-desc" wx:if="{{item.desc}}">{{item.desc}}</text>
+                </view>
+              </view>
+            </view>
+          </view>
+          <view class="tl-btn" bindtap="onTlToggle" hover-class="btn-hover">
+            <text class="tl-btn-t">{{tlOpen ? '收起物流' : '查看全部'}}</text>
+            <view class="ic ic-chevron-right-outline tl-arrow {{tlOpen ? 'is-up' : ''}}"></view>
+          </view>
+        </block>
+      </view>
+    </view>
+
+    <!-- 商品清单 -->
+    <view class="block">
+      <view class="block-head">
+        <text class="block-t">{{isBooking ? '预约信息' : '商品清单'}}</text>
+        <text class="block-en">ITEMS</text>
+        <text class="block-n">共 {{order.qty}} 件</text>
+      </view>
+      <view class="ci" wx:for="{{order.items}}" wx:key="key">
+        <image
+          class="ci-img"
+          src="{{item.image}}"
+          mode="aspectFill"
+          lazy-load
+          data-id="{{item.productId}}"
+          bindtap="onProduct"
+        />
+        <view class="ci-main">
+          <text class="ci-n ellipsis-2">{{item.name}}</text>
+          <text class="ci-s">{{item.specName}}</text>
+          <text class="ci-p">¥{{item.priceText}} × {{item.qty}}</text>
+        </view>
+        <text class="ci-sum">¥{{item.lineTotalText}}</text>
+      </view>
+    </view>
+
+    <!-- 金额明细 -->
+    <view class="block">
+      <view class="row">
+        <text class="k">{{isBooking ? '体验费用' : '商品金额'}}</text>
+        <text class="v v-num">¥{{order.goodsAmountText}}</text>
+      </view>
+      <view class="row">
+        <text class="k" wx:if="{{!isBooking}}">运费</text>
+        <text class="v v-num">{{order.freight > 0 ? '¥' + order.freightText : '包邮'}}</text>
+      </view>
+      <view class="row" wx:if="{{order.discount > 0}}">
+        <text class="k">会员折扣</text>
+        <text class="v v-num v-disc">−¥{{order.discountText}}</text>
+      </view>
+      <view class="row row-sum">
+        <text class="k">实付合计</text>
+        <view class="price sum-p"><text class="rmb">¥</text><text>{{order.payAmountText}}</text></view>
+      </view>
+    </view>
+
+    <!-- 收货信息 -->
+    <view class="block" wx:if="{{order.address}}">
+      <view class="row">
+        <text class="k">收货人</text>
+        <text class="v">{{order.address.name}} · {{order.address.phone}}</text>
+      </view>
+      <view class="row row-addr">
+        <text class="k">收货地址</text>
+        <text class="v v-sm">{{order.address.full}}</text>
+      </view>
+    </view>
+
+    <!-- 订单信息 -->
+    <view class="block">
+      <view class="row">
+        <text class="k">订单号</text>
+        <text class="v v-num">{{order.orderNo}}</text>
+      </view>
+      <view class="row">
+        <text class="k">{{isBooking ? '提交时间' : '下单时间'}}</text>
+        <text class="v v-num">{{order.createdAtText}}</text>
+      </view>
+      <view class="row" wx:if="{{order.payRequestedAtText}}">
+        <text class="k">已提醒客服</text>
+        <text class="v v-num">{{order.payRequestedAtText}}</text>
+      </view>
+      <view class="row" wx:if="{{order.paidAtText}}">
+        <text class="k">支付时间</text>
+        <text class="v v-num">{{order.paidAtText}}</text>
+      </view>
+      <view class="row" wx:if="{{order.shippedAtText}}">
+        <text class="k">发货时间</text>
+        <text class="v v-num">{{order.shippedAtText}}</text>
+      </view>
+      <view class="row" wx:if="{{order.doneAtText}}">
+        <text class="k">完成时间</text>
+        <text class="v v-num">{{order.doneAtText}}</text>
+      </view>
+      <view class="row" wx:if="{{order.remark}}">
+        <text class="k">备注</text>
+        <text class="v v-sm">{{order.remark}}</text>
+      </view>
+    </view>
+
+    <view class="foot-note">积庆新茶 · 英德积庆里</view>
+
+  </view>
+
+  <!-- 订单不存在 / 取不到真实数据时的空态 -->
+  <view class="page page-no-tabbar" wx:if="{{loaded && !order}}" style="padding-top:{{navTotal}}px;">
+    <view class="empty">订单不存在或已失效</view>
+    <view class="empty-btn-row">
+      <view class="btn btn-ghost" bindtap="goOrders" hover-class="btn-hover">回我的订单</view>
+    </view>
+  </view>
+
+  <!-- 底部操作 -->
+  <view class="actionbar" wx:if="{{hasAction}}">
+    <view class="btn btn-ghost act" wx:if="{{order.canCancel}}" bindtap="onCancel" hover-class="btn-hover">取消订单</view>
+    <view class="btn btn-ghost act" wx:if="{{order.canRefund}}" bindtap="onRefund" hover-class="btn-hover">申请售后</view>
+    <view class="btn btn-ghost act act-contact" bindtap="onService" hover-class="btn-hover">
+          <view class="ic ic-users-outline"></view>
+          <text>联系商家</text>
+        </view>
+    <view class="btn act" wx:if="{{order.canConfirm}}" bindtap="onConfirm" hover-class="btn-hover">确认收货</view>
+    <view class="btn act" wx:if="{{order.canGoPay}}" bindtap="onGoPay" hover-class="btn-hover">去支付</view>
+    <button
+      class="btn btn-ghost act act-contact"
+      wx:if="{{order.canRequestPay}}"
+      bindtap="onRequestPay"
+      open-type="contact"
+      hover-class="btn-hover"
+    >{{order.payRequested ? '再提醒客服' : '我已转账，通知客服'}}</button>
+  </view>
+
+</view>

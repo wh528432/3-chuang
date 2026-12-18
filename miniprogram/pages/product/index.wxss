@@ -1,0 +1,377 @@
+/* pages/product/index.wxss */
+/* ===== 内联自 motion/stepper.wxss（开发者工具对跨层级 @import 解析失败，改为内联） ===== */
+/* 数字步进器 · 改写自 Origin UI comp-29 带加减按钮的数字输入（MIT，© Origin UI，https://github.com/origin-space/originui/blob/main/apps/origin/registry/default/components/comp-29.tsx）
+   原版是 react-aria NumberField 的 − / + 按钮；这里原生 JS 加上数字上下翻滚、长按连发加速、到边界轻抖
+   小程序落地：没有 :has、也不能随手增删 DOM —— 翻滚与抖动都靠「两套等价关键帧交替」重启，
+   即 class 在 -1 / -2 之间切换，动画名随之改变才会重播。数量相关的类由页面 wxss 提供（.ns-note 等）。 */
+.ns-box {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 72rpx;
+  padding: 6rpx;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 2rpx var(--color-line);
+  background: var(--color-surface);
+  -webkit-tap-highlight-color: transparent;
+}
+.ns-btn {
+  flex: 0 0 auto;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-size: 32rpx;
+  line-height: 1;
+  background: var(--color-bg-deep);
+  color: var(--color-text);
+  transition: transform 0.18s cubic-bezier(0.34, 1.6, 0.5, 1), opacity 0.2s, background-color 0.15s;
+}
+.ns-btn.plus {
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+.ns-btn.off {
+  opacity: 0.35;
+}
+.ns-num {
+  position: relative;
+  width: 76rpx;
+  height: 60rpx;
+  overflow: hidden;
+  font-family: var(--font-num);
+  font-size: 30rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ns-d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+}
+
+/* 翻滚：新数字从下方（变大）或上方（变小）翻入，旧数字反向翻出 */
+.ns-in-up-1 {
+  animation: ns-in-up-1 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-in-up-2 {
+  animation: ns-in-up-2 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-in-dn-1 {
+  animation: ns-in-dn-1 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-in-dn-2 {
+  animation: ns-in-dn-2 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-out-up-1 {
+  animation: ns-out-up-1 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+.ns-out-up-2 {
+  animation: ns-out-up-2 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+.ns-out-dn-1 {
+  animation: ns-out-dn-1 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+.ns-out-dn-2 {
+  animation: ns-out-dn-2 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+
+/* 越界轻抖：整条左右轻抖 */
+.ns-shk-1 {
+  animation: ns-shk-1 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.ns-shk-2 {
+  animation: ns-shk-2 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes ns-in-up-1 {
+  from { opacity: 0; transform: translateY(75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-in-up-2 {
+  from { opacity: 0; transform: translateY(75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-in-dn-1 {
+  from { opacity: 0; transform: translateY(-75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-in-dn-2 {
+  from { opacity: 0; transform: translateY(-75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-out-up-1 {
+  to { opacity: 0; transform: translateY(-75%) scale(0.85); }
+}
+@keyframes ns-out-up-2 {
+  to { opacity: 0; transform: translateY(-75%) scale(0.85); }
+}
+@keyframes ns-out-dn-1 {
+  to { opacity: 0; transform: translateY(75%) scale(0.85); }
+}
+@keyframes ns-out-dn-2 {
+  to { opacity: 0; transform: translateY(75%) scale(0.85); }
+}
+@keyframes ns-shk-1 {
+  20% { transform: translateX(-10rpx); }
+  40% { transform: translateX(8rpx); }
+  60% { transform: translateX(-6rpx); }
+  80% { transform: translateX(4rpx); }
+}
+@keyframes ns-shk-2 {
+  20% { transform: translateX(-10rpx); }
+  40% { transform: translateX(8rpx); }
+  60% { transform: translateX(-6rpx); }
+  80% { transform: translateX(4rpx); }
+}
+
+/* ===== 内联结束 ===== */
+
+.gallery {
+  position: relative;
+  width: 100%;
+  height: 680rpx;
+  background: var(--color-surface-2);
+}
+.g-count {
+  position: absolute;
+  right: 28rpx;
+  bottom: 28rpx;
+  height: 44rpx;
+  padding: 0 18rpx;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  background: rgba(23, 20, 15, 0.46);
+  color: #fff;
+  font-size: 20rpx;
+  letter-spacing: 1.6rpx;
+}
+
+/* 价格头 */
+.head {
+  padding: 32rpx var(--page-x) 28rpx;
+  background: var(--color-surface);
+}
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+}
+.price-xl {
+  font-size: 62rpx;
+}
+.price-xl .rmb {
+  font-size: 28rpx;
+  margin-right: 4rpx;
+}
+.head-vip {
+  margin-left: auto;
+}
+.head-tags {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 20rpx;
+  flex-wrap: wrap;
+}
+.head-title {
+  display: block;
+  margin-top: 24rpx;
+  font-family: var(--font-display);
+  font-size: 40rpx;
+  font-weight: 600;
+  letter-spacing: 0.6rpx;
+  line-height: 1.4;
+}
+.head-sub {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.promise {
+  display: flex;
+  gap: 28rpx;
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid var(--color-line);
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.pr-item::before {
+  content: "✓";
+  color: var(--color-green);
+  margin-right: 6rpx;
+}
+
+/* 分组 */
+.block {
+  margin-top: 16rpx;
+  padding: 28rpx var(--page-x);
+  background: var(--color-surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  min-height: 88rpx;
+}
+.row + .row {
+  border-top: 2rpx solid var(--color-line);
+}
+.k {
+  flex: 0 0 auto;
+  font-size: 28rpx;
+  color: var(--color-muted);
+}
+.v {
+  flex: 1;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.v-sm {
+  font-size: 24rpx;
+  color: var(--color-text-2);
+}
+.r {
+  font-size: 24rpx;
+  color: var(--color-muted-2);
+}
+.r-ico {
+  width: 34rpx;
+  height: 34rpx;
+  color: var(--color-muted-2);
+}
+
+/* 数量行：标签 → 真实库存提示 → 步进器 */
+.qty-note {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 22rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+  transition: color 0.2s;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.qty-note.is-warn {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+/* 冲泡 */
+.block-title {
+  display: flex;
+  align-items: baseline;
+  gap: 16rpx;
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.block-en {
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: var(--color-muted-2);
+}
+.brew {
+  display: flex;
+  margin-top: 24rpx;
+}
+.b {
+  flex: 1;
+  text-align: center;
+}
+.b + .b {
+  border-left: 2rpx solid var(--color-line);
+}
+.b-n {
+  font-size: 32rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text);
+}
+.b-u {
+  font-size: 20rpx;
+  font-weight: 500;
+  margin-left: 2rpx;
+}
+.b-l {
+  margin-top: 6rpx;
+  font-size: 20rpx;
+  color: var(--color-muted);
+}
+
+/* 产地 */
+.origin {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 24rpx;
+}
+.origin-img {
+  flex: 0 0 176rpx;
+  width: 176rpx;
+  height: 136rpx;
+  border-radius: var(--radius-sm);
+}
+.origin-txt {
+  flex: 1;
+}
+.origin-t {
+  display: block;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+.origin-d {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.65;
+  color: var(--color-muted);
+}
+
+.desc {
+  display: block;
+  margin-top: 20rpx;
+  font-size: 24rpx;
+  line-height: 1.8;
+  color: var(--color-text-2);
+}
+
+/* 底部条 */
+.ico-btn {
+  width: 88rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4rpx;
+  font-size: 20rpx;
+  color: var(--color-text-2);
+}
+.ico-btn .ic {
+  width: 40rpx;
+  height: 40rpx;
+}
+.act {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  letter-spacing: 0.4rpx;
+  white-space: nowrap;
+}
+.act-off {
+  opacity: 0.45;
+}

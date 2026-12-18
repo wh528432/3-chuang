@@ -1,0 +1,134 @@
+<!-- pages/aftersale/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <view class="nav-mid">
+      <text class="nav-title">{{mode === 'chat' ? '联系商家' : '我的工单'}}</text>
+      <view class="nav-sub" wx:if="{{mode === 'chat'}}">
+        <view class="dot-live {{humanOn ? 'is-human' : ''}}"></view>
+        <text>{{humanOn ? ('客服已介入 · ' + ticketNo) : 'AI 客服 24 小时在线 · 人工 09:00–21:00'}}</text>
+      </view>
+    </view>
+    <view class="nav-act" bindtap="onToggleMode" hover-class="btn-hover">
+      {{mode === 'chat' ? '工单' : '客服'}}
+    </view>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 机器人对话 -->
+    <block wx:if="{{mode === 'chat'}}">
+      <scroll-view
+        class="chat"
+        style="height:calc(100vh - {{navTotal}}px - 286rpx);"
+        scroll-y
+        scroll-into-view="{{scrollTo}}"
+        scroll-with-animation
+      >
+        <view class="chat-inner">
+          <view class="msg {{item.role}}" wx:for="{{messages}}" wx:key="id" id="m{{index}}">
+            <view class="avatar" wx:if="{{item.role === 'bot' || item.role === 'admin'}}">茶</view>
+            <view class="bubble {{item.role}}">
+              <text class="bubble-t">{{item.text}}</text>
+            </view>
+          </view>
+          <view class="typing" wx:if="{{typing}}">
+            <view class="avatar">茶</view>
+            <view class="bubble bot"><text class="bubble-t">正在输入…</text></view>
+          </view>
+        </view>
+      </scroll-view>
+
+      <!-- 底部：快捷问题 + 转人工 + 输入 -->
+      <view class="bottomstack">
+        <scroll-view class="quick" scroll-x enable-flex show-scrollbar="{{false}}">
+          <view class="quick-inner">
+            <view
+              class="q"
+              wx:for="{{questions}}"
+              wx:key="key"
+              data-key="{{item.key}}"
+              data-q="{{item.q}}"
+              bindtap="onQuestion"
+              hover-class="btn-hover"
+            >{{item.q}}</view>
+          </view>
+        </scroll-view>
+
+        <view class="human" bindtap="onHuman" hover-class="btn-hover">
+          <view class="ic ic-users-outline"></view>
+          <text>{{humanOn ? '客服处理中，直接在这里说' : '转人工客服'}}</text>
+        </view>
+
+        <view class="inputbar">
+          <view class="input-wrap">
+            <input
+              class="input"
+              value="{{draft}}"
+              placeholder="描述你的问题，例如「订单 JQ2026… 什么时候发货」"
+              placeholder-class="input-ph"
+              confirm-type="send"
+              bindinput="onInput"
+              bindconfirm="onSend"
+            />
+          </view>
+          <view class="send {{draft ? '' : 'is-off'}}" bindtap="onSend" hover-class="btn-hover">发送</view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 工单列表 -->
+    <block wx:else>
+      <view class="tk" wx:for="{{tickets}}" wx:key="id" data-id="{{item.id}}" bindtap="onOpenTicket" hover-class="btn-hover">
+        <view class="tk-hd">
+          <text class="tk-sub">{{item.subject}}</text>
+          <text class="tk-st tk-st-{{item.status}}">{{item.statusText}}</text>
+        </view>
+        <text class="tk-last">{{item.lastText}}</text>
+        <view class="tk-ft">
+          <text class="tk-no">{{item.ticketNo}}</text>
+          <view class="tk-badge" wx:if="{{item.unread}}">{{item.unread}}</view>
+        </view>
+      </view>
+      <view class="empty" wx:if="{{!tickets.length}}">还没有工单，遇到问题随时在「客服」里问我</view>
+    </block>
+
+    <view class="bottom-gap"></view>
+  </view>
+
+  <!-- 工单会话弹层 -->
+  <view class="mask" wx:if="{{ticketOpen}}" bindtap="onTicketClose"></view>
+  <view class="tsheet" wx:if="{{ticketOpen}}">
+    <view class="tsheet-h">
+      <view class="tsheet-t">
+        <text class="tsheet-title">{{ticket.subject}}</text>
+        <text class="tsheet-no">{{ticket.ticketNo}} · {{ticket.statusText}}</text>
+      </view>
+      <view class="tsheet-x" bindtap="onTicketClose"><view class="ic ic-chevron-right-outline"></view></view>
+    </view>
+
+    <scroll-view class="tmsgs" scroll-y scroll-into-view="{{tScrollTo}}">
+      <view class="tmsg {{item.role}}" wx:for="{{ticketMessages}}" wx:key="id" id="t{{index}}">
+        <text class="tmsg-t">{{item.text}}</text>
+      </view>
+    </scroll-view>
+
+    <view class="tinput" wx:if="{{ticket.status !== 'closed'}}">
+      <input
+        class="input"
+        value="{{tDraft}}"
+        placeholder="补充说明…"
+        placeholder-class="input-ph"
+        confirm-type="send"
+        bindinput="onTInput"
+        bindconfirm="onTSend"
+      />
+      <view class="send {{tDraft ? '' : 'is-off'}}" bindtap="onTSend" hover-class="btn-hover">发送</view>
+    </view>
+    <view class="tclosed" wx:else>工单已关闭，可以新建一个</view>
+  </view>
+
+</view>

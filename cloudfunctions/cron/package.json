@@ -1,0 +1,9 @@
+{
+  "name": "cron",
+  "version": "1.0.0",
+  "description": "积庆新茶 · 定时任务（关单 / 过期券 / 预约超时 / 日报）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

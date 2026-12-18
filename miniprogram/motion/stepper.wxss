@@ -1,0 +1,134 @@
+/* 数字步进器 · 改写自 Origin UI comp-29 带加减按钮的数字输入（MIT，© Origin UI，https://github.com/origin-space/originui/blob/main/apps/origin/registry/default/components/comp-29.tsx）
+   原版是 react-aria NumberField 的 − / + 按钮；这里原生 JS 加上数字上下翻滚、长按连发加速、到边界轻抖
+   小程序落地：没有 :has、也不能随手增删 DOM —— 翻滚与抖动都靠「两套等价关键帧交替」重启，
+   即 class 在 -1 / -2 之间切换，动画名随之改变才会重播。数量相关的类由页面 wxss 提供（.ns-note 等）。 */
+.ns-box {
+  display: flex;
+  align-items: center;
+  gap: 4rpx;
+  height: 72rpx;
+  padding: 6rpx;
+  box-sizing: border-box;
+  border-radius: var(--radius-full);
+  box-shadow: inset 0 0 0 2rpx var(--color-line);
+  background: var(--color-surface);
+  -webkit-tap-highlight-color: transparent;
+}
+.ns-btn {
+  flex: 0 0 auto;
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-family: var(--font-num);
+  font-size: 32rpx;
+  line-height: 1;
+  background: var(--color-bg-deep);
+  color: var(--color-text);
+  transition: transform 0.18s cubic-bezier(0.34, 1.6, 0.5, 1), opacity 0.2s, background-color 0.15s;
+}
+.ns-btn.plus {
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+}
+.ns-btn.off {
+  opacity: 0.35;
+}
+.ns-num {
+  position: relative;
+  width: 76rpx;
+  height: 60rpx;
+  overflow: hidden;
+  font-family: var(--font-num);
+  font-size: 30rpx;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ns-d {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+}
+
+/* 翻滚：新数字从下方（变大）或上方（变小）翻入，旧数字反向翻出 */
+.ns-in-up-1 {
+  animation: ns-in-up-1 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-in-up-2 {
+  animation: ns-in-up-2 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-in-dn-1 {
+  animation: ns-in-dn-1 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-in-dn-2 {
+  animation: ns-in-dn-2 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+}
+.ns-out-up-1 {
+  animation: ns-out-up-1 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+.ns-out-up-2 {
+  animation: ns-out-up-2 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+.ns-out-dn-1 {
+  animation: ns-out-dn-1 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+.ns-out-dn-2 {
+  animation: ns-out-dn-2 0.26s cubic-bezier(0.4, 0, 0.7, 0.5) both;
+}
+
+/* 越界轻抖：整条左右轻抖 */
+.ns-shk-1 {
+  animation: ns-shk-1 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.ns-shk-2 {
+  animation: ns-shk-2 0.42s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+@keyframes ns-in-up-1 {
+  from { opacity: 0; transform: translateY(75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-in-up-2 {
+  from { opacity: 0; transform: translateY(75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-in-dn-1 {
+  from { opacity: 0; transform: translateY(-75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-in-dn-2 {
+  from { opacity: 0; transform: translateY(-75%) scale(0.85); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ns-out-up-1 {
+  to { opacity: 0; transform: translateY(-75%) scale(0.85); }
+}
+@keyframes ns-out-up-2 {
+  to { opacity: 0; transform: translateY(-75%) scale(0.85); }
+}
+@keyframes ns-out-dn-1 {
+  to { opacity: 0; transform: translateY(75%) scale(0.85); }
+}
+@keyframes ns-out-dn-2 {
+  to { opacity: 0; transform: translateY(75%) scale(0.85); }
+}
+@keyframes ns-shk-1 {
+  20% { transform: translateX(-10rpx); }
+  40% { transform: translateX(8rpx); }
+  60% { transform: translateX(-6rpx); }
+  80% { transform: translateX(4rpx); }
+}
+@keyframes ns-shk-2 {
+  20% { transform: translateX(-10rpx); }
+  40% { transform: translateX(8rpx); }
+  60% { transform: translateX(-6rpx); }
+  80% { transform: translateX(4rpx); }
+}

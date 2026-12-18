@@ -1,0 +1,297 @@
+/* pages/verify/index.wxss */
+
+/* ---------- 题头 ---------- */
+.intro {
+  padding: 12rpx var(--page-x) 0;
+}
+.intro-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  text-transform: uppercase;
+  color: var(--color-muted-2);
+}
+.intro-eyebrow::before {
+  content: "";
+  width: 40rpx;
+  height: 2rpx;
+  background: var(--color-primary);
+  flex: 0 0 auto;
+}
+.intro-title {
+  display: block;
+  margin-top: 18rpx;
+  font-family: var(--font-display);
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  line-height: 1.32;
+  color: var(--color-text);
+}
+.intro-sub {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted);
+}
+
+/* ---------- 输入卡 ---------- */
+.vcard {
+  margin: 32rpx var(--page-x) 0;
+  padding: 8rpx 28rpx 20rpx;
+}
+.v-field {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  min-height: 136rpx;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.v-input {
+  flex: 1;
+  min-width: 0;
+  height: 96rpx;
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 44rpx;
+  font-weight: 600;
+  letter-spacing: 10rpx;
+  color: var(--color-text);
+}
+.v-ph {
+  font-size: 28rpx;
+  font-weight: 400;
+  letter-spacing: 1rpx;
+  color: var(--color-muted-2);
+}
+.v-clear {
+  flex: 0 0 auto;
+  height: 88rpx;
+  padding: 0 12rpx;
+  display: flex;
+  align-items: center;
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.v-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding-top: 20rpx;
+}
+.v-scan {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+  height: 88rpx;
+  padding: 0 30rpx;
+  border: 2rpx solid var(--color-ink-line);
+  border-radius: var(--radius-sm);
+  font-size: 26rpx;
+  letter-spacing: 0.8rpx;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+.v-scan-ic {
+  width: 30rpx;
+  height: 30rpx;
+}
+.v-hint {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 主按钮 ---------- */
+.v-btn {
+  margin: 32rpx var(--page-x) 0;
+  width: auto;
+  height: 104rpx;
+  font-size: 34rpx;
+}
+.v-btn-busy {
+  opacity: 0.6;
+}
+.v-again {
+  margin: 24rpx var(--page-x) 0;
+  width: auto;
+}
+
+/* ---------- 结果 ---------- */
+.vres {
+  margin: 32rpx var(--page-x) 0;
+  padding: 28rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-sizing: border-box;
+}
+.vres-ok {
+  border-color: var(--color-success);
+  background: var(--color-surface);
+  box-shadow: 0 0 0 2rpx var(--color-success) inset;
+}
+.vres-fail {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 2rpx var(--color-danger) inset;
+}
+.vres-head {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+.vres-mark {
+  position: relative;
+  flex: 0 0 auto;
+  width: 88rpx;
+  height: 88rpx;
+  border-radius: 50%;
+}
+.vres-ok .vres-mark {
+  background: var(--color-success);
+}
+.vres-ok .vres-mark::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18rpx;
+  height: 36rpx;
+  box-sizing: border-box;
+  border-right: 5rpx solid #fff;
+  border-bottom: 5rpx solid #fff;
+  transform: translate(-50%, -55%) rotate(45deg);
+}
+.vres-fail .vres-mark {
+  background: var(--color-danger);
+}
+.vres-fail .vres-mark::before,
+.vres-fail .vres-mark::after {
+  content: "";
+  position: absolute;
+  left: 22rpx;
+  top: 41rpx;
+  width: 44rpx;
+  height: 6rpx;
+  background: #fff;
+}
+.vres-fail .vres-mark::before {
+  transform: rotate(45deg);
+}
+.vres-fail .vres-mark::after {
+  transform: rotate(-45deg);
+}
+.vres-tt {
+  flex: 1;
+  min-width: 0;
+}
+.vres-t {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 36rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--color-text);
+}
+.vres-s {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
+/* ---------- 结果明细 ---------- */
+.vres-body {
+  margin-top: 24rpx;
+  padding-top: 8rpx;
+  border-top: 2rpx dashed var(--color-line-2);
+}
+.vr {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24rpx;
+  padding: 14rpx 0;
+  border-bottom: 2rpx solid var(--color-line);
+}
+.vr:last-child {
+  border-bottom: 0;
+}
+.vr-k {
+  flex: 0 0 auto;
+  font-size: 22rpx;
+  color: var(--color-muted);
+  letter-spacing: 0.4rpx;
+}
+.vr-v {
+  font-size: 26rpx;
+  color: var(--color-text);
+  text-align: right;
+}
+.vr-num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.8rpx;
+}
+.vres-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  margin-top: 18rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed var(--color-line-2);
+}
+.vf-code {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums;
+  font-size: 24rpx;
+  font-weight: 600;
+  letter-spacing: 3rpx;
+  color: var(--color-muted-2);
+}
+.vf-time {
+  font-family: var(--font-num);
+  font-size: 20rpx;
+  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 操作说明 ---------- */
+.how {
+  margin: 36rpx var(--page-x) 0;
+  padding: 24rpx 26rpx;
+  border: 2rpx dashed var(--color-line-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+}
+.how-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 8rpx 0;
+}
+.how-dot {
+  flex: 0 0 auto;
+  width: 10rpx;
+  height: 10rpx;
+  margin-top: 16rpx;
+  border-radius: 50%;
+  background: var(--color-gold);
+}
+.how-t {
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
