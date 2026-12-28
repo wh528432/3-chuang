@@ -108,7 +108,7 @@ Page({
   },
 
   onAdmin() {
-    wx.navigateTo({ url: '/packages/admin/pages/index/index' })
+    wx.navigateTo({ url: '/packages/admin/pages/login/index' })
   },
 
   // ---------- 数据 ----------

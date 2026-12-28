@@ -1,0 +1,58 @@
+<!-- 运营管理登录 -->
+<view class="screen lg-screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">运营管理</text>
+  </view>
+
+  <view class="page page-no-tabbar lg-page" style="padding-top:{{navTotal}}px;">
+
+    <view class="lg-wrap">
+      <text class="lg-watermark">茶</text>
+
+      <view class="c-m-login {{shake ? 'is-shake' : ''}} {{warn ? 'is-warn' : ''}} {{ok ? 'is-ok' : ''}}">
+        <view class="lg-hd">
+          <view class="lg-mark"><view class="ic ic-leaf-outline"></view></view>
+          <text class="lg-title">欢迎登录积庆新茶</text>
+        </view>
+        <text class="lg-sub">运营管理后台</text>
+
+        <view class="lg-field {{focused ? 'is-focus' : ''}}">
+          <text class="lg-code">+86</text>
+          <input
+            class="lg-tel"
+            type="number"
+            maxlength="11"
+            value="{{phone}}"
+            placeholder="请输入手机号"
+            placeholder-class="lg-ph"
+            bindinput="onPhoneInput"
+            bindfocus="onTelFocus"
+            bindblur="onTelBlur"
+          />
+        </view>
+
+        <view class="lg-agree {{agreed ? 'is-on' : ''}}" bindtap="onToggleAgree">
+          <view class="lg-box"><view class="lg-check"></view></view>
+          <view class="lg-agree-t">
+            <text>已阅读并同意</text>
+            <text class="lg-lk" catchtap="onOpenPrivacy">《用户协议》</text>
+            <text>和</text>
+            <text class="lg-lk" catchtap="onOpenPrivacy">《隐私说明》</text>
+          </view>
+        </view>
+
+        <view class="lg-tip-wrap">
+          <view class="lg-tip-in"><view class="lg-tip">{{tip}}</view></view>
+        </view>
+
+        <view class="lg-btn" bindtap="onLogin" hover-class="lg-btn-hover">{{ok ? '登录成功' : (loading ? '登录中…' : '登录')}}</view>
+      </view>
+
+      <text class="lg-foot">仅限积庆新茶运营人员使用</text>
+    </view>
+  </view>
+</view>

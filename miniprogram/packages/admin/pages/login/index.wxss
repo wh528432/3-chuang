@@ -1,0 +1,268 @@
+@import "../../admin.wxss";
+
+/* 手机号登录：虚构品牌原创表单，不含任何真实平台一键登录。
+   读 --color-surface / --color-text / --color-muted / --color-line / --color-primary / --color-danger / --color-success
+   改写自 dsh-design-studio 动效组件 m-login（手机号登录），尺寸按 2rpx 换算 */
+.lg-screen {
+  background: var(--color-bg);
+}
+.lg-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.lg-wrap {
+  position: relative;
+  width: 100%;
+  padding: 80rpx 0 40rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.lg-watermark {
+  position: absolute;
+  top: 30rpx;
+  right: 24rpx;
+  font-family: var(--font-display);
+  font-size: 320rpx;
+  line-height: 1;
+  color: rgba(163, 47, 38, 0.05);
+  pointer-events: none;
+  user-select: none;
+}
+.lg-foot {
+  margin-top: 40rpx;
+  font-size: 21rpx;
+  letter-spacing: 2rpx;
+  color: var(--color-muted-2);
+}
+
+/* ---------- 登录卡片 ---------- */
+.c-m-login {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 568rpx;
+  padding: 16rpx 32rpx 18rpx;
+  border-radius: 36rpx;
+  background: var(--color-surface);
+  box-shadow: 0 0 0 1rpx var(--color-line), 0 4rpx 8rpx rgba(23, 20, 15, 0.05), 0 28rpx 60rpx -28rpx rgba(23, 20, 15, 0.3);
+  font-family: var(--font-sans);
+  color: var(--color-text);
+}
+.lg-hd {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.lg-mark {
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+.lg-mark .ic {
+  width: 28rpx;
+  height: 28rpx;
+}
+.lg-title {
+  font-family: var(--font-display);
+  font-size: 30rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+  line-height: 1.3;
+}
+.lg-sub {
+  display: block;
+  margin-top: 8rpx;
+  padding-left: 60rpx;
+  font-size: 21rpx;
+  letter-spacing: 2rpx;
+  color: var(--color-muted-2);
+}
+.lg-field {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 68rpx;
+  margin-top: 18rpx;
+  padding: 0 22rpx;
+  border-radius: 20rpx;
+  background: rgba(23, 20, 15, 0.045);
+  box-shadow: inset 0 0 0 2rpx var(--color-line);
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.lg-field.is-focus {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 3rpx var(--color-primary);
+}
+.lg-code {
+  flex: 0 0 auto;
+  font-size: 26rpx;
+  font-weight: 600;
+  padding-right: 16rpx;
+  border-right: 2rpx solid var(--color-line);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-2);
+}
+.lg-tel {
+  flex: 1;
+  min-width: 0;
+  height: 68rpx;
+  border: 0;
+  background: none;
+  outline: none;
+  font-size: 27rpx;
+  font-weight: 500;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.lg-ph {
+  color: var(--color-muted-2);
+  font-weight: 400;
+}
+
+/* ---------- 协议行 ---------- */
+.lg-agree {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.lg-box {
+  flex: 0 0 auto;
+  width: 30rpx;
+  height: 30rpx;
+  border-radius: 9rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  box-shadow: inset 0 0 0 2rpx rgba(107, 99, 87, 0.6);
+  transition: background-color 0.2s, box-shadow 0.2s;
+}
+.lg-check {
+  width: 10rpx;
+  height: 18rpx;
+  margin-top: -4rpx;
+  border-right: 4rpx solid #fff;
+  border-bottom: 4rpx solid #fff;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.lg-agree.is-on .lg-box {
+  background: var(--color-primary);
+  box-shadow: none;
+}
+.lg-agree.is-on .lg-check {
+  transform: rotate(45deg) scale(1);
+}
+.lg-agree-t {
+  flex: 1;
+  min-width: 0;
+}
+.lg-lk {
+  color: var(--color-primary);
+}
+
+/* ---------- 错误提示 ---------- */
+.lg-tip-wrap {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.24s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s;
+}
+.lg-tip-in {
+  padding-top: 10rpx;
+}
+.lg-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  line-height: 28rpx;
+  color: var(--color-danger);
+  background: rgba(179, 38, 30, 0.12);
+}
+.lg-tip::before {
+  content: "!";
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #fff;
+  background: var(--color-danger);
+}
+.c-m-login.is-warn .lg-box {
+  box-shadow: inset 0 0 0 3rpx var(--color-danger);
+}
+.c-m-login.is-warn .lg-tip-wrap {
+  max-height: 80rpx;
+  opacity: 1;
+}
+.c-m-login.is-shake .lg-agree {
+  animation: m-login-shake 0.42s ease-in-out;
+}
+
+/* ---------- 登录按钮 ---------- */
+.lg-btn {
+  width: 100%;
+  height: 68rpx;
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 34rpx;
+  font-size: 27rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  transition: background-color 0.25s, transform 0.18s;
+}
+.lg-btn-hover {
+  transform: scale(0.96);
+}
+.lg-btn:active {
+  transform: scale(0.96);
+}
+.c-m-login.is-ok .lg-btn {
+  background: var(--color-success);
+}
+
+@keyframes m-login-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-10rpx);
+  }
+  40% {
+    transform: translateX(10rpx);
+  }
+  60% {
+    transform: translateX(-7rpx);
+  }
+  80% {
+    transform: translateX(6rpx);
+  }
+}

@@ -169,7 +169,7 @@
       </view>
 
       <!-- 仅管理员可见：运营管理（进分包） -->
-      <view class="row" wx:if="{{isAdmin}}" bindtap="onAdmin" hover-class="row-hover">
+      <view class="row" bindtap="onAdmin" hover-class="row-hover">
         <view class="ic ic-gift-outline row-ico"></view>
         <text class="row-t">运营管理</text>
         <view class="row-r">

@@ -103,6 +103,10 @@ Page({
     this.load()
   },
 
+  onGoLogin() {
+    wx.redirectTo({ url: '/packages/admin/pages/login/index' })
+  },
+
   onPullDownRefresh() {
     if (this.data.forceDeny) {
       wx.stopPullDownRefresh()

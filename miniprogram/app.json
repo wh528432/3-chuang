@@ -35,6 +35,7 @@
       "root": "packages/admin",
       "name": "admin",
       "pages": [
+        "pages/login/index",
         "pages/index/index",
         "pages/orders/index",
         "pages/products/index",
