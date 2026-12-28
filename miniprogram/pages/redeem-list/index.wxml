@@ -10,36 +10,67 @@
 
   <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
 
+    <view class="hero">
+      <view class="hero-main">
+        <text class="hero-kicker">MY REDEMPTIONS</text>
+        <text class="hero-title">积分换来的好礼</text>
+        <text class="hero-sub">凭领取码到店领取，或等待客服发放</text>
+      </view>
+      <view class="hero-side">
+        <text class="hero-num">{{counts.all}}</text>
+        <text class="hero-unit">笔兑换</text>
+      </view>
+      <text class="hero-mark">茶</text>
+    </view>
+
     <view class="tabs">
-      <view class="tab {{tab === item.key ? 'tab-on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">{{item.name}}</view>
+      <view class="tab {{tab === item.key ? 'tab-on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">
+        <text class="tab-t">{{item.name}}</text>
+        <text class="tab-n" wx:if="{{item.n}}">{{item.n}}</text>
+        <view class="tab-line"></view>
+      </view>
     </view>
 
-    <view class="card" wx:for="{{list}}" wx:key="id">
-      <view class="card-hd">
-        <view class="card-l">
-          <text class="card-tag">{{item.typeText}}</text>
-          <text class="card-name">{{item.name}}</text>
+    <view class="ticket" wx:for="{{list}}" wx:key="id">
+      <view class="ticket-top">
+        <image class="ticket-img" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" />
+        <view class="ticket-info">
+          <text class="t-name">{{item.name}}</text>
+          <view class="t-sub">
+            <text class="tag {{item.tagClass}}">{{item.typeText}}</text>
+            <text class="t-time">{{item.createdAtText}}</text>
+          </view>
+          <view class="t-price">
+            <text class="p-num">{{item.price}}</text>
+            <text class="p-unit">积分</text>
+          </view>
         </view>
-        <text class="card-st card-st-{{item.status}}">{{item.statusText}}</text>
+        <text class="stamp stamp-{{item.status}}">{{item.statusText}}</text>
       </view>
 
-      <view class="card-body">
-        <image class="card-img" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" />
-        <view class="card-mid">
-          <view class="card-row"><text class="k">兑换单号</text><text class="v">{{item.redeemNo}}</text></view>
-          <view class="card-row"><text class="k">消耗积分</text><text class="v v-num">{{item.price}} 分</text></view>
-          <view class="card-row"><text class="k">兑换时间</text><text class="v">{{item.createdAtText}}</text></view>
-          <view class="card-row" wx:if="{{item.code}}"><text class="k">领取码</text><text class="v v-code">{{item.code}}</text></view>
-          <view class="card-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
-        </view>
-      </view>
+      <view class="ticket-cut"></view>
 
-      <view class="card-tip">{{item.statusTip}}</view>
+      <view class="ticket-bottom">
+        <view class="code" wx:if="{{item.code}}">
+          <view class="code-l">
+            <text class="code-k">领取码</text>
+            <text class="code-v">{{item.code}}</text>
+          </view>
+          <view class="code-copy" data-code="{{item.code}}" catchtap="onCopy" hover-class="btn-hover">复制</view>
+        </view>
+        <view class="t-tip">{{item.statusTip}}</view>
+        <view class="t-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+        <view class="t-no">单号 {{item.redeemNo}}</view>
+      </view>
     </view>
 
-    <view class="empty-box" wx:if="{{!list.length && !loading}}">
-      <view class="empty-t">还没有兑换记录</view>
-      <view class="empty-d">在「积分好礼」里用积分兑换后，会出现在这里</view>
+    <view class="empty-wrap" wx:if="{{!list.length && !loading}}">
+      <view class="empty-ico">
+        <view class="ic ic-gift-outline"></view>
+      </view>
+      <text class="empty-t">{{emptyTitle}}</text>
+      <text class="empty-d">{{emptyDesc}}</text>
+      <view class="empty-btn" bindtap="onGoPoints" hover-class="btn-hover">去积分好礼</view>
     </view>
 
     <view class="bottom-gap"></view>
