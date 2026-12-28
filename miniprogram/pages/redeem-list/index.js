@@ -32,7 +32,9 @@ function tipOf(r) {
   if (r.status === 'pending') return '客服会在 24 小时内联系你安排发货'
   if (r.status === 'shipped') return '已发货，请留意物流'
   if (r.status === 'done') {
-    return r.type === 'coupon' ? '券已放入「我的优惠券」' : '已签收完成'
+    if (r.type === 'coupon') return '券已放入「我的优惠券」'
+    if (r.type === 'experience') return '已放入「我的优惠券」，预约时抵扣 68 元'
+    return '已签收完成'
   }
   if (r.status === 'refunding') return '售后已提交，客服会在「售后工单」里处理'
   if (r.status === 'refunded') return '已退款，积分已退回账户'
@@ -86,7 +88,7 @@ Page({
             createdAtText: fmt(r.createdAt),
             statusTip: tipOf(r),
             tagClass: TAG_CLASS[r.type] || '',
-            canAfterSale: ['pending', 'shipped', 'done'].indexOf(r.status) >= 0 && r.type !== 'coupon',
+            canAfterSale: ['pending', 'shipped', 'done'].indexOf(r.status) >= 0 && r.type === 'goods',
             canConfirm: r.status === 'shipped'
           })
         )

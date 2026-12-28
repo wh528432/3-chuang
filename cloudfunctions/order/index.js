@@ -401,6 +401,7 @@ async function createOrder(openid, event) {
     if (couponDoc.openid !== openid) return fail('这张券不属于当前账号')
     if ((couponDoc.status || 'unused') !== 'unused') return fail('这张券已经用过了')
     if (couponDoc.endAt && Number(couponDoc.endAt) < Date.now()) return fail('这张券已过期')
+    if (couponDoc.scope === 'booking') return fail('这张券只能用于体验预约')
 
     const minSpend = Number(couponDoc.minSpend) || 0
     if (payGoods < minSpend) return fail(`还差 ¥${round2(minSpend - payGoods).toFixed(2)} 才能用这张券`)

@@ -1026,6 +1026,45 @@ async function actionRedeemDelete(openid, event) {
     r = null
   }
   if (!r) return fail('兑换单不存在')
+
+  // restore=true：连同积分、库存、已发的券一起还原（用于撤销测试单）
+  if (event.restore === true || event.restore === 'true') {
+    const price = Number(r.price) || 0
+    try {
+      await db
+        .collection('users')
+        .where({ openid: r.openid })
+        .update({ data: { points: _.inc(price), updatedAt: Date.now() } })
+      await db.collection('points_log').add({
+        data: { openid: r.openid, type: 'earn', amount: price, reason: '撤销兑换：' + (r.name || '积分好礼'), refId: id, createdAt: Date.now(), updatedAt: Date.now() }
+      })
+    } catch (e) {
+      console.error('[admin] redeemDelete restore points fail', e)
+    }
+    try {
+      const cfg = await db.collection('configs').doc('pointsMall').get()
+      const items = (cfg.data && cfg.data.items) || []
+      const idx = items.findIndex((it, i) => (it.itemId || it.id || 'pm-' + i) === r.itemId)
+      if (idx >= 0) {
+        await db.collection('configs').doc('pointsMall').update({ data: { ['items.' + idx + '.stock']: _.inc(1) } })
+      }
+    } catch (e) {
+      // 默认商品不落库，忽略
+    }
+    try {
+      const cid = r.type === 'experience' ? 'bk-' + r.itemId : r.itemId
+      const cres = await db
+        .collection('user_coupons')
+        .where({ openid: r.openid, couponId: cid, status: 'unused', createdAt: r.createdAt })
+        .get()
+      for (const c of cres.data || []) {
+        await db.collection('user_coupons').doc(c._id).remove()
+      }
+    } catch (e) {
+      console.error('[admin] redeemDelete restore coupon fail', e)
+    }
+  }
+
   if (r.ticketId) {
     try {
       await db.collection('ticket_msgs').where({ ticketId: r.ticketId }).remove()
@@ -1035,7 +1074,7 @@ async function actionRedeemDelete(openid, event) {
     } catch (e) {}
   }
   await db.collection('redeem_orders').doc(id).remove()
-  await logOp(openid, 'redeemDelete', r.redeemNo || id, {})
+  await logOp(openid, 'redeemDelete', r.redeemNo || id, { restore: !!event.restore })
   return ok({ id })
 }
 

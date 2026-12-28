@@ -22,6 +22,7 @@ const CONFIGS = 'configs'
 const SIGNIN_BASE = 10 // 每日签到
 const SIGNIN_WEEK_BONUS = 20 // 连续每满 7 天再加
 const INVITE_POINTS = 100 // 邀请双方各得
+const EXPERIENCE_DEDUCT = 68 // 体验券预约抵扣（限 1 人）
 const LOG_PAGE = 20
 
 
@@ -408,6 +409,27 @@ async function grantCoupon(openid, item, now) {
   })
 }
 
+// 体验券：兑换后直接生成一张预约抵扣券，进「我的优惠券」，预约时抵 68 元（限 1 人）
+async function grantBookingCoupon(openid, item, now) {
+  await db.collection(USER_COUPONS).add({
+    data: {
+      openid,
+      couponId: 'bk-' + (item.itemId || item.id || 'experience'),
+      name: item.name || '体验券',
+      type: 'amount',
+      value: EXPERIENCE_DEDUCT,
+      minSpend: 0,
+      scope: 'booking',
+      status: 'unused',
+      source: 'points',
+      startAt: now,
+      endAt: now + 60 * 86400000,
+      createdAt: now,
+      updatedAt: now
+    }
+  })
+}
+
 // ================= 业务动作 =================
 
 async function signinInfo(openid) {
@@ -533,9 +555,12 @@ async function redeem(openid, event) {
     await addLog(openid, 'spend', price, '兑换：' + decorated.name, itemId, now)
     await decStock(mall, idx)
     if (item.type === 'coupon') await grantCoupon(openid, item, now)
+    if (item.type === 'experience') await grantBookingCoupon(openid, decorated, now)
 
     // 兑换记录：茶品 / 体验 / 文创 / 券 全部落一条，「我的 → 我的兑换」里能查到
+    // 券和体验券是虚拟权益：兑换后直接算已完成，不走发货
     const isCoupon = item.type === 'coupon'
+    const isExperience = item.type === 'experience'
     const doc = {
       openid,
       redeemNo: makeRedeemNo(),
@@ -546,8 +571,8 @@ async function redeem(openid, event) {
       image: decorated.image || '',
       price,
       code: '',
-      status: isCoupon ? 'done' : 'pending',
-      remark: '',
+      status: isCoupon || isExperience ? 'done' : 'pending',
+      remark: isExperience ? '预约时可抵扣 ' + EXPERIENCE_DEDUCT + ' 元（限 1 人）' : '',
       source: 'points',
       createdAt: now,
       updatedAt: now
@@ -737,6 +762,7 @@ async function myCoupons(openid, event) {
       faceValue: face.faceValue,
       faceUnit: face.faceUnit,
       minSpend: Number(u.minSpend) || 0,
+      scope: u.scope || '',
       condText: condText(u.minSpend),
       status,
       statusText: STATUS_TEXT[status] || '待使用',
@@ -942,7 +968,7 @@ async function redeemAfterSale(openid, event) {
   if (['pending', 'shipped', 'done'].indexOf(r.status) < 0) {
     return fail(r.status === 'refunding' ? '售后已提交，请等待处理' : '当前状态不能申请售后')
   }
-  if (r.type === 'coupon') return fail('优惠券类兑换不支持售后，可到「我的优惠券」查看')
+  if (r.type === 'coupon' || r.type === 'experience') return fail('券类兑换不支持售后，可到「我的优惠券」查看')
 
   const now = Date.now()
   const reason = String(event.reason || '用户申请售后').slice(0, 100)
