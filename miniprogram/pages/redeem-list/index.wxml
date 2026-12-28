@@ -52,6 +52,15 @@
 
       <view class="ticket-bottom">
         <view class="t-tip">{{item.statusTip}}</view>
+
+        <view class="kefu" wx:if="{{item.showQr}}">
+          <view class="kefu-h">
+            <text class="kefu-t">请添加客服微信</text>
+            <text class="kefu-d">点击二维码放大，长按识别添加</text>
+          </view>
+          <image class="kefu-qr" src="/images/kefu-wechat.jpg" mode="widthFix" catchtap="onPreviewQr" />
+        </view>
+
         <view class="t-express" wx:if="{{item.expressNo}}">快递单号 {{item.expressNo}}</view>
         <view class="t-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
         <view class="t-remark" wx:if="{{item.afterSaleReason}}">售后原因：{{item.afterSaleReason}}</view>

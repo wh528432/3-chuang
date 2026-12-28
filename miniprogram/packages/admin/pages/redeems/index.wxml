@@ -55,7 +55,8 @@
         <view class="rd-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
         <view class="rd-ticket" wx:if="{{item.status === 'refunding' || item.status === 'refunded'}}">售后在「售后工单」里查看和处理</view>
 
-        <view class="rd-btn" wx:if="{{item.status === 'pending'}}" data-id="{{item.id}}" catchtap="onShip" hover-class="btn-hover">发货</view>
+        <view class="rd-btn" wx:if="{{item.status === 'pending' && !item.needConfirm}}" data-id="{{item.id}}" catchtap="onShip" hover-class="btn-hover">发货</view>
+        <view class="rd-btn" wx:if="{{item.status === 'pending' && item.needConfirm}}" data-id="{{item.id}}" catchtap="onClassConfirm" hover-class="btn-hover">客服确认</view>
       </view>
     </view>
 

@@ -893,8 +893,10 @@ async function actionRedeemList(event) {
     image: r.image || '',
     price: Number(r.price) || 0,
     expressNo: r.expressNo || '',
+    itemId: r.itemId || '',
+    needConfirm: !!r.needConfirm,
     status: r.status || 'pending',
-    statusText: STATUS_TEXT[r.status] || r.status || '',
+    statusText: r.status === 'pending' && r.needConfirm ? '待客服确认' : STATUS_TEXT[r.status] || r.status || '',
     remark: r.remark || '',
     afterSaleReason: r.afterSaleReason || '',
     createdAtText: fmtTime(r.createdAt),
@@ -907,6 +909,15 @@ async function actionRedeemList(event) {
 async function actionRedeemShip(openid, event) {
   const id = toStr(event.id, 40)
   if (!id) return fail('缺少兑换单 ID')
+  let rec = null
+  try {
+    const res = await db.collection('redeem_orders').doc(id).get()
+    rec = res && res.data
+  } catch (e) {
+    rec = null
+  }
+  if (!rec) return fail('兑换单不存在')
+  if (rec.needConfirm) return fail('线上茶艺课不用发货，请点「客服确认」')
   const now = Date.now()
   const upd = await db
     .collection('redeem_orders')
@@ -1075,6 +1086,20 @@ async function actionRedeemDelete(openid, event) {
   }
   await db.collection('redeem_orders').doc(id).remove()
   await logOp(openid, 'redeemDelete', r.redeemNo || id, { restore: !!event.restore })
+  return ok({ id })
+}
+
+// 线上茶艺课：客服确认后立刻完成
+async function actionRedeemConfirmClass(openid, event) {
+  const id = toStr(event.id, 40)
+  if (!id) return fail('缺少兑换单 ID')
+  const now = Date.now()
+  const upd = await db
+    .collection('redeem_orders')
+    .where({ _id: id, status: 'pending', needConfirm: true })
+    .update({ data: { status: 'done', doneAt: now, doneBy: openid, updatedAt: now } })
+  if (!upd || !upd.stats || !upd.stats.updated) return fail('当前状态不能确认')
+  await logOp(openid, 'redeemConfirmClass', id, {})
   return ok({ id })
 }
 
@@ -1731,6 +1756,7 @@ exports.main = async (event) => {
     if (action === 'ticketList') return await actionTicketList(event)
     if (action === 'redeemList') return await actionRedeemList(event)
     if (action === 'redeemShip') return await actionRedeemShip(OPENID, event)
+    if (action === 'redeemConfirmClass') return await actionRedeemConfirmClass(OPENID, event)
     if (action === 'redeemDelete') return await actionRedeemDelete(OPENID, event)
     if (action === 'ticketDetail') return await actionTicketDetail(event)
     if (action === 'ticketReply') return await actionTicketReply(OPENID, event)

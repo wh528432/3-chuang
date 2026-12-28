@@ -28,11 +28,18 @@ const fmt = (ts) => {
   return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes())
 }
 
+const isClassItem = (r) =>
+  r.type === 'experience' && (r.itemId === 'pm-class' || String(r.name || '').indexOf('茶艺课') >= 0)
+
 function tipOf(r) {
-  if (r.status === 'pending') return '客服会在 24 小时内联系你安排发货'
+  const cls = isClassItem(r)
+  if (r.status === 'pending') {
+    return cls ? '等待客服确认，确认后会自动完成' : '客服会在 24 小时内联系你安排发货'
+  }
   if (r.status === 'shipped') return '已发货，请留意物流'
   if (r.status === 'done') {
     if (r.type === 'coupon') return '券已放入「我的优惠券」'
+    if (cls) return '已完成，请添加客服微信安排上课'
     if (r.type === 'experience') return '已放入「我的优惠券」，预约时抵扣 68 元'
     return '已签收完成'
   }
@@ -88,7 +95,10 @@ Page({
             createdAtText: fmt(r.createdAt),
             statusTip: tipOf(r),
             tagClass: TAG_CLASS[r.type] || '',
-            canAfterSale: ['pending', 'shipped', 'done'].indexOf(r.status) >= 0 && r.type === 'goods',
+            isClass: isClassItem(r),
+            showQr: isClassItem(r) && r.status === 'done',
+            canAfterSale:
+              ['pending', 'shipped', 'done'].indexOf(r.status) >= 0 && (r.type === 'goods' || isClassItem(r)),
             canConfirm: r.status === 'shipped'
           })
         )
@@ -176,5 +186,9 @@ Page({
       url: '/pages/aftersale/index?ticketId=' + encodeURIComponent(ticketId) + '&orderNo=' + encodeURIComponent(redeemNo),
       fail: () => wx.switchTab({ url: '/pages/member/index' })
     })
+  },
+
+  onPreviewQr() {
+    wx.previewImage({ urls: ['/images/kefu-wechat.jpg'], current: '/images/kefu-wechat.jpg' })
   }
 })

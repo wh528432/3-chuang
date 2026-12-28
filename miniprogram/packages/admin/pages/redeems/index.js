@@ -86,6 +86,22 @@ Page({
     })
   },
 
+  // 线上茶艺课：客服确认（不发快递）
+  onClassConfirm(e) {
+    const id = e.currentTarget.dataset.id
+    if (!id) return
+    wx.showModal({
+      title: '客服确认',
+      content: '确认已和用户约好线上茶艺课了吗？确认后兑换单会直接变成已完成。',
+      confirmText: '确认',
+      confirmColor: '#a32f26',
+      success: (res) => {
+        if (!res.confirm) return
+        this.doCall('redeemConfirmClass', { id }, '已确认完成')
+      }
+    })
+  },
+
   doCall(action, data, okText) {
     wx.showLoading({ title: '处理中', mask: true })
     call('admin', Object.assign({ action }, data), { mock: null }).then((d) => {

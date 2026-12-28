@@ -554,11 +554,13 @@ async function redeem(openid, event) {
   try {
     await addLog(openid, 'spend', price, '兑换：' + decorated.name, itemId, now)
     await decStock(mall, idx)
+    // 线上茶艺课单独处理：不发预约券，等客服确认后直接完成；其余体验券发预约抵扣券
+    const isClass = item.type === 'experience' && (itemId === 'pm-class' || String(item.name || '').indexOf('茶艺课') >= 0)
     if (item.type === 'coupon') await grantCoupon(openid, item, now)
-    if (item.type === 'experience') await grantBookingCoupon(openid, decorated, now)
+    if (item.type === 'experience' && !isClass) await grantBookingCoupon(openid, decorated, now)
 
     // 兑换记录：茶品 / 体验 / 文创 / 券 全部落一条，「我的 → 我的兑换」里能查到
-    // 券和体验券是虚拟权益：兑换后直接算已完成，不走发货
+    // 券和无门槛体验券是虚拟权益：兑换后直接算已完成；线上茶艺课等客服确认
     const isCoupon = item.type === 'coupon'
     const isExperience = item.type === 'experience'
     const doc = {
@@ -571,8 +573,9 @@ async function redeem(openid, event) {
       image: decorated.image || '',
       price,
       code: '',
-      status: isCoupon || isExperience ? 'done' : 'pending',
-      remark: isExperience ? '预约时可抵扣 ' + EXPERIENCE_DEDUCT + ' 元（限 1 人）' : '',
+      status: isCoupon || (isExperience && !isClass) ? 'done' : 'pending',
+      needConfirm: isClass,
+      remark: isExperience && !isClass ? '预约时可抵扣 ' + EXPERIENCE_DEDUCT + ' 元（限 1 人）' : '',
       source: 'points',
       createdAt: now,
       updatedAt: now
@@ -642,7 +645,8 @@ async function myRedeems(openid, event) {
     price: Number(r.price) || 0,
     code: r.code || '',
     status: r.status || 'pending',
-    statusText: STATUS_TEXT[r.status] || r.status || '',
+    statusText: r.status === 'pending' && r.needConfirm ? '待客服确认' : STATUS_TEXT[r.status] || r.status || '',
+    needConfirm: !!r.needConfirm,
     remark: r.remark || '',
     expressNo: r.expressNo || '',
     ticketId: r.ticketId || '',
@@ -968,7 +972,8 @@ async function redeemAfterSale(openid, event) {
   if (['pending', 'shipped', 'done'].indexOf(r.status) < 0) {
     return fail(r.status === 'refunding' ? '售后已提交，请等待处理' : '当前状态不能申请售后')
   }
-  if (r.type === 'coupon' || r.type === 'experience') return fail('券类兑换不支持售后，可到「我的优惠券」查看')
+  const isClass = r.type === 'experience' && (r.itemId === 'pm-class' || String(r.name || '').indexOf('茶艺课') >= 0)
+  if (r.type === 'coupon' || (r.type === 'experience' && !isClass)) return fail('券类兑换不支持售后，可到「我的优惠券」查看')
 
   const now = Date.now()
   const reason = String(event.reason || '用户申请售后').slice(0, 100)

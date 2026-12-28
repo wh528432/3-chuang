@@ -389,3 +389,39 @@
 .t-btn-ghost:active {
   opacity: 0.8;
 }
+
+/* ---------- 线上茶艺课：客服微信二维码 ---------- */
+.kefu {
+  margin-top: 6rpx;
+  padding: 24rpx 24rpx 20rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--color-surface-2);
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+.kefu-h {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+  text-align: center;
+}
+.kefu-t {
+  font-family: var(--font-display);
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+}
+.kefu-d {
+  font-size: 21rpx;
+  color: var(--color-muted);
+}
+.kefu-qr {
+  width: 340rpx;
+  margin-top: 18rpx;
+  border-radius: var(--radius-sm);
+  background: #fff;
+}
