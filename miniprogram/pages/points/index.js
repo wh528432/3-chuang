@@ -338,16 +338,8 @@ Page({
       return
     }
 
-    wx.showModal({
-      title: '确认兑换',
-      content: gift.name + '\n消耗 ' + gift.pointsText + ' 积分',
-      confirmText: '兑换',
-      confirmColor: '#a32f26',
-      success: (res) => {
-        if (!res.confirm) return
-        this.doRedeem(gift)
-      }
-    })
+    // 点击即兑换：不再中间再弹一次确认
+    this.doRedeem(gift)
   },
 
   doRedeem(gift) {

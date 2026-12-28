@@ -80,7 +80,7 @@
 .tabs {
   display: flex;
   align-items: center;
-  gap: 46rpx;
+  gap: 30rpx;
   margin: 34rpx var(--page-x) 6rpx;
   border-bottom: 2rpx solid var(--color-line);
 }
@@ -88,9 +88,9 @@
   position: relative;
   display: flex;
   align-items: baseline;
-  gap: 8rpx;
+  gap: 6rpx;
   padding: 0 2rpx 18rpx;
-  font-size: 28rpx;
+  font-size: 26rpx;
   color: var(--color-muted);
 }
 .tab-t {
@@ -372,4 +372,63 @@
 /* ---------- 底部留白 ---------- */
 .bottom-gap {
   height: 40rpx;
+}
+
+/* ---------- 待收货 / 售后 状态色 ---------- */
+.stamp-shipped {
+  color: var(--color-gold);
+}
+.stamp-refunding {
+  color: var(--color-primary-deep);
+}
+.stamp-refunded {
+  color: var(--color-muted);
+}
+.t-express {
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 操作按钮 ---------- */
+.t-acts {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16rpx;
+  padding-top: 16rpx;
+  border-top: 2rpx dashed var(--color-line);
+}
+.t-btn {
+  height: 64rpx;
+  padding: 0 36rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-size: 24rpx;
+  font-weight: 600;
+  letter-spacing: 1rpx;
+}
+.t-btn:active {
+  opacity: 0.88;
+}
+.t-btn-ghost {
+  height: 64rpx;
+  padding: 0 34rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  border: 2rpx solid var(--color-line-2);
+  color: var(--color-text-2);
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  box-sizing: border-box;
+}
+.t-btn-ghost:active {
+  opacity: 0.8;
 }

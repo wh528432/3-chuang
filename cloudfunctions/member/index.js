@@ -591,7 +591,14 @@ async function myRedeems(openid, event) {
     res = { data: [] }
   }
   const TYPE_TEXT = { goods: '茶品', experience: '体验', coupon: '优惠券' }
-  const STATUS_TEXT = { pending: '待领取', done: '已完成', cancelled: '已取消' }
+  const STATUS_TEXT = {
+    pending: '待发货',
+    shipped: '待收货',
+    done: '已完成',
+    refunding: '售后中',
+    refunded: '已退款',
+    cancelled: '已取消'
+  }
   const list = (res.data || []).map((r) => ({
     id: r._id,
     redeemNo: r.redeemNo || '',
@@ -605,8 +612,12 @@ async function myRedeems(openid, event) {
     status: r.status || 'pending',
     statusText: STATUS_TEXT[r.status] || r.status || '',
     remark: r.remark || '',
+    expressNo: r.expressNo || '',
+    afterSaleReason: r.afterSaleReason || '',
     createdAt: r.createdAt || 0,
-    doneAt: r.doneAt || 0
+    shippedAt: r.shippedAt || 0,
+    doneAt: r.doneAt || 0,
+    afterSaleAt: r.afterSaleAt || 0
   }))
   return ok({ list, status })
 }
@@ -893,6 +904,55 @@ async function homeExtras(openid) {
   })
 }
 
+
+// 确认收货：待收货 → 已完成
+async function redeemConfirm(openid, event) {
+  const id = String(event.id || '')
+  if (!id) return fail('缺少兑换单 ID')
+  const now = Date.now()
+  const upd = await db
+    .collection(REDEEM_ORDERS)
+    .where({ _id: id, openid, status: 'shipped' })
+    .update({ data: { status: 'done', doneAt: now, updatedAt: now } })
+  if (!upd || !upd.stats || !upd.stats.updated) return fail('当前状态不能确认收货')
+  return ok({ id })
+}
+
+// 申请售后：待发货 / 待收货 / 已完成 可申请，进入售后中
+async function redeemAfterSale(openid, event) {
+  const id = String(event.id || '')
+  if (!id) return fail('缺少兑换单 ID')
+  let r = null
+  try {
+    const res = await db.collection(REDEEM_ORDERS).doc(id).get()
+    r = res && res.data
+  } catch (e) {
+    r = null
+  }
+  if (!r) return fail('兑换单不存在')
+  if (r.openid !== openid) return fail('无权操作该兑换单')
+  if (['pending', 'shipped', 'done'].indexOf(r.status) < 0) {
+    return fail(r.status === 'refunding' ? '售后已提交，请等待处理' : '当前状态不能申请售后')
+  }
+  if (r.type === 'coupon') return fail('优惠券类兑换不支持售后，可到「我的优惠券」查看')
+  const now = Date.now()
+  const reason = String(event.reason || '不想要了').slice(0, 100)
+  const upd = await db
+    .collection(REDEEM_ORDERS)
+    .where({ _id: id, openid, status: _.in(['pending', 'shipped', 'done']) })
+    .update({
+      data: {
+        prevStatus: r.status,
+        status: 'refunding',
+        afterSaleReason: reason,
+        afterSaleAt: now,
+        updatedAt: now
+      }
+    })
+  if (!upd || !upd.stats || !upd.stats.updated) return fail('状态已变更，请刷新后重试')
+  return ok({ id, status: 'refunding' })
+}
+
 // ---------- 入口 ----------
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
@@ -911,6 +971,8 @@ exports.main = async (event) => {
     if (action === 'couponClaim') return await couponClaim(OPENID, event)
     if (action === 'myCoupons') return await myCoupons(OPENID, event)
     if (action === 'myRedeems') return await myRedeems(OPENID, event)
+    if (action === 'redeemConfirm') return await redeemConfirm(OPENID, event)
+    if (action === 'redeemAfterSale') return await redeemAfterSale(OPENID, event)
     if (action === 'homeExtras') return await homeExtras(OPENID)
     if (action === 'inviteInfo') return await inviteInfo(OPENID)
     if (action === 'bindInvite') return await bindInvite(OPENID, event)

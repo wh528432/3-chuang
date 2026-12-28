@@ -385,8 +385,8 @@ Page({
     call('member', { action: 'myRedeems' }, { mock: null, silent: true }).then((d) => {
       const list = (d && d.list) || []
       if (!list.length) return
-      const pending = list.filter((r) => r.status === 'pending').length
-      this.setData({ 'rows[4].right': pending ? pending + ' 笔待领取' : '共 ' + list.length + ' 笔' })
+      const pending = list.filter((r) => ['pending', 'shipped', 'refunding'].indexOf(r.status) >= 0).length
+      this.setData({ 'rows[4].right': pending ? pending + ' 笔待处理' : '共 ' + list.length + ' 笔' })
     })
 
     call('member', { action: 'inviteInfo' }, { mock: null, silent: true }).then((d) => {

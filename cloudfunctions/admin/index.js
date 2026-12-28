@@ -862,7 +862,8 @@ async function actionBookingVerify(openid, event) {
 async function actionRedeemList(event) {
   const status = String(event.status || 'all')
   const where = {}
-  if (status !== 'all') where.status = status
+  if (status === 'aftersale') where.status = _.in(['refunding', 'refunded'])
+  else if (status !== 'all') where.status = status
   let res = { data: [] }
   try {
     res = await db
@@ -875,7 +876,14 @@ async function actionRedeemList(event) {
     res = { data: [] }
   }
   const TYPE_TEXT = { goods: '茶品', experience: '体验', coupon: '优惠券' }
-  const STATUS_TEXT = { pending: '待发放', done: '已发放', cancelled: '已取消' }
+  const STATUS_TEXT = {
+    pending: '待发货',
+    shipped: '待收货',
+    done: '已完成',
+    refunding: '售后中',
+    refunded: '已退款',
+    cancelled: '已取消'
+  }
   const list = (res.data || []).map((r) => ({
     id: r._id,
     redeemNo: r.redeemNo || '',
@@ -884,18 +892,60 @@ async function actionRedeemList(event) {
     typeText: TYPE_TEXT[r.type] || '好礼',
     price: Number(r.price) || 0,
     code: r.code || '',
+    expressNo: r.expressNo || '',
     status: r.status || 'pending',
     statusText: STATUS_TEXT[r.status] || r.status || '',
     remark: r.remark || '',
+    afterSaleReason: r.afterSaleReason || '',
     createdAtText: fmtTime(r.createdAt),
-    doneAtText: fmtTime(r.doneAt)
+    afterSaleAtText: fmtTime(r.afterSaleAt)
   }))
   return ok({ list, status })
 }
 
-async function actionRedeemDone(openid, event) {
+// 发货：待发货 → 待收货（可填快递单号），体验类为到店领取
+async function actionRedeemShip(openid, event) {
   const id = toStr(event.id, 40)
   if (!id) return fail('缺少兑换单 ID')
+  const now = Date.now()
+  const upd = await db
+    .collection('redeem_orders')
+    .where({ _id: id, status: 'pending' })
+    .update({
+      data: {
+        status: 'shipped',
+        expressNo: toStr(event.expressNo, 60),
+        shippedAt: now,
+        updatedAt: now
+      }
+    })
+  if (!upd || !upd.stats || !upd.stats.updated) return fail('当前状态不能发货')
+  await logOp(openid, 'redeemShip', id, {})
+  return ok({ id })
+}
+
+// 确认完成：待收货 → 已完成
+async function actionRedeemFinish(openid, event) {
+  const id = toStr(event.id, 40)
+  if (!id) return fail('缺少兑换单 ID')
+  const now = Date.now()
+  const upd = await db
+    .collection('redeem_orders')
+    .where({ _id: id, status: 'shipped' })
+    .update({ data: { status: 'done', doneAt: now, updatedAt: now } })
+  if (!upd || !upd.stats || !upd.stats.updated) return fail('当前状态不能标记完成')
+  await logOp(openid, 'redeemFinish', id, {})
+  return ok({ id })
+}
+
+// 售后处理：同意 → 已退款并退回积分、回补库存；拒绝 → 回到申请前的状态
+async function actionRedeemRefund(openid, event) {
+  const id = toStr(event.id, 40)
+  if (!id) return fail('缺少兑换单 ID')
+  if (ADMIN_ONLY.indexOf('orderRefund') >= 0) { /* 售后与退款同权限，仅管理员 */ }
+  const me = await findAdmin(openid)
+  if (!me || me.role !== 'admin') return fail('仅管理员可处理退款')
+
   let r = null
   try {
     const res = await db.collection('redeem_orders').doc(id).get()
@@ -904,16 +954,70 @@ async function actionRedeemDone(openid, event) {
     r = null
   }
   if (!r) return fail('兑换单不存在')
-  if (r.status === 'done') return fail('这笔已经发放过了')
+  if (r.status !== 'refunding') return fail('该兑换单不在售后中')
 
   const now = Date.now()
+  if (event.agree === false || event.agree === 'false') {
+    const back = r.prevStatus || 'pending'
+    const upd = await db
+      .collection('redeem_orders')
+      .where({ _id: id, status: 'refunding' })
+      .update({ data: { status: back, refundRejectAt: now, refundRejectBy: openid, updatedAt: now } })
+    if (!upd || !upd.stats || !upd.stats.updated) return fail('状态已变更，请刷新后重试')
+    await logOp(openid, 'redeemRefund', r.redeemNo || id, { agree: false })
+    return ok({ id, status: back })
+  }
+
   const upd = await db
     .collection('redeem_orders')
-    .where({ _id: id, status: _.in(['pending']) })
-    .update({ data: { status: 'done', doneAt: now, doneBy: openid, remark: toStr(event.remark, 120), updatedAt: now } })
+    .where({ _id: id, status: 'refunding' })
+    .update({
+      data: {
+        status: 'refunded',
+        refundedAt: now,
+        refundedBy: openid,
+        updatedAt: now
+      }
+    })
   if (!upd || !upd.stats || !upd.stats.updated) return fail('状态已变更，请刷新后重试')
-  await logOp(openid, 'redeemDone', r.redeemNo || id, { name: r.name })
-  return ok({ id })
+
+  // 退回积分（写流水），失败不阻断退款状态
+  const price = Number(r.price) || 0
+  try {
+    await db
+      .collection('users')
+      .where({ openid: r.openid })
+      .update({ data: { points: _.inc(price), updatedAt: now } })
+    await db.collection('points_log').add({
+      data: {
+        openid: r.openid,
+        type: 'earn',
+        amount: price,
+        reason: '兑换退款：' + (r.name || '积分好礼'),
+        refId: id,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+  } catch (e) {
+    console.error('[admin] redeem refund points fail', e)
+  }
+
+  // 回补库存（能找到对应商品才补）
+  try {
+    const cfg = await db.collection('configs').doc('pointsMall').get()
+    const items = (cfg.data && cfg.data.items) || []
+    const idx = items.findIndex((it, i) => (it.itemId || it.id || 'pm-' + i) === r.itemId)
+    if (idx >= 0) {
+      const path = 'items.' + idx + '.stock'
+      await db.collection('configs').doc('pointsMall').update({ data: { [path]: _.inc(1) } })
+    }
+  } catch (e) {
+    // 默认商品不落库，忽略
+  }
+
+  await logOp(openid, 'redeemRefund', r.redeemNo || id, { agree: true, price })
+  return ok({ id, status: 'refunded' })
 }
 
 async function actionTicketList(event) {
@@ -1540,7 +1644,9 @@ exports.main = async (event) => {
     if (action === 'bookingList') return await actionBookingList(event)
     if (action === 'ticketList') return await actionTicketList(event)
     if (action === 'redeemList') return await actionRedeemList(event)
-    if (action === 'redeemDone') return await actionRedeemDone(OPENID, event)
+    if (action === 'redeemShip') return await actionRedeemShip(OPENID, event)
+    if (action === 'redeemFinish') return await actionRedeemFinish(OPENID, event)
+    if (action === 'redeemRefund') return await actionRedeemRefund(OPENID, event)
     if (action === 'ticketDetail') return await actionTicketDetail(event)
     if (action === 'ticketReply') return await actionTicketReply(OPENID, event)
     if (action === 'ticketClose') return await actionTicketClose(OPENID, event)

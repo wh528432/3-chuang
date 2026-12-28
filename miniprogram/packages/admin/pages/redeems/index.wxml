@@ -21,10 +21,16 @@
       <view class="rd-row"><text class="k">兑换单号</text><text class="v">{{item.redeemNo}}</text></view>
       <view class="rd-row"><text class="k">消耗积分</text><text class="v">{{item.price}} 分</text></view>
       <view class="rd-row" wx:if="{{item.code}}"><text class="k">领取码</text><text class="v rd-code">{{item.code}}</text></view>
+      <view class="rd-row" wx:if="{{item.expressNo}}"><text class="k">快递单号</text><text class="v">{{item.expressNo}}</text></view>
       <view class="rd-row"><text class="k">兑换时间</text><text class="v">{{item.createdAtText}}</text></view>
+      <view class="rd-row" wx:if="{{item.afterSaleReason}}"><text class="k">售后原因</text><text class="v">{{item.afterSaleReason}}</text></view>
       <view class="rd-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
-      <view class="rd-acts" wx:if="{{item.status === 'pending'}}">
-        <view class="rd-btn" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onDone" hover-class="btn-hover">标记已发放</view>
+
+      <view class="rd-acts" wx:if="{{item.status === 'pending' || item.status === 'shipped' || item.status === 'refunding'}}">
+        <view class="rd-btn rd-btn-ghost" wx:if="{{item.status === 'refunding'}}" data-id="{{item.id}}" data-agree="0" catchtap="onRefund" hover-class="btn-hover">拒绝</view>
+        <view class="rd-btn" wx:if="{{item.status === 'pending'}}" data-id="{{item.id}}" data-type="{{item.type}}" catchtap="onShip" hover-class="btn-hover">发货</view>
+        <view class="rd-btn" wx:if="{{item.status === 'shipped'}}" data-id="{{item.id}}" catchtap="onFinish" hover-class="btn-hover">标记完成</view>
+        <view class="rd-btn" wx:if="{{item.status === 'refunding'}}" data-id="{{item.id}}" data-agree="1" catchtap="onRefund" hover-class="btn-hover">同意退款</view>
       </view>
     </view>
 
