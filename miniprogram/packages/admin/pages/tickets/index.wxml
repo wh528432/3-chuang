@@ -44,6 +44,13 @@
       </view>
       <view class="sheet-x" bindtap="onClose"><view class="ic ic-chevron-right-outline"></view></view>
     </view>
+    <view class="rd-panel" wx:if="{{detail.redeem}}">
+      <view class="rd-panel-h">
+        <text class="rd-panel-name">{{detail.redeem.name}}</text>
+        <text class="rd-panel-st">{{detail.redeem.statusText}}</text>
+      </view>
+      <view class="rd-panel-l">兑换单号 {{detail.redeem.redeemNo}} · {{detail.redeem.price}} 积分</view>
+    </view>
     <scroll-view class="msgs" scroll-y scroll-into-view="{{scrollTo}}">
       <view class="msg {{item.role}}" wx:for="{{messages}}" wx:key="id" id="m{{index}}">
         <text class="msg-t">{{item.text}}</text>
@@ -54,8 +61,12 @@
       <view class="btn-send {{draft ? '' : 'is-off'}}" bindtap="onReply" hover-class="btn-hover">发送</view>
     </view>
     <view class="closed" wx:else>工单已关闭</view>
-    <view class="close-row" wx:if="{{detail.status !== 'closed'}}">
+    <view class="close-row" wx:if="{{detail.status !== 'closed' && !(detail.redeem && detail.redeem.canRefund)}}">
       <view class="btn-ghost" bindtap="onCloseTicket" hover-class="btn-hover">关闭工单</view>
+    </view>
+    <view class="refund-row" wx:if="{{detail.redeem && detail.redeem.canRefund}}">
+      <view class="btn-ghost" data-agree="0" catchtap="onRedeemRefund" hover-class="btn-hover">拒绝售后</view>
+      <view class="btn-primary" data-agree="1" catchtap="onRedeemRefund" hover-class="btn-hover">同意退款</view>
     </view>
   </view>
 

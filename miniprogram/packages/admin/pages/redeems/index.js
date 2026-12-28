@@ -1,23 +1,26 @@
 // packages/admin/pages/redeems/index.js
-// 管理端：积分兑换单，流程同普通订单（待发货 → 待收货 → 已完成），并处理售后
+// 管理端：积分兑换单，全部线上发货；售后统一在「售后工单」里处理
 const { call } = require('../../../../utils/cloud')
 
 const TABS = [
   { key: 'pending', name: '待发货' },
   { key: 'shipped', name: '待收货' },
-  { key: 'aftersale', name: '售后' },
   { key: 'done', name: '已完成' },
   { key: 'all', name: '全部' }
 ]
+
+const TAG_CLASS = { goods: '', experience: 'tag-green', coupon: 'tag-gold' }
 
 Page({
   data: {
     statusBarHeight: 20,
     navTotal: 64,
-    tabs: TABS,
+    tabs: TABS.map((t) => Object.assign({}, t, { n: 0 })),
     tab: 'pending',
+    all: [],
     list: [],
-    loading: false
+    counts: { all: 0, pending: 0, shipped: 0, done: 0 },
+    loading: true
   },
 
   onLoad() {
@@ -39,34 +42,37 @@ Page({
   onTab(e) {
     const key = e.currentTarget.dataset.key
     if (key === this.data.tab) return
-    this.setData({ tab: key }, () => this.load())
+    this.setData({ tab: key }, () => this.applyTab())
   },
 
   load() {
     this.setData({ loading: true })
-    call('admin', { action: 'redeemList', status: this.data.tab }, { mock: null, silent: true })
-      .then((d) => this.setData({ loading: false, list: (d && d.list) || [] }))
-      .catch(() => this.setData({ loading: false, list: [] }))
+    call('admin', { action: 'redeemList', status: 'all' }, { mock: null, silent: true })
+      .then((d) => {
+        const all = ((d && d.list) || []).map((r) => Object.assign({}, r, { tagClass: TAG_CLASS[r.type] || '' }))
+        this.setData({ loading: false, all }, () => this.applyTab())
+      })
+      .catch(() => this.setData({ loading: false, all: [] }, () => this.applyTab()))
   },
 
-  // 发货：待发货 → 待收货
+  applyTab() {
+    const all = this.data.all || []
+    const tab = this.data.tab
+    const counts = { all: all.length, pending: 0, shipped: 0, done: 0 }
+    all.forEach((r) => {
+      if (r.status === 'pending') counts.pending++
+      if (r.status === 'shipped') counts.shipped++
+      if (r.status === 'done') counts.done++
+    })
+    const tabs = TABS.map((t) => Object.assign({}, t, { n: counts[t.key] || 0 }))
+    const list = tab === 'all' ? all : all.filter((r) => r.status === tab)
+    this.setData({ counts, tabs, list })
+  },
+
+  // 发货：填快递单号（线上发货，没有到店领取）
   onShip(e) {
     const id = e.currentTarget.dataset.id
-    const type = e.currentTarget.dataset.type
     if (!id) return
-    if (type === 'experience') {
-      wx.showModal({
-        title: '确认发放',
-        content: '确认已经通知用户到店领取了吗？',
-        confirmText: '已确认',
-        confirmColor: '#a32f26',
-        success: (res) => {
-          if (!res.confirm) return
-          this.doCall('redeemShip', { id }, '已标记发放')
-        }
-      })
-      return
-    }
     wx.showModal({
       title: '填写快递单号',
       editable: true,
@@ -84,29 +90,13 @@ Page({
     const id = e.currentTarget.dataset.id
     if (!id) return
     wx.showModal({
-      title: '标记已完成',
-      content: '确认这份好礼已经送达 / 领取了吗？',
+      title: '标记完成',
+      content: '确认这份好礼已经送达并被签收了吗？',
       confirmText: '完成',
       confirmColor: '#a32f26',
       success: (res) => {
         if (!res.confirm) return
         this.doCall('redeemFinish', { id }, '已完成')
-      }
-    })
-  },
-
-  onRefund(e) {
-    const id = e.currentTarget.dataset.id
-    const agree = e.currentTarget.dataset.agree === '1'
-    if (!id) return
-    wx.showModal({
-      title: agree ? '同意退款' : '拒绝售后',
-      content: agree ? '确认同意退款？积分会退回给用户。' : '确认拒绝这次售后申请？',
-      confirmText: agree ? '同意' : '拒绝',
-      confirmColor: '#a32f26',
-      success: (res) => {
-        if (!res.confirm) return
-        this.doCall('redeemRefund', { id, agree }, agree ? '已同意退款' : '已拒绝售后')
       }
     })
   },

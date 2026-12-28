@@ -335,6 +335,13 @@ async function ensureColl(name) {
   }
 }
 
+function makeTicketNo() {
+  const t = new Date(Date.now() + 8 * 3600 * 1000)
+  const p2 = (n) => (n < 10 ? '0' + n : '' + n)
+  const day = `${t.getUTCFullYear()}${p2(t.getUTCMonth() + 1)}${p2(t.getUTCDate())}`
+  return 'TK' + day + String(Math.floor(Math.random() * 900000) + 100000)
+}
+
 function makeRedeemNo() {
   const t = new Date(Date.now() + 8 * 3600 * 1000)
   const p2 = (n) => (n < 10 ? '0' + n : '' + n)
@@ -538,7 +545,7 @@ async function redeem(openid, event) {
       flag: decorated.flag || '茶品',
       image: decorated.image || '',
       price,
-      code: isCoupon ? '' : String(Math.floor(Math.random() * 900000) + 100000),
+      code: '',
       status: isCoupon ? 'done' : 'pending',
       remark: '',
       source: 'points',
@@ -918,7 +925,7 @@ async function redeemConfirm(openid, event) {
   return ok({ id })
 }
 
-// 申请售后：待发货 / 待收货 / 已完成 可申请，进入售后中
+// 申请售后：创建一张售后工单（售后统一在「售后工单」处理），兑换单同时标记为售后中
 async function redeemAfterSale(openid, event) {
   const id = String(event.id || '')
   if (!id) return fail('缺少兑换单 ID')
@@ -935,8 +942,46 @@ async function redeemAfterSale(openid, event) {
     return fail(r.status === 'refunding' ? '售后已提交，请等待处理' : '当前状态不能申请售后')
   }
   if (r.type === 'coupon') return fail('优惠券类兑换不支持售后，可到「我的优惠券」查看')
+
   const now = Date.now()
   const reason = String(event.reason || '不想要了').slice(0, 100)
+
+  let ticketId = ''
+  try {
+    await ensureColl('tickets')
+    await ensureColl('ticket_msgs')
+    let ticketNo = makeTicketNo()
+    for (let i = 0; i < 3; i++) {
+      const dup = await db.collection('tickets').where({ ticketNo }).limit(1).get()
+      if (!(dup.data || []).length) break
+      ticketNo = makeTicketNo()
+    }
+    const first = '积分兑换售后：' + (r.name || '积分好礼') + '（' + (r.redeemNo || '') + '）\n原因：' + reason
+    const add = await db.collection('tickets').add({
+      data: {
+        openid,
+        ticketNo,
+        subject: '积分兑换售后 · ' + (r.name || '积分好礼'),
+        orderNo: r.redeemNo || '',
+        kind: 'redeem',
+        redeemId: id,
+        status: 'open',
+        lastText: first,
+        unreadForAdmin: 1,
+        unreadForUser: 0,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    ticketId = add._id
+    await db.collection('ticket_msgs').add({
+      data: { openid, ticketId, role: 'user', text: first, createdAt: now }
+    })
+  } catch (e) {
+    console.error('[member] redeemAfterSale ticket fail', e)
+    return fail('提交售后失败，请稍后重试')
+  }
+
   const upd = await db
     .collection(REDEEM_ORDERS)
     .where({ _id: id, openid, status: _.in(['pending', 'shipped', 'done']) })
@@ -946,11 +991,12 @@ async function redeemAfterSale(openid, event) {
         status: 'refunding',
         afterSaleReason: reason,
         afterSaleAt: now,
+        ticketId,
         updatedAt: now
       }
     })
   if (!upd || !upd.stats || !upd.stats.updated) return fail('状态已变更，请刷新后重试')
-  return ok({ id, status: 'refunding' })
+  return ok({ id, status: 'refunding', ticketId })
 }
 
 // ---------- 入口 ----------

@@ -14,7 +14,7 @@
       <view class="hero-main">
         <text class="hero-kicker">MY REDEMPTIONS</text>
         <text class="hero-title">积分换来的好礼</text>
-        <text class="hero-sub">凭领取码到店领取，或等待客服发放</text>
+        <text class="hero-sub">线上发货，售后可在「售后工单」处理</text>
       </view>
       <view class="hero-side">
         <text class="hero-num">{{counts.all}}</text>
@@ -51,13 +51,6 @@
       <view class="ticket-cut"></view>
 
       <view class="ticket-bottom">
-        <view class="code" wx:if="{{item.code}}">
-          <view class="code-l">
-            <text class="code-k">领取码</text>
-            <text class="code-v">{{item.code}}</text>
-          </view>
-          <view class="code-copy" data-code="{{item.code}}" catchtap="onCopy" hover-class="btn-hover">复制</view>
-        </view>
         <view class="t-tip">{{item.statusTip}}</view>
         <view class="t-express" wx:if="{{item.expressNo}}">快递单号 {{item.expressNo}}</view>
         <view class="t-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>

@@ -1,4 +1,4 @@
-<!-- 管理端：积分兑换单 -->
+<!-- 管理端：积分兑换单（线上发货，售后在「售后工单」处理） -->
 <view class="screen">
   <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
     <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
@@ -8,36 +8,64 @@
   </view>
 
   <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="hero">
+      <view class="hero-main">
+        <text class="hero-kicker">POINTS REDEMPTION</text>
+        <text class="hero-title">积分兑换单</text>
+        <text class="hero-sub">线上发货；售后统一在「售后工单」处理</text>
+      </view>
+      <view class="hero-side">
+        <text class="hero-num">{{counts.pending}}</text>
+        <text class="hero-unit">待发货</text>
+      </view>
+      <text class="hero-mark">礼</text>
+    </view>
+
     <view class="seg">
-      <view class="seg-i {{tab === item.key ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">{{item.name}}</view>
+      <view class="seg-i {{tab === item.key ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">
+        <text class="seg-t">{{item.name}}</text>
+        <text class="seg-n" wx:if="{{item.n}}">{{item.n}}</text>
+      </view>
     </view>
 
     <view class="rd" wx:for="{{list}}" wx:key="id">
-      <view class="rd-hd">
-        <text class="rd-tag">{{item.typeText}}</text>
-        <text class="rd-name">{{item.name}}</text>
-        <text class="rd-st rd-st-{{item.status}}">{{item.statusText}}</text>
+      <view class="rd-top">
+        <image class="rd-img" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" />
+        <view class="rd-info">
+          <text class="rd-name">{{item.name}}</text>
+          <view class="rd-sub">
+            <text class="tag {{item.tagClass}}">{{item.typeText}}</text>
+            <text class="rd-time">{{item.createdAtText}}</text>
+          </view>
+          <view class="rd-price">
+            <text class="rd-num">{{item.price}}</text>
+            <text class="rd-unit">积分</text>
+          </view>
+        </view>
+        <text class="rd-stamp rd-stamp-{{item.status}}">{{item.statusText}}</text>
       </view>
-      <view class="rd-row"><text class="k">兑换单号</text><text class="v">{{item.redeemNo}}</text></view>
-      <view class="rd-row"><text class="k">消耗积分</text><text class="v">{{item.price}} 分</text></view>
-      <view class="rd-row" wx:if="{{item.code}}"><text class="k">领取码</text><text class="v rd-code">{{item.code}}</text></view>
-      <view class="rd-row" wx:if="{{item.expressNo}}"><text class="k">快递单号</text><text class="v">{{item.expressNo}}</text></view>
-      <view class="rd-row"><text class="k">兑换时间</text><text class="v">{{item.createdAtText}}</text></view>
-      <view class="rd-row" wx:if="{{item.afterSaleReason}}"><text class="k">售后原因</text><text class="v">{{item.afterSaleReason}}</text></view>
-      <view class="rd-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
 
-      <view class="rd-acts" wx:if="{{item.status === 'pending' || item.status === 'shipped' || item.status === 'refunding'}}">
-        <view class="rd-btn rd-btn-ghost" wx:if="{{item.status === 'refunding'}}" data-id="{{item.id}}" data-agree="0" catchtap="onRefund" hover-class="btn-hover">拒绝</view>
-        <view class="rd-btn" wx:if="{{item.status === 'pending'}}" data-id="{{item.id}}" data-type="{{item.type}}" catchtap="onShip" hover-class="btn-hover">发货</view>
+      <view class="rd-cut"></view>
+
+      <view class="rd-body">
+        <view class="rd-row"><text class="k">兑换单号</text><text class="v">{{item.redeemNo}}</text></view>
+        <view class="rd-row" wx:if="{{item.expressNo}}"><text class="k">快递单号</text><text class="v">{{item.expressNo}}</text></view>
+        <view class="rd-row" wx:if="{{item.afterSaleReason}}"><text class="k">售后原因</text><text class="v">{{item.afterSaleReason}}</text></view>
+        <view class="rd-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
+        <view class="rd-ticket" wx:if="{{item.status === 'refunding' || item.status === 'refunded'}}">售后在「售后工单」里查看和处理</view>
+
+        <view class="rd-btn" wx:if="{{item.status === 'pending'}}" data-id="{{item.id}}" catchtap="onShip" hover-class="btn-hover">发货</view>
         <view class="rd-btn" wx:if="{{item.status === 'shipped'}}" data-id="{{item.id}}" catchtap="onFinish" hover-class="btn-hover">标记完成</view>
-        <view class="rd-btn" wx:if="{{item.status === 'refunding'}}" data-id="{{item.id}}" data-agree="1" catchtap="onRefund" hover-class="btn-hover">同意退款</view>
       </view>
     </view>
 
     <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-ico"><view class="ic ic-gift-outline"></view></view>
       <view class="empty-t">没有兑换单</view>
       <view class="empty-d">用户在「积分好礼」兑换后，会出现在这里</view>
     </view>
+
     <view class="bottom-gap"></view>
   </view>
 </view>

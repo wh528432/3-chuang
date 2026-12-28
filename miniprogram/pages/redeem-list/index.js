@@ -29,16 +29,12 @@ const fmt = (ts) => {
 }
 
 function tipOf(r) {
-  if (r.status === 'pending') {
-    return r.type === 'experience' ? '到园区出示领取码，或联系客服安排时间' : '客服会在 24 小时内联系你安排发放'
-  }
-  if (r.status === 'shipped') {
-    return r.type === 'experience' ? '已确认，请到园区出示领取码' : '已发出，请留意收货'
-  }
+  if (r.status === 'pending') return '客服会在 24 小时内联系你安排发货'
+  if (r.status === 'shipped') return '已发货，请留意物流'
   if (r.status === 'done') {
-    return r.type === 'coupon' ? '券已放入「我的优惠券」' : '已发放完成'
+    return r.type === 'coupon' ? '券已放入「我的优惠券」' : '已签收完成'
   }
-  if (r.status === 'refunding') return '售后申请已提交，客服会尽快处理'
+  if (r.status === 'refunding') return '售后已提交，客服会在「售后工单」里处理'
   if (r.status === 'refunded') return '已退款，积分已退回账户'
   return ''
 }
@@ -130,12 +126,6 @@ Page({
     })
   },
 
-  onCopy(e) {
-    const code = e.currentTarget.dataset.code
-    if (!code) return
-    wx.setClipboardData({ data: String(code) })
-  },
-
   // 确认收货
   onConfirmReceive(e) {
     const id = e.currentTarget.dataset.id
@@ -174,7 +164,7 @@ Page({
         call('member', { action: 'redeemAfterSale', id, reason: res.content || '' }, { mock: null }).then((d) => {
           wx.hideLoading()
           if (!d) return
-          wx.showToast({ title: '已提交，等待客服处理', icon: 'none' })
+          wx.showToast({ title: '已提交，可在「售后工单」查看', icon: 'none' })
           this.load()
         })
       }

@@ -91,6 +91,32 @@ Page({
     })
   },
 
+  // 积分兑换售后：同意退款 / 拒绝（在工单里统一处理）
+  onRedeemRefund(e) {
+    const agree = e.currentTarget.dataset.agree === '1'
+    if (!this.data.detail) return
+    wx.showModal({
+      title: agree ? '同意退款' : '拒绝售后',
+      content: agree ? '同意后积分会退回用户账户，确认吗？' : '确认拒绝这次售后申请？',
+      confirmText: agree ? '同意' : '拒绝',
+      confirmColor: '#a32f26',
+      success: (res) => {
+        if (!res.confirm) return
+        wx.showLoading({ title: '处理中', mask: true })
+        call('admin', { action: 'ticketRedeemRefund', id: this.data.detail.id, agree }, { mock: null }).then((d) => {
+          wx.hideLoading()
+          if (!d) return
+          wx.showToast({ title: agree ? '已同意退款' : '已拒绝售后', icon: 'success' })
+          this.load()
+          call('admin', { action: 'ticketDetail', id: this.data.detail.id }, { mock: null }).then((det) => {
+            if (!det) return
+            this.setData({ detail: det.ticket, messages: det.messages || [] })
+          })
+        })
+      }
+    })
+  },
+
   onCloseTicket() {
     if (!this.data.detail) return
     wx.showModal({
