@@ -33,9 +33,38 @@ Page({
     const app = getApp()
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     const orderNo = (query && query.orderNo) || ''
+    const ticketId = (query && query.ticketId) || ''
     this.setData({ statusBarHeight, navTotal: statusBarHeight + 44, orderNo })
-    this.restoreChat()
+    if (ticketId) {
+      // 带着工单进来：直接进入人工对话，不恢复旧聊天
+      this.setData({ ticketId, humanOn: true })
+      this.loadTicketChat(ticketId)
+    } else {
+      this.restoreChat()
+    }
     this.loadFaq()
+  },
+
+  /** 打开某张工单的对话：把工单消息拉进来，客服回复继续按 15 秒轮询合并 */
+  loadTicketChat(id) {
+    call('service', { action: 'ticketDetail', id }, { mock: null, silent: true }).then((d) => {
+      if (!d) return
+      const t = d.ticket || {}
+      const msgs = (d.messages || []).map((m) => ({
+        id: uid(),
+        tid: m.id,
+        role: m.role === 'admin' ? 'admin' : 'user',
+        text: m.text
+      }))
+      msgs.unshift({
+        id: uid(),
+        role: 'sys',
+        text: '售后工单 ' + (t.ticketNo || '') + ' 已创建，商家客服会在这里回复你'
+      })
+      this.setData({ messages: msgs, ticketNo: t.ticketNo || this.data.ticketNo, humanOn: true })
+      this.persistChat()
+      this.toBottom()
+    })
   },
 
   onShow() {

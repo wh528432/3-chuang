@@ -148,26 +148,20 @@ Page({
     })
   },
 
-  // 申请售后
+  // 申请售后：一点就提交，并直接拉起客服对话（像微信聊天）
   onAfterSale(e) {
     const id = e.currentTarget.dataset.id
+    const redeemNo = e.currentTarget.dataset.no || ''
     if (!id) return
-    wx.showModal({
-      title: '申请售后',
-      editable: true,
-      placeholderText: '请填写售后原因（选填）',
-      confirmText: '提交',
-      confirmColor: '#a32f26',
-      success: (res) => {
-        if (!res.confirm) return
-        wx.showLoading({ title: '提交中', mask: true })
-        call('member', { action: 'redeemAfterSale', id, reason: res.content || '' }, { mock: null }).then((d) => {
-          wx.hideLoading()
-          if (!d) return
-          wx.showToast({ title: '已提交，可在「售后工单」查看', icon: 'none' })
-          this.load()
-        })
-      }
+    wx.showLoading({ title: '提交中', mask: true })
+    call('member', { action: 'redeemAfterSale', id }, { mock: null }).then((d) => {
+      wx.hideLoading()
+      if (!d) return
+      const ticketId = d.ticketId || ''
+      wx.navigateTo({
+        url: '/pages/aftersale/index?ticketId=' + encodeURIComponent(ticketId) + '&orderNo=' + encodeURIComponent(redeemNo),
+        fail: () => wx.switchTab({ url: '/pages/member/index' })
+      })
     })
   }
 })

@@ -944,7 +944,7 @@ async function redeemAfterSale(openid, event) {
   if (r.type === 'coupon') return fail('优惠券类兑换不支持售后，可到「我的优惠券」查看')
 
   const now = Date.now()
-  const reason = String(event.reason || '不想要了').slice(0, 100)
+  const reason = String(event.reason || '用户申请售后').slice(0, 100)
 
   let ticketId = ''
   try {
