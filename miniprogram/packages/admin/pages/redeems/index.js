@@ -86,21 +86,6 @@ Page({
     })
   },
 
-  onFinish(e) {
-    const id = e.currentTarget.dataset.id
-    if (!id) return
-    wx.showModal({
-      title: '标记完成',
-      content: '确认这份好礼已经送达并被签收了吗？',
-      confirmText: '完成',
-      confirmColor: '#a32f26',
-      success: (res) => {
-        if (!res.confirm) return
-        this.doCall('redeemFinish', { id }, '已完成')
-      }
-    })
-  },
-
   doCall(action, data, okText) {
     wx.showLoading({ title: '处理中', mask: true })
     call('admin', Object.assign({ action }, data), { mock: null }).then((d) => {

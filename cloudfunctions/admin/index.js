@@ -924,20 +924,6 @@ async function actionRedeemShip(openid, event) {
   return ok({ id })
 }
 
-// 确认完成：待收货 → 已完成
-async function actionRedeemFinish(openid, event) {
-  const id = toStr(event.id, 40)
-  if (!id) return fail('缺少兑换单 ID')
-  const now = Date.now()
-  const upd = await db
-    .collection('redeem_orders')
-    .where({ _id: id, status: 'shipped' })
-    .update({ data: { status: 'done', doneAt: now, updatedAt: now } })
-  if (!upd || !upd.stats || !upd.stats.updated) return fail('当前状态不能标记完成')
-  await logOp(openid, 'redeemFinish', id, {})
-  return ok({ id })
-}
-
 // 售后工单里处理积分兑换售后：同意 → 已退款并退回积分、回补库存；拒绝 → 回到申请前的状态
 async function actionTicketRedeemRefund(openid, event) {
   const id = toStr(event.id, 40)
@@ -1706,7 +1692,6 @@ exports.main = async (event) => {
     if (action === 'ticketList') return await actionTicketList(event)
     if (action === 'redeemList') return await actionRedeemList(event)
     if (action === 'redeemShip') return await actionRedeemShip(OPENID, event)
-    if (action === 'redeemFinish') return await actionRedeemFinish(OPENID, event)
     if (action === 'redeemDelete') return await actionRedeemDelete(OPENID, event)
     if (action === 'ticketDetail') return await actionTicketDetail(event)
     if (action === 'ticketReply') return await actionTicketReply(OPENID, event)
