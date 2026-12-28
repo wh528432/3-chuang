@@ -104,9 +104,15 @@ Page({
   },
 
   // ---------- 本地存档：退出再进来聊天记录还在 ----------
+  // 每张工单一个独立存档位：不同商品的售后对话互不覆盖
+  chatKey() {
+    const t = this.data.ticketId
+    return t ? CHAT_KEY + ':' + t : CHAT_KEY
+  },
+
   persistChat() {
     try {
-      wx.setStorageSync(CHAT_KEY, {
+      wx.setStorageSync(this.chatKey(), {
         messages: this.data.messages,
         ticketId: this.data.ticketId,
         ticketNo: this.data.ticketNo,

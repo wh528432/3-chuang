@@ -1026,6 +1026,33 @@ async function actionTicketRedeemRefund(openid, event) {
   return ok({ id, status: 'refunded' })
 }
 
+// 删除兑换单（仅管理员，连带删除它的售后工单与消息）
+async function actionRedeemDelete(openid, event) {
+  const id = toStr(event.id, 40)
+  if (!id) return fail('缺少兑换单 ID')
+  const me = await findAdmin(openid)
+  if (!me || me.role !== 'admin') return fail('仅管理员可删除')
+  let r = null
+  try {
+    const res = await db.collection('redeem_orders').doc(id).get()
+    r = res && res.data
+  } catch (e) {
+    r = null
+  }
+  if (!r) return fail('兑换单不存在')
+  if (r.ticketId) {
+    try {
+      await db.collection('ticket_msgs').where({ ticketId: r.ticketId }).remove()
+    } catch (e) {}
+    try {
+      await db.collection('tickets').doc(r.ticketId).remove()
+    } catch (e) {}
+  }
+  await db.collection('redeem_orders').doc(id).remove()
+  await logOp(openid, 'redeemDelete', r.redeemNo || id, {})
+  return ok({ id })
+}
+
 async function actionTicketList(event) {
   const status = String(event.status || 'all')
   const where = {}
@@ -1680,6 +1707,7 @@ exports.main = async (event) => {
     if (action === 'redeemList') return await actionRedeemList(event)
     if (action === 'redeemShip') return await actionRedeemShip(OPENID, event)
     if (action === 'redeemFinish') return await actionRedeemFinish(OPENID, event)
+    if (action === 'redeemDelete') return await actionRedeemDelete(OPENID, event)
     if (action === 'ticketDetail') return await actionTicketDetail(event)
     if (action === 'ticketReply') return await actionTicketReply(OPENID, event)
     if (action === 'ticketRedeemRefund') return await actionTicketRedeemRefund(OPENID, event)

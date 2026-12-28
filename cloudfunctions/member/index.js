@@ -620,6 +620,7 @@ async function myRedeems(openid, event) {
     statusText: STATUS_TEXT[r.status] || r.status || '',
     remark: r.remark || '',
     expressNo: r.expressNo || '',
+    ticketId: r.ticketId || '',
     afterSaleReason: r.afterSaleReason || '',
     createdAt: r.createdAt || 0,
     shippedAt: r.shippedAt || 0,

@@ -56,8 +56,9 @@
         <view class="t-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
         <view class="t-remark" wx:if="{{item.afterSaleReason}}">售后原因：{{item.afterSaleReason}}</view>
 
-        <view class="t-acts" wx:if="{{item.canAfterSale || item.canConfirm}}">
-          <view class="t-btn-ghost" wx:if="{{item.canAfterSale}}" data-id="{{item.id}}" data-no="{{item.redeemNo}}" catchtap="onAfterSale">申请售后</view>
+        <view class="t-acts" wx:if="{{(item.canAfterSale && !item.ticketId) || item.canConfirm || item.ticketId}}">
+          <view class="t-btn-ghost" wx:if="{{item.ticketId}}" data-ticket="{{item.ticketId}}" data-no="{{item.redeemNo}}" catchtap="onContact">联系商家</view>
+          <view class="t-btn-ghost" wx:if="{{item.canAfterSale && !item.ticketId}}" data-id="{{item.id}}" data-no="{{item.redeemNo}}" catchtap="onAfterSale">申请售后</view>
           <view class="t-btn" wx:if="{{item.canConfirm}}" data-id="{{item.id}}" catchtap="onConfirmReceive">确认收货</view>
         </view>
 

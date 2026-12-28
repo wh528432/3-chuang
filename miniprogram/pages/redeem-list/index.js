@@ -163,5 +163,16 @@ Page({
         fail: () => wx.switchTab({ url: '/pages/member/index' })
       })
     })
+  },
+
+  // 联系商家：回到这张兑换单自己的售后对话（每单一个工单，不共用）
+  onContact(e) {
+    const ticketId = e.currentTarget.dataset.ticket
+    const redeemNo = e.currentTarget.dataset.no || ''
+    if (!ticketId) return
+    wx.navigateTo({
+      url: '/pages/aftersale/index?ticketId=' + encodeURIComponent(ticketId) + '&orderNo=' + encodeURIComponent(redeemNo),
+      fail: () => wx.switchTab({ url: '/pages/member/index' })
+    })
   }
 })
