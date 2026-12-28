@@ -4,152 +4,186 @@
    读 --color-surface / --color-text / --color-muted / --color-line / --color-primary / --color-danger / --color-success
    改写自 dsh-design-studio 动效组件 m-login（手机号登录），尺寸按 2rpx 换算 */
 .lg-screen {
-  background: var(--color-bg);
+  background: linear-gradient(180deg, #16241c 0%, #0f1a14 100%);
 }
-.lg-page {
+
+/* ---------- 宽屏（电脑端）背景 ---------- */
+.lg-bg {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+}
+.lg-bg-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lg-bg-mask {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(8, 16, 12, 0.56);
+}
+.lg-fback {
+  position: fixed;
+  left: 24rpx;
+  z-index: 30;
+  width: 72rpx;
+  height: 72rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
 }
-.lg-wrap {
+.lg-fback .ic {
+  width: 30rpx;
+  height: 30rpx;
+  transform: rotate(180deg);
+}
+
+/* ---------- 舞台 ---------- */
+.lg-scroll {
   position: relative;
-  width: 100%;
-  padding: 80rpx 0 40rpx;
+  z-index: 1;
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-height: 0;
 }
-.lg-watermark {
+.lg-fit {
+  width: 100%;
+  overflow: hidden;
+}
+.lg-stage {
+  width: 750rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+}
+
+/* ---------- 品牌大图（手机端） ---------- */
+.lg-hero-wrap {
+  position: relative;
+  width: 750rpx;
+}
+.lg-hero {
+  display: block;
+  width: 750rpx;
+}
+.lg-hero-fade {
   position: absolute;
-  top: 30rpx;
-  right: 24rpx;
-  font-family: var(--font-display);
-  font-size: 320rpx;
-  line-height: 1;
-  color: rgba(163, 47, 38, 0.05);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200rpx;
+  background: linear-gradient(180deg, rgba(22, 36, 28, 0) 0%, rgba(22, 36, 28, 0.7) 70%, #16241c 100%);
   pointer-events: none;
-  user-select: none;
-}
-.lg-foot {
-  margin-top: 40rpx;
-  font-size: 21rpx;
-  letter-spacing: 2rpx;
-  color: var(--color-muted-2);
 }
 
 /* ---------- 登录卡片 ---------- */
 .c-m-login {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   box-sizing: border-box;
-  width: 568rpx;
-  padding: 16rpx 32rpx 18rpx;
-  border-radius: 36rpx;
-  background: var(--color-surface);
-  box-shadow: 0 0 0 1rpx var(--color-line), 0 4rpx 8rpx rgba(23, 20, 15, 0.05), 0 28rpx 60rpx -28rpx rgba(23, 20, 15, 0.3);
+  width: 620rpx;
+  margin: -40rpx auto 0;
+  padding: 52rpx 44rpx 38rpx;
+  border-radius: 40rpx;
+  background: linear-gradient(180deg, rgba(255, 254, 250, 0.985) 0%, rgba(250, 246, 238, 0.965) 100%);
+  border: 2rpx solid rgba(201, 169, 110, 0.55);
+  box-shadow: 0 28rpx 70rpx -24rpx rgba(0, 0, 0, 0.5), 0 2rpx 6rpx rgba(0, 0, 0, 0.04);
   font-family: var(--font-sans);
   color: var(--color-text);
 }
-.lg-hd {
-  display: flex;
-  align-items: center;
-  gap: 16rpx;
-}
-.lg-mark {
-  width: 44rpx;
-  height: 44rpx;
-  border-radius: 14rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  background: var(--color-primary);
-  color: var(--color-primary-ink);
-}
-.lg-mark .ic {
-  width: 28rpx;
-  height: 28rpx;
-}
 .lg-title {
+  display: block;
+  text-align: center;
   font-family: var(--font-display);
-  font-size: 30rpx;
-  font-weight: 600;
-  letter-spacing: 1rpx;
-  color: var(--color-text);
-  line-height: 1.3;
+  font-size: 56rpx;
+  font-weight: 700;
+  letter-spacing: 8rpx;
+  line-height: 1.25;
+  color: #1c1913;
 }
 .lg-sub {
   display: block;
-  margin-top: 8rpx;
-  padding-left: 60rpx;
-  font-size: 21rpx;
-  letter-spacing: 2rpx;
-  color: var(--color-muted-2);
+  margin-top: 16rpx;
+  text-align: center;
+  font-size: 25rpx;
+  letter-spacing: 1rpx;
+  color: rgba(61, 55, 46, 0.82);
 }
+
+/* 输入框 */
 .lg-field {
   display: flex;
   align-items: center;
   gap: 16rpx;
-  height: 68rpx;
-  margin-top: 18rpx;
-  padding: 0 22rpx;
-  border-radius: 20rpx;
-  background: rgba(23, 20, 15, 0.045);
-  box-shadow: inset 0 0 0 2rpx var(--color-line);
+  height: 88rpx;
+  margin-top: 44rpx;
+  padding: 0 30rpx;
+  border-radius: 44rpx;
+  background: rgba(255, 255, 255, 0.62);
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.16);
   transition: box-shadow 0.2s, background-color 0.2s;
 }
 .lg-field.is-focus {
-  background: var(--color-surface);
+  background: #fff;
   box-shadow: inset 0 0 0 3rpx var(--color-primary);
 }
-.lg-code {
+.lg-field-ic {
   flex: 0 0 auto;
-  font-size: 26rpx;
-  font-weight: 600;
-  padding-right: 16rpx;
-  border-right: 2rpx solid var(--color-line);
-  font-variant-numeric: tabular-nums;
-  color: var(--color-text-2);
+  width: 34rpx;
+  height: 34rpx;
+  color: rgba(61, 55, 46, 0.55);
 }
 .lg-tel {
   flex: 1;
   min-width: 0;
-  height: 68rpx;
+  height: 88rpx;
   border: 0;
   background: none;
   outline: none;
-  font-size: 27rpx;
+  font-size: 30rpx;
   font-weight: 500;
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
 }
 .lg-ph {
-  color: var(--color-muted-2);
+  color: rgba(61, 55, 46, 0.45);
   font-weight: 400;
 }
 
-/* ---------- 协议行 ---------- */
+/* 协议行 */
 .lg-agree {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 12rpx;
-  margin-top: 16rpx;
-  font-size: 22rpx;
+  gap: 14rpx;
+  margin-top: 28rpx;
+  font-size: 23rpx;
   line-height: 1.5;
-  color: var(--color-muted);
+  color: rgba(61, 55, 46, 0.82);
 }
-.lg-box {
+.lg-chk {
   flex: 0 0 auto;
-  width: 30rpx;
-  height: 30rpx;
-  border-radius: 9rpx;
+  width: 32rpx;
+  height: 32rpx;
+  border-radius: 8rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: transparent;
-  box-shadow: inset 0 0 0 2rpx rgba(107, 99, 87, 0.6);
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.28);
   transition: background-color 0.2s, box-shadow 0.2s;
 }
 .lg-check {
@@ -161,7 +195,7 @@
   transform: rotate(45deg) scale(0);
   transition: transform 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
 }
-.lg-agree.is-on .lg-box {
+.lg-agree.is-on .lg-chk {
   background: var(--color-primary);
   box-shadow: none;
 }
@@ -176,7 +210,7 @@
   color: var(--color-primary);
 }
 
-/* ---------- 错误提示 ---------- */
+/* 错误提示 */
 .lg-tip-wrap {
   max-height: 0;
   opacity: 0;
@@ -184,7 +218,7 @@
   transition: max-height 0.24s cubic-bezier(0.3, 1.3, 0.5, 1), opacity 0.2s;
 }
 .lg-tip-in {
-  padding-top: 10rpx;
+  padding-top: 14rpx;
 }
 .lg-tip {
   display: inline-flex;
@@ -211,7 +245,7 @@
   color: #fff;
   background: var(--color-danger);
 }
-.c-m-login.is-warn .lg-box {
+.c-m-login.is-warn .lg-chk {
   box-shadow: inset 0 0 0 3rpx var(--color-danger);
 }
 .c-m-login.is-warn .lg-tip-wrap {
@@ -222,30 +256,49 @@
   animation: m-login-shake 0.42s ease-in-out;
 }
 
-/* ---------- 登录按钮 ---------- */
+/* 登录按钮 */
 .lg-btn {
   width: 100%;
-  height: 68rpx;
-  margin-top: 16rpx;
+  height: 96rpx;
+  margin-top: 30rpx;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 34rpx;
-  font-size: 27rpx;
-  font-weight: 600;
-  letter-spacing: 2rpx;
-  color: var(--color-primary-ink);
-  background: var(--color-primary);
+  border-radius: 48rpx;
+  font-family: var(--font-display);
+  font-size: 38rpx;
+  font-weight: 700;
+  letter-spacing: 10rpx;
+  color: #fff8f0;
+  background: linear-gradient(180deg, #b5392b 0%, #8c2116 100%);
+  box-shadow: 0 14rpx 28rpx -14rpx rgba(140, 33, 18, 0.85);
   transition: background-color 0.25s, transform 0.18s;
 }
 .lg-btn-hover {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 .lg-btn:active {
-  transform: scale(0.96);
+  transform: scale(0.97);
 }
 .c-m-login.is-ok .lg-btn {
-  background: var(--color-success);
+  background: linear-gradient(180deg, #3a7c5c 0%, #23543e 100%);
+  box-shadow: 0 14rpx 28rpx -14rpx rgba(35, 84, 62, 0.85);
+}
+.lg-note {
+  display: block;
+  margin-top: 28rpx;
+  text-align: center;
+  font-size: 21rpx;
+  letter-spacing: 2rpx;
+  color: rgba(61, 55, 46, 0.55);
+}
+
+/* 宽屏（电脑端）：卡片不再叠在图上，垂直居中 */
+.lg-screen.is-wide .lg-scroll {
+  justify-content: center;
+}
+.lg-screen.is-wide .c-m-login {
+  margin-top: 0;
 }
 
 @keyframes m-login-shake {

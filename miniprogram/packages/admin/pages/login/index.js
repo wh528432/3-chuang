@@ -1,8 +1,10 @@
 // packages/admin/pages/login/index.js
-// 运营管理登录：没勾协议点登录 → 协议行晃一下并冒泡提示；勾上并校验通过 → 变成「登录成功」
+// 运营管理登录：仅 18929833121 可进入；未勾协议点登录时协议行晃一下并冒泡提示
 const { call } = require('../../../../utils/cloud')
 
 const PHONE_KEY = 'jq_admin_phone'
+// 目前只开放这一个手机号登录（写死）
+const ALLOWED_PHONE = '18929833121'
 
 Page({
   data: {
@@ -15,7 +17,10 @@ Page({
     shake: false,
     ok: false,
     loading: false,
-    tip: '请先勾选协议'
+    tip: '请先勾选协议',
+    wide: false,
+    scale: 1,
+    boxH: ''
   },
 
   onLoad() {
@@ -27,7 +32,43 @@ Page({
     } catch (e) {
       saved = ''
     }
-    this.setData({ statusBarHeight, navTotal: statusBarHeight + 44, phone: saved })
+
+    let windowWidth = 375
+    try {
+      const info = wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()
+      windowWidth = (info && info.windowWidth) || 375
+    } catch (e) {
+      windowWidth = 375
+    }
+    // 电脑端窗口较宽：整体按 430px 宽度等比缩放，避免 rpx 被拉得过大
+    const wide = windowWidth >= 560
+    const scale = wide ? Math.min(1, 430 / windowWidth) : 1
+
+    this.setData({
+      statusBarHeight,
+      navTotal: statusBarHeight + 44,
+      phone: saved,
+      wide,
+      scale: Number(scale.toFixed(3))
+    })
+  },
+
+  onReady() {
+    if (this.data.wide) {
+      setTimeout(() => this.measureStage(), 60)
+    }
+  },
+
+  measureStage() {
+    const q = wx.createSelectorQuery().in(this)
+    q.select('.lg-stage')
+      .boundingClientRect((rect) => {
+        if (rect && rect.height) {
+          // 缩放后的 transform 已计入 rect.height，直接拿结果当容器高度
+          this.setData({ boxH: Math.ceil(rect.height) + 'px' })
+        }
+      })
+      .exec()
   },
 
   onUnload() {
@@ -59,7 +100,6 @@ Page({
     const agreed = !this.data.agreed
     this.setData({
       agreed,
-      // 勾上就收起提示；取消勾选时如果已经是成功态就退出成功态
       warn: agreed ? false : this.data.warn,
       shake: false,
       ok: agreed ? this.data.ok : false
@@ -94,11 +134,16 @@ Page({
       return
     }
 
+    if (phone !== ALLOWED_PHONE) {
+      this.setData({ tip: '该手机号没有登录权限', warn: true, shake: false, ok: false })
+      return
+    }
+
     this.setData({ loading: true, warn: false, shake: false })
     call('admin', { action: 'whoami' }, { mock: null, silent: true }).then((d) => {
       this.setData({ loading: false })
       if (!d || !d.isAdmin) {
-        this.setData({ tip: '这个微信号还没有运营权限，请联系主理人开通', warn: true, shake: false, ok: false })
+        this.setData({ tip: '该手机号还没有绑定运营权限，请联系主理人', warn: true, shake: false, ok: false })
         return
       }
       try {

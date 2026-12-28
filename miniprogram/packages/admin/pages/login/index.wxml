@@ -1,58 +1,71 @@
-<!-- 运营管理登录 -->
-<view class="screen lg-screen">
+<!-- 运营管理登录（品牌登录图做背景，仅允许指定手机号进入） -->
+<view class="screen lg-screen {{wide ? 'is-wide' : ''}}">
 
-  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
-    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
-      <view class="ic ic-chevron-right-outline"></view>
-    </view>
-    <text class="nav-title">运营管理</text>
+  <!-- 电脑端：整屏氛围背景 -->
+  <view class="lg-bg" wx:if="{{wide}}">
+    <image class="lg-bg-img" src="/images/admin-login-hero.jpg" mode="aspectFill" />
+    <view class="lg-bg-mask"></view>
   </view>
 
-  <view class="page page-no-tabbar lg-page" style="padding-top:{{navTotal}}px;">
+  <!-- 手机端：透明导航 -->
+  <view class="nav nav-transparent" wx:if="{{!wide}}" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back light" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title nav-title-light">运营管理</text>
+  </view>
+  <!-- 电脑端：浮动返回 -->
+  <view class="lg-fback" wx:if="{{wide}}" style="top:{{statusBarHeight + 10}}px;" bindtap="onBack" hover-class="btn-hover">
+    <view class="ic ic-chevron-right-outline"></view>
+  </view>
 
-    <view class="lg-wrap">
-      <text class="lg-watermark">茶</text>
+  <view class="lg-scroll" style="padding-top:{{wide ? 0 : navTotal}}px;">
+    <view class="lg-fit" style="{{wide ? 'height:' + boxH + ';' : ''}}">
+      <view class="lg-stage" style="{{wide ? 'transform: scale(' + scale + ');' : ''}}">
 
-      <view class="c-m-login {{shake ? 'is-shake' : ''}} {{warn ? 'is-warn' : ''}} {{ok ? 'is-ok' : ''}}">
-        <view class="lg-hd">
-          <view class="lg-mark"><view class="ic ic-leaf-outline"></view></view>
-          <text class="lg-title">欢迎登录积庆新茶</text>
-        </view>
-        <text class="lg-sub">运营管理后台</text>
-
-        <view class="lg-field {{focused ? 'is-focus' : ''}}">
-          <text class="lg-code">+86</text>
-          <input
-            class="lg-tel"
-            type="number"
-            maxlength="11"
-            value="{{phone}}"
-            placeholder="请输入手机号"
-            placeholder-class="lg-ph"
-            bindinput="onPhoneInput"
-            bindfocus="onTelFocus"
-            bindblur="onTelBlur"
-          />
+        <view class="lg-hero-wrap" wx:if="{{!wide}}">
+          <image class="lg-hero" src="/images/admin-login-hero.jpg" mode="widthFix" />
+          <view class="lg-hero-fade"></view>
         </view>
 
-        <view class="lg-agree {{agreed ? 'is-on' : ''}}" bindtap="onToggleAgree">
-          <view class="lg-box"><view class="lg-check"></view></view>
-          <view class="lg-agree-t">
-            <text>已阅读并同意</text>
-            <text class="lg-lk" catchtap="onOpenPrivacy">《用户协议》</text>
-            <text>和</text>
-            <text class="lg-lk" catchtap="onOpenPrivacy">《隐私说明》</text>
+        <view class="c-m-login {{shake ? 'is-shake' : ''}} {{warn ? 'is-warn' : ''}} {{ok ? 'is-ok' : ''}}">
+          <text class="lg-title">管理后台</text>
+          <text class="lg-sub">欢迎回来，请登录管理账户</text>
+
+          <view class="lg-field {{focused ? 'is-focus' : ''}}">
+            <view class="ic ic-user-outline lg-field-ic"></view>
+            <input
+              class="lg-tel"
+              type="number"
+              maxlength="11"
+              value="{{phone}}"
+              placeholder="请输入管理员账号"
+              placeholder-class="lg-ph"
+              bindinput="onPhoneInput"
+              bindfocus="onTelFocus"
+              bindblur="onTelBlur"
+            />
           </view>
-        </view>
 
-        <view class="lg-tip-wrap">
-          <view class="lg-tip-in"><view class="lg-tip">{{tip}}</view></view>
-        </view>
+          <view class="lg-agree {{agreed ? 'is-on' : ''}}" bindtap="onToggleAgree">
+            <view class="lg-chk"><view class="lg-check"></view></view>
+            <view class="lg-agree-t">
+              <text>已阅读并同意</text>
+              <text class="lg-lk" catchtap="onOpenPrivacy">《用户协议》</text>
+              <text>和</text>
+              <text class="lg-lk" catchtap="onOpenPrivacy">《隐私说明》</text>
+            </view>
+          </view>
 
-        <view class="lg-btn" bindtap="onLogin" hover-class="lg-btn-hover">{{ok ? '登录成功' : (loading ? '登录中…' : '登录')}}</view>
+          <view class="lg-tip-wrap">
+            <view class="lg-tip-in"><view class="lg-tip">{{tip}}</view></view>
+          </view>
+
+          <view class="lg-btn" bindtap="onLogin" hover-class="lg-btn-hover">{{ok ? '登录成功' : (loading ? '登录中…' : '登 录')}}</view>
+
+          <text class="lg-note">仅限授权管理人员使用</text>
+        </view>
       </view>
-
-      <text class="lg-foot">仅限积庆新茶运营人员使用</text>
     </view>
   </view>
 </view>
