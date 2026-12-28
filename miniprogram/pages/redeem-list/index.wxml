@@ -1,0 +1,47 @@
+<!-- 我的兑换：积分商城兑换的茶品 / 体验 / 券 -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">我的兑换</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="tabs">
+      <view class="tab {{tab === item.key ? 'tab-on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">{{item.name}}</view>
+    </view>
+
+    <view class="card" wx:for="{{list}}" wx:key="id">
+      <view class="card-hd">
+        <view class="card-l">
+          <text class="card-tag">{{item.typeText}}</text>
+          <text class="card-name">{{item.name}}</text>
+        </view>
+        <text class="card-st card-st-{{item.status}}">{{item.statusText}}</text>
+      </view>
+
+      <view class="card-body">
+        <image class="card-img" wx:if="{{item.image}}" src="{{item.image}}" mode="aspectFill" />
+        <view class="card-mid">
+          <view class="card-row"><text class="k">兑换单号</text><text class="v">{{item.redeemNo}}</text></view>
+          <view class="card-row"><text class="k">消耗积分</text><text class="v v-num">{{item.price}} 分</text></view>
+          <view class="card-row"><text class="k">兑换时间</text><text class="v">{{item.createdAtText}}</text></view>
+          <view class="card-row" wx:if="{{item.code}}"><text class="k">领取码</text><text class="v v-code">{{item.code}}</text></view>
+          <view class="card-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
+        </view>
+      </view>
+
+      <view class="card-tip">{{item.statusTip}}</view>
+    </view>
+
+    <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-t">还没有兑换记录</view>
+      <view class="empty-d">在「积分好礼」里用积分兑换后，会出现在这里</view>
+    </view>
+
+    <view class="bottom-gap"></view>
+  </view>
+</view>

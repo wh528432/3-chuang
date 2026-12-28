@@ -78,7 +78,8 @@ const COLLECTIONS = [
   'trees', 'adoptions', 'tree_logs',
   'posts', 'comments', 'likes', 'topics', 'reviews', 'reports',
   'traces', 'batches', 'knowledge', 'banners', 'configs', 'admins', 'op_logs',
-  'b2b_inquiries'
+  'b2b_inquiries',
+  'redeem_orders'
 ]
 
 // ---------------- 商品目录（策划书表 4-1 / 4-3 / 4-4） ----------------
@@ -306,24 +307,31 @@ async function status() {
   const rows = counts
   const ready = rows.filter((r) => r.exists).length
 
-  // 写探针：往 configs 写一条再删，确认云函数真的可写
+  // 写探针与预约计数并行跑：原来串行要等三次往返，冷启动时容易超 3 秒
   let writeOk = false
   let writeMsg = ''
-  try {
-    const add = await db.collection('configs').add({ data: { _probe: 1, at: Date.now() } })
-    await db.collection('configs').doc(add._id).remove()
-    writeOk = true
-  } catch (e) {
-    writeMsg = errMsg(e).slice(0, 120)
-  }
-
   let sessions = 0
-  try {
-    const sc = await db.collection(SESSION).count()
-    sessions = sc.total
-  } catch (e) {
-    sessions = 0
-  }
+  await Promise.all([
+    (async () => {
+      try {
+        const add = await db.collection('configs').add({ data: { _probe: 1, at: Date.now() } })
+        db.collection('configs')
+          .doc(add._id)
+          .remove()
+          .catch(() => {})
+        writeOk = true
+      } catch (e) {
+        writeMsg = errMsg(e).slice(0, 120)
+      }
+    })(),
+    db
+      .collection(SESSION)
+      .count()
+      .then((sc) => {
+        sessions = sc.total
+      })
+      .catch(() => {})
+  ])
 
   const productRow = rows.find((r) => r.name === 'products')
   return {
@@ -401,7 +409,8 @@ const RESET_COLLS = [
   'reviews',
   'reports',
   'b2b_inquiries',
-  'tree_logs'
+  'tree_logs',
+  'redeem_orders'
 ]
 
 async function resetStep(step) {
@@ -519,6 +528,46 @@ exports.main = async (event) => {
       }
       out.sort((a, b) => b.total - a.total)
       return { ok: true, data: { list: out } }
+    }
+
+    // 轻量体检：只查商品、档期和一次写探针，用于小程序启动，避免 40 个集合计数把 3 秒耗光
+    if (action === 'quick') {
+      let products = 0
+      let sessions = 0
+      let writeOk = false
+      await Promise.all([
+        db
+          .collection('products')
+          .count()
+          .then((r) => {
+            products = Number(r && r.total) || 0
+          })
+          .catch(() => {}),
+        db
+          .collection(SESSION)
+          .count()
+          .then((r) => {
+            sessions = Number(r && r.total) || 0
+          })
+          .catch(() => {}),
+        db
+          .collection('configs')
+          .add({ data: { _probe: 1, at: Date.now() } })
+          .then((r) => {
+            writeOk = true
+            if (r && r._id) {
+              db.collection('configs')
+                .doc(r._id)
+                .remove()
+                .catch(() => {})
+            }
+          })
+          .catch(() => {})
+      ])
+      return {
+        ok: true,
+        data: { total: 1, ready: products > 0 ? 1 : 0, writeOk, products, sessions }
+      }
     }
 
     if (action === 'status') {

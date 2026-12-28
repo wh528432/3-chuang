@@ -858,6 +858,64 @@ async function actionBookingVerify(openid, event) {
 }
 
 // ---------------- 售后工单 ----------------
+// ---------------- 积分兑换单 ----------------
+async function actionRedeemList(event) {
+  const status = String(event.status || 'all')
+  const where = {}
+  if (status !== 'all') where.status = status
+  let res = { data: [] }
+  try {
+    res = await db
+      .collection('redeem_orders')
+      .where(where)
+      .orderBy('createdAt', 'desc')
+      .limit(50)
+      .get()
+  } catch (e) {
+    res = { data: [] }
+  }
+  const TYPE_TEXT = { goods: '茶品', experience: '体验', coupon: '优惠券' }
+  const STATUS_TEXT = { pending: '待发放', done: '已发放', cancelled: '已取消' }
+  const list = (res.data || []).map((r) => ({
+    id: r._id,
+    redeemNo: r.redeemNo || '',
+    name: r.name || '积分好礼',
+    type: r.type || 'goods',
+    typeText: TYPE_TEXT[r.type] || '好礼',
+    price: Number(r.price) || 0,
+    code: r.code || '',
+    status: r.status || 'pending',
+    statusText: STATUS_TEXT[r.status] || r.status || '',
+    remark: r.remark || '',
+    createdAtText: fmtTime(r.createdAt),
+    doneAtText: fmtTime(r.doneAt)
+  }))
+  return ok({ list, status })
+}
+
+async function actionRedeemDone(openid, event) {
+  const id = toStr(event.id, 40)
+  if (!id) return fail('缺少兑换单 ID')
+  let r = null
+  try {
+    const res = await db.collection('redeem_orders').doc(id).get()
+    r = res && res.data
+  } catch (e) {
+    r = null
+  }
+  if (!r) return fail('兑换单不存在')
+  if (r.status === 'done') return fail('这笔已经发放过了')
+
+  const now = Date.now()
+  const upd = await db
+    .collection('redeem_orders')
+    .where({ _id: id, status: _.in(['pending']) })
+    .update({ data: { status: 'done', doneAt: now, doneBy: openid, remark: toStr(event.remark, 120), updatedAt: now } })
+  if (!upd || !upd.stats || !upd.stats.updated) return fail('状态已变更，请刷新后重试')
+  await logOp(openid, 'redeemDone', r.redeemNo || id, { name: r.name })
+  return ok({ id })
+}
+
 async function actionTicketList(event) {
   const status = String(event.status || 'all')
   const where = {}
@@ -1481,6 +1539,8 @@ exports.main = async (event) => {
 
     if (action === 'bookingList') return await actionBookingList(event)
     if (action === 'ticketList') return await actionTicketList(event)
+    if (action === 'redeemList') return await actionRedeemList(event)
+    if (action === 'redeemDone') return await actionRedeemDone(OPENID, event)
     if (action === 'ticketDetail') return await actionTicketDetail(event)
     if (action === 'ticketReply') return await actionTicketReply(OPENID, event)
     if (action === 'ticketClose') return await actionTicketClose(OPENID, event)

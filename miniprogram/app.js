@@ -58,7 +58,7 @@ App({
       })
     }
 
-    this._dbPromise = callFn({ action: 'status' })
+    this._dbPromise = callFn({ action: 'quick' })
       .then((res) => {
         const s = res && res.data
         if (!s) {
@@ -121,6 +121,13 @@ App({
     }
   },
 
+  // 静默预热会员云函数，避免用户点进「我的 / 积分」时撞上冷启动超时
+  warmUp() {
+    wx.cloud
+      .callFunction({ name: 'member', data: { action: 'signinInfo' } })
+      .catch(() => {})
+  },
+
   initCloud() {
     if (!wx.cloud) {
       console.error('[cloud] 基础库过低，请使用 2.2.3 及以上版本')
@@ -129,6 +136,7 @@ App({
     wx.cloud.init({ env: ENV, traceUser: true })
     this.globalData.cloudReady = true
     console.log('[cloud] 已初始化环境', ENV)
+    this.warmUp()
   },
 
   /**

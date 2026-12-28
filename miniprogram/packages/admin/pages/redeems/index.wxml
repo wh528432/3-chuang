@@ -1,0 +1,37 @@
+<!-- 管理端：积分兑换单 -->
+<view class="screen">
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">积分兑换</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+    <view class="seg">
+      <view class="seg-i {{tab === item.key ? 'on' : ''}}" wx:for="{{tabs}}" wx:key="key" data-key="{{item.key}}" bindtap="onTab">{{item.name}}</view>
+    </view>
+
+    <view class="rd" wx:for="{{list}}" wx:key="id">
+      <view class="rd-hd">
+        <text class="rd-tag">{{item.typeText}}</text>
+        <text class="rd-name">{{item.name}}</text>
+        <text class="rd-st rd-st-{{item.status}}">{{item.statusText}}</text>
+      </view>
+      <view class="rd-row"><text class="k">兑换单号</text><text class="v">{{item.redeemNo}}</text></view>
+      <view class="rd-row"><text class="k">消耗积分</text><text class="v">{{item.price}} 分</text></view>
+      <view class="rd-row" wx:if="{{item.code}}"><text class="k">领取码</text><text class="v rd-code">{{item.code}}</text></view>
+      <view class="rd-row"><text class="k">兑换时间</text><text class="v">{{item.createdAtText}}</text></view>
+      <view class="rd-row" wx:if="{{item.remark}}"><text class="k">备注</text><text class="v">{{item.remark}}</text></view>
+      <view class="rd-acts" wx:if="{{item.status === 'pending'}}">
+        <view class="rd-btn" data-id="{{item.id}}" data-name="{{item.name}}" catchtap="onDone" hover-class="btn-hover">标记已发放</view>
+      </view>
+    </view>
+
+    <view class="empty-box" wx:if="{{!list.length && !loading}}">
+      <view class="empty-t">没有兑换单</view>
+      <view class="empty-d">用户在「积分好礼」兑换后，会出现在这里</view>
+    </view>
+    <view class="bottom-gap"></view>
+  </view>
+</view>

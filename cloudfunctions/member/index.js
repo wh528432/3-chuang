@@ -16,12 +16,26 @@ const USERS = 'users'
 const POINTS_LOG = 'points_log'
 const COUPONS = 'coupons'
 const USER_COUPONS = 'user_coupons'
+const REDEEM_ORDERS = 'redeem_orders'
 const CONFIGS = 'configs'
 
 const SIGNIN_BASE = 10 // 每日签到
 const SIGNIN_WEEK_BONUS = 20 // 连续每满 7 天再加
 const INVITE_POINTS = 100 // 邀请双方各得
 const LOG_PAGE = 20
+
+
+// 积分页一次拿齐：签到信息 + 商城列表（并行），减少并发调用导致的超时
+async function pointsHome(openid) {
+  const [si, m] = await Promise.all([
+    signinInfo(openid).catch(() => null),
+    mallList().catch(() => null)
+  ])
+  return ok({
+    signin: si && si.data ? si.data : null,
+    mall: m && m.data ? m.data : null
+  })
+}
 
 // 积分商城内置默认（与策划书 / initDB 的 pointsMall 一致）
 const DEFAULT_MALL = [
@@ -313,6 +327,21 @@ async function decStock(mall, idx) {
 }
 
 // ---------- 券面 ----------
+async function ensureColl(name) {
+  try {
+    await db.createCollection(name)
+  } catch (e) {
+    // 已存在会报错，忽略
+  }
+}
+
+function makeRedeemNo() {
+  const t = new Date(Date.now() + 8 * 3600 * 1000)
+  const p2 = (n) => (n < 10 ? '0' + n : '' + n)
+  const day = `${t.getUTCFullYear()}${p2(t.getUTCMonth() + 1)}${p2(t.getUTCDate())}`
+  return 'EX' + day + String(Math.floor(Math.random() * 900000) + 100000)
+}
+
 function couponFace(type, value) {
   if (type === 'discount') {
     const zhe = Math.round((Number(value) || 0) * 100) / 10
@@ -492,10 +521,33 @@ async function redeem(openid, event) {
   }
 
   const now = Date.now()
+  let redeem = null
   try {
     await addLog(openid, 'spend', price, '兑换：' + decorated.name, itemId, now)
     await decStock(mall, idx)
     if (item.type === 'coupon') await grantCoupon(openid, item, now)
+
+    // 兑换记录：茶品 / 体验 / 文创 / 券 全部落一条，「我的 → 我的兑换」里能查到
+    const isCoupon = item.type === 'coupon'
+    const doc = {
+      openid,
+      redeemNo: makeRedeemNo(),
+      itemId,
+      name: decorated.name,
+      type: item.type || 'goods',
+      flag: decorated.flag || '茶品',
+      image: decorated.image || '',
+      price,
+      code: isCoupon ? '' : String(Math.floor(Math.random() * 900000) + 100000),
+      status: isCoupon ? 'done' : 'pending',
+      remark: '',
+      source: 'points',
+      createdAt: now,
+      updatedAt: now
+    }
+    await ensureColl(REDEEM_ORDERS)
+    const added = await db.collection(REDEEM_ORDERS).add({ data: doc })
+    redeem = Object.assign({ id: added._id }, doc)
   } catch (e) {
     // 扣分后失败 → 原路退回，避免用户吃亏
     console.error('[member] redeem post-fail', e)
@@ -517,8 +569,46 @@ async function redeem(openid, event) {
     price,
     points: Math.max(0, (Number(user.points) || 0) - price),
     left: Math.max(0, left - 1),
-    isCoupon: item.type === 'coupon'
+    isCoupon: item.type === 'coupon',
+    redeemNo: redeem ? redeem.redeemNo : '',
+    redeemId: redeem ? redeem.id : ''
   })
+}
+
+async function myRedeems(openid, event) {
+  const status = String(event.status || 'all')
+  const where = { openid }
+  if (status && status !== 'all') where.status = status
+  let res = { data: [] }
+  try {
+    res = await db
+      .collection(REDEEM_ORDERS)
+      .where(where)
+      .orderBy('createdAt', 'desc')
+      .limit(50)
+      .get()
+  } catch (e) {
+    res = { data: [] }
+  }
+  const TYPE_TEXT = { goods: '茶品', experience: '体验', coupon: '优惠券' }
+  const STATUS_TEXT = { pending: '待领取', done: '已完成', cancelled: '已取消' }
+  const list = (res.data || []).map((r) => ({
+    id: r._id,
+    redeemNo: r.redeemNo || '',
+    itemId: r.itemId || '',
+    name: r.name || '积分好礼',
+    type: r.type || 'goods',
+    typeText: TYPE_TEXT[r.type] || '好礼',
+    image: r.image || '',
+    price: Number(r.price) || 0,
+    code: r.code || '',
+    status: r.status || 'pending',
+    statusText: STATUS_TEXT[r.status] || r.status || '',
+    remark: r.remark || '',
+    createdAt: r.createdAt || 0,
+    doneAt: r.doneAt || 0
+  }))
+  return ok({ list, status })
 }
 
 async function couponList(openid) {
@@ -661,58 +751,34 @@ async function inviteInfo(openid) {
     }
   }
 
-  let byQuery = 0
-  try {
-    const cnt = await db.collection(USERS).where({ inviteBy: openid }).count()
-    byQuery = (cnt && cnt.total) || 0
-  } catch (e) {
-    byQuery = 0
-  }
+  // 五个统计查询并行跑，省掉串行等待（3 秒超时下这点很关键）
+  const safe = (p, fb) => p.then((r) => r).catch(() => fb)
+  const [uCnt, inviterCnt, inviteeCnt, ires, logs] = await Promise.all([
+    safe(db.collection(USERS).where({ inviteBy: openid }).count(), null),
+    safe(db.collection('invites').where({ inviterOpenid: openid }).count(), null),
+    safe(db.collection('invites').where({ inviteeOpenid: openid }).count(), null),
+    safe(db.collection('invites').where({ inviterOpenid: openid }).limit(5).get(), null),
+    safe(db.collection(POINTS_LOG).where({ openid }).limit(100).get(), null)
+  ])
 
-  let asInviter = 0
-  try {
-    const a = await db.collection('invites').where({ inviterOpenid: openid }).count()
-    asInviter = (a && a.total) || 0
-  } catch (e) {
-    asInviter = 0
-  }
-
-  let asInvitee = 0
-  try {
-    const b = await db.collection('invites').where({ inviteeOpenid: openid }).count()
-    asInvitee = (b && b.total) || 0
-  } catch (e) {
-    asInvitee = 0
-  }
+  const byQuery = (uCnt && uCnt.total) || 0
+  const asInviter = (inviterCnt && inviterCnt.total) || 0
+  const asInvitee = (inviteeCnt && inviteeCnt.total) || 0
   const boundCount = asInvitee
-
   const field = Number(user.invitedCount) || 0
   const invitedCount = Math.max(asInviter + asInvitee, byQuery, field)
 
-  let recent = []
-  try {
-    const ires = await db
-      .collection('invites')
-      .where({ inviterOpenid: openid })
-      .limit(5)
-      .get()
-    recent = (ires.data || []).map((x) => ({ at: x.createdAt || 0, points: Number(x.points) || INVITE_POINTS }))
-  } catch (e) {
-    recent = []
-  }
+  const recent = ((ires && ires.data) || []).map((x) => ({
+    at: x.createdAt || 0,
+    points: Number(x.points) || INVITE_POINTS
+  }))
 
-  // 已得积分：优先读流水，读不到再按次数推算
   let earnedPoints = 0
-  try {
-    const logs = await db.collection(POINTS_LOG).where({ openid }).limit(100).get()
-    ;(logs.data || []).forEach((l) => {
-      if (l.type === 'earn' && String(l.reason || '').indexOf('邀请') >= 0) {
-        earnedPoints += Number(l.amount) || 0
-      }
-    })
-  } catch (e) {
-    earnedPoints = 0
-  }
+  ;((logs && logs.data) || []).forEach((l) => {
+    if (l.type === 'earn' && String(l.reason || '').indexOf('邀请') >= 0) {
+      earnedPoints += Number(l.amount) || 0
+    }
+  })
   if (!earnedPoints) earnedPoints = invitedCount * INVITE_POINTS
 
   return ok({
@@ -811,6 +877,22 @@ async function bindInvite(openid, event) {
   })
 }
 
+
+// 「我的」页汇总：优惠券可用数 / 邀请人数 / 兑换单，并行查完一次返回
+async function homeExtras(openid) {
+  const safe = (p, fallback) => p.catch(() => fallback)
+  const [c, i, r] = await Promise.all([
+    safe(myCoupons(openid, { status: 'unused' }), null),
+    safe(inviteInfo(openid), null),
+    safe(myRedeems(openid, { status: 'all' }), null)
+  ])
+  return ok({
+    couponCount: c && c.data && c.data.counts ? Number(c.data.counts.unused) || 0 : 0,
+    invitedCount: i && i.data ? Number(i.data.invitedCount) || 0 : 0,
+    redeems: r && r.data ? r.data.list || [] : []
+  })
+}
+
 // ---------- 入口 ----------
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
@@ -820,6 +902,7 @@ exports.main = async (event) => {
 
   try {
     if (action === 'signinInfo') return await signinInfo(OPENID)
+    if (action === 'pointsHome') return await pointsHome(OPENID)
     if (action === 'signin') return await signin(OPENID)
     if (action === 'pointsLog') return await pointsLog(OPENID, event)
     if (action === 'mallList') return await mallList()
@@ -827,6 +910,8 @@ exports.main = async (event) => {
     if (action === 'couponList') return await couponList(OPENID)
     if (action === 'couponClaim') return await couponClaim(OPENID, event)
     if (action === 'myCoupons') return await myCoupons(OPENID, event)
+    if (action === 'myRedeems') return await myRedeems(OPENID, event)
+    if (action === 'homeExtras') return await homeExtras(OPENID)
     if (action === 'inviteInfo') return await inviteInfo(OPENID)
     if (action === 'bindInvite') return await bindInvite(OPENID, event)
 

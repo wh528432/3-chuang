@@ -759,6 +759,20 @@ async function requestPay(openid, event) {
   })
 }
 
+
+// 订单角标：一次调用返回四个页签的数量（并行计数）
+async function orderCounts(openid) {
+  const base = { openid, orderType: _.neq('booking') }
+  const safe = (p) => p.count().then((r) => Number(r && r.total) || 0).catch(() => 0)
+  const [pending, paid, shipped, aftersale] = await Promise.all([
+    safe(db.collection(ORDERS).where(Object.assign({}, base, { status: 'PENDING' }))),
+    safe(db.collection(ORDERS).where(Object.assign({}, base, { status: 'PAID' }))),
+    safe(db.collection(ORDERS).where(Object.assign({}, base, { status: 'SHIPPED' }))),
+    safe(db.collection(ORDERS).where(Object.assign({}, base, { status: _.in(['REFUNDING', 'REFUNDED']) })))
+  ])
+  return ok({ PENDING: pending, PAID: paid, SHIPPED: shipped, aftersale })
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   if (!OPENID) return fail('无法获取用户身份，请重新进入小程序')
@@ -773,6 +787,7 @@ exports.main = async (event) => {
 
     if (action === 'create') return await createOrder(OPENID, event)
     if (action === 'list') return await listOrders(OPENID, event)
+    if (action === 'counts') return await orderCounts(OPENID)
     if (action === 'detail') return await detailOrder(OPENID, event)
     if (action === 'cancel') return await cancelOrder(OPENID, event)
     if (action === 'confirm') return await confirmOrder(OPENID, event)

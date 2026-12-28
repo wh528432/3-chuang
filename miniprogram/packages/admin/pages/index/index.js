@@ -13,6 +13,7 @@ const ENTRIES = [
   { key: 'tree', name: '茶树', icon: 'ic-plant-outline', url: '/packages/admin/pages/trace/index?tab=tree' },
   { key: 'review', name: '内容审核', icon: 'ic-leaf-outline', url: '/packages/admin/pages/review/index' },
   { key: 'tickets', name: '售后工单', icon: 'ic-users-outline', url: '/packages/admin/pages/tickets/index' },
+  { key: 'redeems', name: '积分兑换', icon: 'ic-gift-outline', url: '/packages/admin/pages/redeems/index' },
   { key: 'b2b', name: 'B 端询价', icon: 'ic-users-outline', url: '/packages/admin/pages/b2b/index' },
   { key: 'coupon', name: '优惠券', icon: 'ic-gift-outline', url: '/packages/admin/pages/products/index?tab=coupon' }
 ]

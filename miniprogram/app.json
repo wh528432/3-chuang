@@ -27,7 +27,8 @@
     "pages/post-detail/index",
     "pages/privacy/index",
     "pages/diagnose/index",
-    "pages/aftersale/index"
+    "pages/aftersale/index",
+    "pages/redeem-list/index"
   ],
   "subPackages": [
     {
@@ -41,7 +42,8 @@
         "pages/review/index",
         "pages/b2b/index",
         "pages/trace/index",
-        "pages/tickets/index"
+        "pages/tickets/index",
+        "pages/redeems/index"
       ]
     }
   ],

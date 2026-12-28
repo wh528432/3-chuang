@@ -1,0 +1,101 @@
+/* 我的兑换 */
+.tabs {
+  display: flex;
+  gap: 12rpx;
+  margin: 8rpx var(--page-x) 20rpx;
+}
+.tab {
+  padding: 12rpx 30rpx;
+  border-radius: 26rpx;
+  font-size: 23rpx;
+  color: var(--color-text-2);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+.tab-on {
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-shadow: none;
+}
+.card {
+  margin: 0 var(--page-x) 18rpx;
+  padding: 24rpx 26rpx;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1rpx var(--color-line);
+}
+.card-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.card-l {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.card-tag {
+  flex: 0 0 auto;
+  padding: 2rpx 12rpx;
+  border-radius: 6rpx;
+  font-size: 19rpx;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.card-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.card-st {
+  flex: 0 0 auto;
+  font-size: 21rpx;
+  color: var(--color-muted);
+}
+.card-st-pending { color: var(--color-primary); }
+.card-st-done { color: var(--color-success); }
+.card-body {
+  display: flex;
+  gap: 18rpx;
+  margin-top: 18rpx;
+}
+.card-img {
+  flex: 0 0 150rpx;
+  width: 150rpx;
+  height: 150rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-deep);
+}
+.card-mid {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+.card-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+  font-size: 22rpx;
+}
+.card-row .k { color: var(--color-muted); flex: 0 0 auto; }
+.card-row .v { color: var(--color-text); text-align: right; word-break: break-all; }
+.v-num { font-family: var(--font-num); font-weight: 600; color: var(--color-primary) !important; }
+.v-code { font-family: var(--font-num); letter-spacing: 2rpx; color: var(--color-red, var(--color-primary)) !important; }
+.card-tip {
+  margin-top: 16rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed var(--color-line);
+  font-size: 21rpx;
+  color: var(--color-muted);
+}

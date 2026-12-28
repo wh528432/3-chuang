@@ -7,7 +7,7 @@ const DB_HINT = /集合未(创建|初始化)|数据库集合|未初始化|连接
 /**
  * 最底层调用：把 success / fail 都归一成 { ok, data, msg }
  */
-function rawCall(name, payload) {
+function rawCall(name, payload, attempt = 1) {
   return new Promise((resolve) => {
     wx.cloud.callFunction({
       name,
@@ -18,6 +18,11 @@ function rawCall(name, payload) {
       },
       fail(err) {
         console.warn(`[${name}] 调用失败`, err)
+        // 冷启动 / 偶发超时：等 600ms 再试一次，避免页面直接空掉
+        if (attempt === 1) {
+          setTimeout(() => rawCall(name, payload, 2).then(resolve), 600)
+          return
+        }
         resolve({ ok: false, msg: '', netFail: true })
       }
     })

@@ -103,8 +103,7 @@ Page({
     const app = getApp()
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     this.setData({ statusBarHeight, navTotal: statusBarHeight + 44 })
-    this.loadSignin()
-    this.loadMall()
+    this.loadAll()
   },
 
   onShow() {
@@ -125,9 +124,22 @@ Page({
   },
 
   // ---------- 数据 ----------
-  loadSignin() {
+  loadAll() {
+    // 一次调用拿齐签到 + 商城，避免同一函数并发被排队超时
+    call('member', { action: 'pointsHome' }, { mock: null }).then((d) => {
+      if (!d) {
+        this.applySignin(null)
+        return
+      }
+      this.applySignin(d.signin || null)
+      if (d.mall && d.mall.list) this.applyMall(d.mall.list)
+      wx.stopPullDownRefresh()
+    })
+  },
+
+  applySignin(info) {
     const oldStreak = this.data.streak
-    call('member', { action: 'signinInfo' }, { mock: null }).then((info) => {
+    {
       if (!info) {
         this.setData({ loaded: false, pointsText: '—', expireText: '', week: EMPTY_WEEK, ptsNodes: [] })
         wx.stopPullDownRefresh()
@@ -167,7 +179,11 @@ Page({
 
       this.paintPoints()
       wx.stopPullDownRefresh()
-    })
+    }
+  },
+
+  loadSignin() {
+    call('member', { action: 'signinInfo' }, { mock: null }).then((info) => this.applySignin(info))
   },
 
   /** 7 天连续签到条：已签 / 今天 / 未来 / 连签礼盒 四种态，全部由云函数真实数据推 */
@@ -232,12 +248,16 @@ Page({
     })
   },
 
-  loadMall() {
-    call('member', { action: 'mallList' }, { mock: null }).then((d) => {
-      const rows = ((d && d.list) || []).map(decorateGift)
-      this.setData({ all: rows }, () => this.applyTab())
+  applyMall(list) {
+    const rows = ((list || []) && list.length ? list : []).map(decorateGift)
+    this.setData({ all: rows }, () => {
+      this.applyTab()
       this.paintPoints()
     })
+  },
+
+  loadMall() {
+    call('member', { action: 'mallList' }, { mock: null }).then((d) => this.applyMall((d && d.list) || []))
   },
 
   applyTab() {
@@ -336,7 +356,7 @@ Page({
       wx.hideLoading()
       if (!d) return
       const price = Number(d.price) || gift.count
-      const tail = d.isCoupon ? '\n券已放入「我的券」' : '\n客服会在 24 小时内联系发货'
+      const tail = '\n可在「我的 → 我的兑换」查看'
       wx.showModal({
         title: '兑换成功',
         content: d.name + '\n已扣除 ' + price + ' 积分' + tail,

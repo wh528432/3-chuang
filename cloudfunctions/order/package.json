@@ -4,6 +4,7 @@
   "description": "积庆新茶 · 交易闭环（购物车 / 下单 / 订单 / 支付）",
   "main": "index.js",
   "dependencies": {
-    "wx-server-sdk": "~2.6.3"
+    "wx-server-sdk": "~2.6.3",
+    "sax": "1.6.2"
   }
 }

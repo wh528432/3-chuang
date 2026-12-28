@@ -25,6 +25,7 @@ const ROWS = [
   { key: 'tree', icon: 'ic-plant-outline', title: '我认养的茶树', right: '', url: '/pages/adopt/index' },
   { key: 'trace', icon: 'ic-qrcode-outline', title: '我的溯源码', right: '', url: '/pages/trace/index' },
   { key: 'invite', icon: 'ic-gift-outline', title: '邀请有礼', right: '', url: '/pages/invite/index' },
+  { key: 'redeem', icon: 'ic-gift-outline', title: '我的兑换', right: '', url: '/pages/redeem-list/index' },
   { key: 'b2b', icon: 'ic-coffee-outline', title: 'B 端合作与寄样', right: '定制茶底 · 检测报告', url: '/pages/b2b/index' },
   { key: 'privacy', icon: 'ic-user-outline', title: '隐私政策', right: '', url: '/pages/privacy/index' },
   { key: 'diagnose', icon: 'ic-leaf-outline', title: '连接诊断', right: '看数据库通没通', url: '/pages/diagnose/index' }
@@ -355,7 +356,7 @@ Page({
   /** 四宫格角标 = 各状态真实订单条数，取不到就留空 */
   loadOrders() {
     const tasks = ORDER_TABS.map((t) =>
-      call('order', { action: 'list', status: t.status, page: 1, size: 20 }, { mock: null }).then(
+      call('order', { action: 'list', status: t.status, page: 1, size: 20 }, { mock: null, silent: true }).then(
         (d) => (d && Array.isArray(d.list) ? d.list.length : 0)
       )
     )
@@ -372,14 +373,25 @@ Page({
 
   /** 券张数 / 预约 / 认养 / 溯源 / 邀请，全部来自云函数，没有就不显示 */
   loadExtras() {
-    call('member', { action: 'myCoupons', status: 'unused' }, { mock: null }).then((d) => {
+    call('member', { action: 'myCoupons', status: 'unused' }, { mock: null, silent: true }).then((d) => {
       if (!this.data.loggedIn) return
       const counts = d && d.counts
-      if (!counts || typeof counts.unused !== 'number') {
-        this.setData({ 'assets[1].n': '', 'assets[1].text': false })
-        return
-      }
-      this.setData({ 'assets[1].n': String(counts.unused), 'assets[1].text': false })
+      this.setData({
+        'assets[1].n': counts && typeof counts.unused === 'number' ? String(counts.unused) : '',
+        'assets[1].text': false
+      })
+    })
+
+    call('member', { action: 'myRedeems' }, { mock: null, silent: true }).then((d) => {
+      const list = (d && d.list) || []
+      if (!list.length) return
+      const pending = list.filter((r) => r.status === 'pending').length
+      this.setData({ 'rows[4].right': pending ? pending + ' 笔待领取' : '共 ' + list.length + ' 笔' })
+    })
+
+    call('member', { action: 'inviteInfo' }, { mock: null, silent: true }).then((d) => {
+      if (!d || typeof d.invitedCount !== 'number' || d.invitedCount <= 0) return
+      this.setData({ 'rows[3].right': '已邀 ' + d.invitedCount + ' 人' })
     })
 
     call('experience', { action: 'myBookings', status: 'active' }, { mock: null }).then((list) => {
@@ -401,10 +413,6 @@ Page({
       this.setData({ 'rows[2].right': list.length + ' 个批次' })
     })
 
-    call('member', { action: 'inviteInfo' }, { mock: null }).then((d) => {
-      if (!d || typeof d.invitedCount !== 'number' || d.invitedCount <= 0) return
-      this.setData({ 'rows[3].right': '已邀 ' + d.invitedCount + ' 人' })
-    })
   },
 
   // ---------- 交互 ----------
