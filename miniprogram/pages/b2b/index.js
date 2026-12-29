@@ -8,6 +8,15 @@ const COOPS = [
   { k: 'hotel', t: '茶室酒店', d: '茶楼酒店 · 长期供货', icon: 'ic-coffee-outline', tone: 'green' }
 ]
 
+const fmt = (ts) => {
+  if (!ts) return ''
+  const d = new Date(Number(ts))
+  const p2 = (n) => (n < 10 ? '0' + n : '' + n)
+  return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes())
+}
+
+const STATUS_TEXT = { NEW: '待跟进', FOLLOWED: '已跟进', CLOSED: '已关闭' }
+
 const CITIES = [
   '广州', '深圳', '佛山', '东莞', '珠海', '中山', '惠州', '清远', '英德', '江门', '肇庆', '汕头',
   '北京', '上海', '杭州', '南京', '苏州', '成都', '重庆', '厦门', '福州', '武汉', '长沙',
@@ -30,7 +39,9 @@ Page({
     tipState: '',
     formOk: false,
     submitting: false,
-    done: null
+    done: null,
+    history: [],
+    historyLoading: true
   },
 
   onLoad() {
@@ -39,8 +50,34 @@ Page({
     this.setData({ statusBarHeight, navTotal: statusBarHeight + 44 })
   },
 
+  onShow() {
+    this.loadHistory()
+  },
+
   onUnload() {
     if (this._doneTimer) clearTimeout(this._doneTimer)
+  },
+
+  // 我的提交记录：只能看自己 openid 的单
+  loadHistory() {
+    call('b2b', { action: 'listMine' }, { mock: null, silent: true })
+      .then((d) => {
+        const list = ((d && d.list) || []).map((q) => ({
+          _id: q._id || q.inquiryNo,
+          inquiryNo: q.inquiryNo || '',
+          typeText: q.coopType || (q.type === 'sample' ? '寄样申请' : '定制询价'),
+          city: q.city || '',
+          useCase: q.demand || '',
+          company: q.company || '',
+          contact: q.contact || '',
+          status: q.status || 'NEW',
+          statusText: STATUS_TEXT[q.status] || '待跟进',
+          tone: q.status === 'FOLLOWED' ? 'ok' : q.status === 'CLOSED' ? 'dim' : 'warn',
+          createdAtText: fmt(q.createdAt)
+        }))
+        this.setData({ history: list, historyLoading: false })
+      })
+      .catch(() => this.setData({ history: [], historyLoading: false }))
   },
 
   onBack() {
@@ -115,6 +152,7 @@ Page({
           return
         }
         this.setData({ formOk: true, tipState: 'ok', tipText: r.tip || '已提交' })
+        this.loadHistory()
         if (this._doneTimer) clearTimeout(this._doneTimer)
         this._doneTimer = setTimeout(() => this.setData({ done: r }), 800)
       })
@@ -140,6 +178,7 @@ Page({
       tipText: '',
       formOk: false
     })
+    this.loadHistory()
   },
 
   onShareAppMessage() {

@@ -427,3 +427,84 @@
   background: transparent;
   box-shadow: inset 0 0 0 2rpx var(--color-line-2);
 }
+
+/* ---------- 我的提交记录 ---------- */
+.b2b-hlist {
+  margin: 0 40rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 18rpx;
+}
+.b2b-hitem {
+  padding: 26rpx 28rpx;
+  border-radius: 22rpx;
+  background: var(--color-surface);
+  box-shadow: 0 2rpx 10rpx rgba(23, 20, 15, 0.04);
+}
+.b2b-hhd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.b2b-hno {
+  font-family: var(--font-num);
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-hst {
+  flex: 0 0 auto;
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.4;
+}
+.b2b-hst-warn {
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.b2b-hst-ok {
+  color: var(--color-green);
+  background: var(--color-green-soft);
+}
+.b2b-hst-dim {
+  color: var(--color-muted);
+  background: var(--color-bg-deep);
+}
+.b2b-hsub {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: var(--color-text-2);
+}
+.b2b-hdemand {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 23rpx;
+  line-height: 1.65;
+  color: var(--color-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.b2b-hft {
+  margin-top: 14rpx;
+  padding-top: 12rpx;
+  border-top: 2rpx solid var(--color-line);
+  font-size: 21rpx;
+  color: var(--color-muted-2);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-h-empty {
+  margin: 0 40rpx;
+  padding: 44rpx 0;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--color-muted-2);
+  border-radius: 22rpx;
+  background: var(--color-surface);
+  box-shadow: 0 2rpx 10rpx rgba(23, 20, 15, 0.04);
+}

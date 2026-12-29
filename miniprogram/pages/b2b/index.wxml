@@ -117,6 +117,28 @@
       </view>
     </block>
 
+    <!-- 我的提交记录 -->
+    <view class="b2b-sect-h">
+      <text class="b2b-h2">提交记录</text>
+      <view class="b2b-mark">记</view>
+    </view>
+
+    <view class="b2b-hlist" wx:if="{{history.length}}">
+      <view class="b2b-hitem" wx:for="{{history}}" wx:key="_id">
+        <view class="b2b-hhd">
+          <text class="b2b-hno">{{item.inquiryNo}}</text>
+          <text class="b2b-hst b2b-hst-{{item.tone}}">{{item.statusText}}</text>
+        </view>
+        <view class="b2b-hsub">
+          <text>{{item.typeText}}</text>
+          <text wx:if="{{item.city}}"> · {{item.city}}</text>
+        </view>
+        <text class="b2b-hdemand" wx:if="{{item.useCase}}">{{item.useCase}}</text>
+        <view class="b2b-hft">{{item.createdAtText}}</view>
+      </view>
+    </view>
+    <view class="b2b-h-empty" wx:if="{{!history.length && !historyLoading}}">还没有提交记录，提交后可以在这里查看</view>
+
     <view class="b2b-space"></view>
   </view>
 
