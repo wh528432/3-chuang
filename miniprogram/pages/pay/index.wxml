@@ -54,47 +54,6 @@
           </view>
           <view class="pm-radio {{method === 'demo' ? 'is-on' : ''}}"></view>
         </view>
-
-        <view class="pm {{method === 'offline' ? 'is-on' : ''}}" data-m="offline" bindtap="onPickMethod" hover-class="pm-hover">
-          <view class="pm-ic"><view class="ic ic-users-outline"></view></view>
-          <view class="pm-main">
-            <view class="pm-line">
-              <text class="pm-t">线下转账</text>
-            </view>
-          </view>
-          <view class="pm-radio {{method === 'offline' ? 'is-on' : ''}}"></view>
-        </view>
-      </view>
-    </view>
-
-    <!-- 线下收款信息 -->
-    <view class="sect" wx:if="{{method === 'offline'}}">
-      <view class="sect-hd">
-        <text class="sect-t">收款信息</text>
-        <text class="sect-en">TRANSFER</text>
-      </view>
-
-      <view class="pay-card">
-        <block wx:if="{{qrcode}}">
-          <view class="qr-wrap">
-            <image class="qr-img" src="{{qrcode}}" mode="aspectFit" show-menu-by-longpress bindtap="onViewQrcode" />
-            <text class="qr-tip">长按保存，微信扫码转账</text>
-          </view>
-        </block>
-        <view class="pm-row" wx:else>
-          <text class="pm-row-k">收款码</text>
-          <text class="pm-row-v pm-row-weak">未配置</text>
-        </view>
-
-        <view class="pm-row" wx:if="{{kefu}}" bindtap="onCopyKefu" hover-class="pm-hover">
-          <text class="pm-row-k">客服微信</text>
-          <text class="pm-row-v">{{kefu}}</text>
-          <text class="pm-row-act">复制</text>
-        </view>
-        <view class="pm-row" wx:else>
-          <text class="pm-row-k">客服微信</text>
-          <text class="pm-row-v pm-row-weak">未配置</text>
-        </view>
       </view>
     </view>
 
@@ -134,17 +93,17 @@
 
   <view class="actionbar">
     <view class="act-info">
-      <text class="act-label">{{method === 'demo' ? '微信支付' : (requested ? '已通知客服' : '线下转账')}}</text>
+      <text class="act-label">微信支付</text>
       <view class="act-price-row">
         <view class="price act-price"><text class="rmb">¥</text><text>{{amountText}}</text></view>
       </view>
     </view>
     <view
-      class="btn act-btn {{paying || notifying ? 'is-busy' : ''}}"
+      class="btn act-btn {{paying ? 'is-busy' : ''}}"
       hover-class="btn-hover"
-      bindtap="{{method === 'demo' ? 'onDemoPay' : 'onNotifyTransfer'}}"
+      bindtap="onDemoPay"
     >
-      {{method === 'demo' ? (paying ? '支付中…' : '立即支付') : (notifying ? '通知中…' : (requested ? '再次通知' : '我已转账'))}}
+      {{paying ? '支付中…' : '立即支付'}}
     </view>
   </view>
 

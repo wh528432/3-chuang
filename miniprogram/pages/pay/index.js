@@ -45,7 +45,6 @@ Page({
       from: (query && query.from) || ''
     })
     this.loadPreview()
-    this.loadKefu()
   },
 
   // ---------- 优惠券 ----------
