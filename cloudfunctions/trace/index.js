@@ -16,7 +16,6 @@ const NO_DB_TIP = '数据库集合尚未创建：请打开「我的 → 连接�
 const _ = db.command
 const TRACES = 'traces'
 const BATCHES = 'batches'
-const PRODUCT_CODES = 'product_codes'
 
 function shape(t) {
   return {
@@ -52,23 +51,6 @@ exports.main = async (event) => {
       }
 
       if (!doc) {
-        // 库存商品唯一码（product_codes）：每个包装一个码
-        try {
-          const pc = await db.collection(PRODUCT_CODES).where({ code }).limit(1).get()
-          const item = (pc.data || [])[0]
-          if (item) {
-            try {
-              await db.collection(PRODUCT_CODES).doc(item._id).update({
-                data: { scanCount: _.inc(1), lastScanAt: Date.now(), lastScanBy: OPENID || '', updatedAt: Date.now() }
-              })
-            } catch (e) {
-              console.warn('[trace] 商品码扫码计数失败', e.message)
-            }
-            return { ok: true, data: shape(Object.assign({}, item, { checkResult: '' })) }
-          }
-        } catch (e) {
-          // 集合未建或查询失败都按查不到处理
-        }
         return { ok: false, msg: '没有查到这枚溯源码，请核对包装上的编号' }
       }
 

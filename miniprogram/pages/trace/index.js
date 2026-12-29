@@ -4,7 +4,7 @@
 
 const { call } = require('../../utils/cloud')
 
-const NOTE = '溯源码由一物一码系统生成，扫码记录会留存。若同一码被重复扫描异常，系统将提示风险。'
+const NOTE = '溯源码由系统生成，扫码记录会留存；每个商品一个码，扫码可查看该商品在溯源后台录入的信息。'
 const ORIGIN_IMAGE = '/images/field-path.jpg'
 
 /** 把云函数返回的溯源文档映射成页面结构，空字段直接不出现 */

@@ -17,8 +17,7 @@ const ENTRIES = [
   { key: 'b2b', name: 'B 端询价', icon: 'ic-users-outline', url: '/packages/admin/pages/b2b/index' },
   { key: 'coupon', name: '优惠券', icon: 'ic-gift-outline', url: '/packages/admin/pages/products/index?tab=coupon' },
   { key: 'vip', name: '会员开卡', icon: 'ic-user-outline', url: '/packages/admin/pages/member/index' },
-  { key: 'vipcards', name: '开卡记录', icon: 'ic-calendar-outline', url: '/packages/admin/pages/vipcards/index' },
-  { key: 'productqr', name: '商品二维码', icon: 'ic-qrcode-outline', url: '/packages/admin/pages/productqr/index' }
+  { key: 'vipcards', name: '开卡记录', icon: 'ic-calendar-outline', url: '/packages/admin/pages/vipcards/index' }
 ]
 
 const METRICS = [

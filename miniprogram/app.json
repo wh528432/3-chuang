@@ -46,8 +46,7 @@
         "pages/tickets/index",
         "pages/redeems/index",
         "pages/member/index",
-        "pages/vipcards/index",
-        "pages/productqr/index"
+        "pages/vipcards/index"
       ]
     }
   ],

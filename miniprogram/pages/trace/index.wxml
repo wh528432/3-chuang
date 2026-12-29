@@ -17,14 +17,14 @@
     <!-- 没有 ?code=：扫描 / 手动输入入口 -->
     <view class="search" wx:if="{{!head}}">
       <view class="sr-mark"><view class="ic ic-qrcode-outline"></view></view>
-      <text class="sr-title">请扫描包装上的溯源码</text>
-      <text class="sr-sub">每个包装都有唯一编号，扫码或手动输入即可查看这一袋茶的来路</text>
+      <text class="sr-title">请扫描商品溯源码</text>
+      <text class="sr-sub">每个商品都有专属溯源码，扫码或手动输入即可查看商品信息</text>
 
       <view class="sr-row">
         <input
           class="sr-input"
           value="{{input}}"
-          placeholder="输入包装上的溯源码"
+          placeholder="输入商品溯源码"
           placeholder-class="sr-ph"
           confirm-type="search"
           bindinput="onInput"

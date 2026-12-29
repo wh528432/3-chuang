@@ -2263,28 +2263,6 @@ async function actionVipCardList(event) {
   return ok({ list, page, hasMore: page * size < total, total })
 }
 
-// 商品二维码（每个商品一个普通二维码，内容为商品信息文本）
-async function actionProductQrList(event) {
-  try {
-    const res = await db.collection('product_qrs').limit(50).get()
-    const list = (res.data || [])
-      .sort((a, b) => toNum(a.sort) - toNum(b.sort))
-      .map((q) => ({
-        productId: toStr(q.productId, 40),
-        productName: toStr(q.productName, 60),
-        specName: toStr(q.specName, 40),
-        unit: toStr(q.unit, 12),
-        priceText: toStr(q.priceText, 20),
-        qrText: toStr(q.qrText, 1200),
-        qrDataUrl: toStr(q.qrDataUrl, 200000),
-        updatedAtText: fmtTime(q.updatedAt)
-      }))
-    return ok({ list })
-  } catch (e) {
-    return ok({ list: [], error: String((e && (e.errMsg || e.message)) || e).slice(0, 100) })
-  }
-}
-
 // ---------------------------------------------------------------- 内容审核
 
 async function actionPostReviewList(event) {
@@ -2500,7 +2478,6 @@ exports.main = async (event) => {
     if (action === 'memberFindByPhone') return await actionMemberFindByPhone(event)
     if (action === 'memberOpenCard') return await actionMemberOpenCard(OPENID, event)
     if (action === 'vipCardList') return await actionVipCardList(event)
-    if (action === 'productQrList') return await actionProductQrList(event)
 
     if (action === 'postReviewList') return await actionPostReviewList(event)
     if (action === 'postReview') return await actionPostReview(OPENID, event)
