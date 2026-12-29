@@ -34,10 +34,10 @@ const ROWS = [
 const DEFAULT_AVATAR = '/images/logo.jpg'
 const LOGIN_HINT = '登录后查看'
 
-// 会员卡方案：价格与开卡方式由门店运营配置，页面只做文案切换，绝不写死金额
+// 会员卡方案：售价写死（与 admin 云函数一致）
 const VIP_PLANS = {
-  month: { key: 'month', name: '月卡' },
-  quarter: { key: 'quarter', name: '季卡' }
+  month: { key: 'month', name: '月卡', price: 199 },
+  quarter: { key: 'quarter', name: '季卡', price: 499 }
 }
 
 function fmtNum(n) {
@@ -486,7 +486,7 @@ Page({
 
     const lines = [
       '请到门店由店员办理开卡 / 续费（店员输入你留的手机号即可）。',
-      '店员会先生成开卡账单，账单出现在「我的订单 → 待付款」；付款并由客服确认收款后，会员卡才生效并自动发券。',
+      '月卡 ¥199、季卡 ¥499。店员会先生成开卡账单，账单出现在「我的订单 → 待付款」；付款并由客服确认收款后，会员卡才生效并自动发券。',
       '月卡含 1 张、季卡含 3 张茶园体验券，每张抵 68 元，仅限茶园体验预约；一次预约只能用一张，不能与积分兑换的体验券叠加。',
       '生日礼：每年 1 张 100 元商品代金券，仅限商城商品。',
       '当前等级：' + this.data.card.level

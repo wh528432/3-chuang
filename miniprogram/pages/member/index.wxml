@@ -117,7 +117,7 @@
             hover-class="vp-pl-hover"
           >
             <text class="vp-pl-t">月卡</text>
-            <text class="vp-pl-b">价格 · 运营配置</text>
+            <text class="vp-pl-b">¥199</text>
           </view>
           <view
             class="vp-pl {{vipPlan === 'quarter' ? 'vp-pl-on' : ''}}"
@@ -126,7 +126,7 @@
             hover-class="vp-pl-hover"
           >
             <text class="vp-pl-t">季卡</text>
-            <text class="vp-pl-b">价格 · 运营配置</text>
+            <text class="vp-pl-b">¥499</text>
           </view>
         </view>
 

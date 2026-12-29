@@ -2005,9 +2005,9 @@ async function actionMemberOpenCard(openid, event) {
   const planName = plan === 'quarter' ? '季卡' : '月卡'
   const birthday = toStr(event.birthday, 10)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return fail('请选择顾客生日')
-  const amount = round2(event.amount)
-  if (!(amount > 0)) return fail('请填写开卡金额')
-  if (amount > 100000) return fail('开卡金额过大')
+  // 会员卡售价写死：月卡 199 元、季卡 499 元（不信任前端传的金额）
+  const VIP_PRICES = { month: 199, quarter: 499 }
+  const amount = VIP_PRICES[plan]
 
   let targetUser = null
   try {

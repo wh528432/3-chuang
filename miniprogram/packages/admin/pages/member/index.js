@@ -4,6 +4,9 @@
 // 生日礼由定时任务在生日当天发 1 张 100 元商品券（每年 1 张）。
 const { call } = require('../../../../utils/cloud')
 
+// 会员卡售价写死（与 admin 云函数一致）
+const VIP_PRICES = { month: 199, quarter: 499 }
+
 function pad2(n) {
   return n < 10 ? '0' + n : '' + n
 }
@@ -22,7 +25,6 @@ Page({
     candidates: [],
     pickedIndex: -1,
     plan: 'month',
-    amount: '',
     birthday: '',
     today: todayStr(),
     submitting: false,
@@ -83,9 +85,6 @@ Page({
     this.setData({ birthday: e.detail.value || '' })
   },
 
-  onAmount(e) {
-    this.setData({ amount: e.detail.value || '' })
-  },
 
   onOpen() {
     if (this.data.submitting) return
@@ -98,11 +97,7 @@ Page({
       wx.showToast({ title: '请选择顾客生日', icon: 'none' })
       return
     }
-    const amount = Number(this.data.amount)
-    if (!(amount > 0)) {
-      wx.showToast({ title: '请填写开卡金额', icon: 'none' })
-      return
-    }
+    const amount = VIP_PRICES[this.data.plan]
     const planName = this.data.plan === 'quarter' ? '季卡' : '月卡'
     const count = this.data.plan === 'quarter' ? 3 : 1
     const isRenew = !!(hit.card && hit.card.active)
@@ -122,8 +117,7 @@ Page({
             action: 'memberOpenCard',
             openid: hit.openid,
             plan: this.data.plan,
-            birthday: this.data.birthday,
-            amount
+            birthday: this.data.birthday
           },
           { mock: null }
         )
@@ -145,7 +139,6 @@ Page({
       pickedIndex: -1,
       searched: false,
       plan: 'month',
-      amount: '',
       birthday: '',
       result: null
     })

@@ -63,10 +63,10 @@
         <view class="mo-picker {{birthday ? '' : 'is-ph'}}">{{birthday || '选择生日（用于生日礼券）'}}</view>
       </picker>
 
-      <view class="mo-k">开卡金额（元）</view>
-      <input class="mo-input mo-amount" type="digit" placeholder="本次开卡 / 续费金额" placeholder-class="mo-ph" value="{{amount}}" bindinput="onAmount" />
+      <view class="mo-k">开卡金额</view>
+      <view class="mo-amount-fixed">{{plan === 'quarter' ? '¥499' : '¥199'}}</view>
 
-      <view class="mo-hint">先生成待付款账单，推到顾客「我的订单 → 待付款」；顾客付款后由客服确认收款，订单直接变已完成，此时才发券。月卡 1 张、季卡 3 张茶园体验券（每张抵 68 元，仅限茶园预约，一次只能用一张，不能与积分体验券叠加）；生日礼为每年 1 张 100 元商品券。</view>
+      <view class="mo-hint">先生成待付款账单，推到顾客「我的订单 → 待付款」；顾客付款后由客服确认收款，订单直接变已完成，此时才发券。月卡 ¥199（1 张体验券）、季卡 ¥499（3 张体验券），每张抵 68 元，仅限茶园预约，一次只能用一张，不能与积分体验券叠加；生日礼为每年 1 张 100 元商品券。</view>
 
       <view class="mo-btn {{submitting ? 'is-off' : ''}}" bindtap="onOpen" hover-class="btn-hover">{{submitting ? '生成中…' : (plan === 'quarter' ? '生成开卡账单（季卡）' : '生成开卡账单（月卡）')}}</view>
     </view>
