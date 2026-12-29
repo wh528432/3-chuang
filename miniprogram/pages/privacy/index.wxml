@@ -1,45 +1,73 @@
 <!-- pages/privacy/index.wxml -->
-<view class="screen">
+<view class="screen pp-screen">
 
   <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
     <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
       <view class="ic ic-chevron-right-outline"></view>
     </view>
-    <text class="nav-title">隐私政策</text>
+    <text class="nav-ptitle">隐私政策</text>
   </view>
 
-  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:80rpx;">
+  <view class="page pp-page" style="padding-top:{{navTotal}}px;">
 
-    <view class="head">
-      <text class="head-title">积庆新茶隐私政策</text>
-      <text class="head-sub">更新日期 {{updated}}</text>
-      <text class="head-p">我们只收集提供服务所必需的信息，且只在你主动使用时收集。下面逐项说明收集什么、为什么、能不能不给。</text>
-    </view>
-
-    <view class="list">
-      <view class="item" wx:for="{{items}}" wx:key="k">
-        <view class="item-t">{{item.t}}</view>
-        <text class="item-d">{{item.d}}</text>
+    <!-- 品牌区 -->
+    <view class="pp-brand">
+      <view class="pp-seal">
+        <text class="pp-seal-t">积</text>
+        <text class="pp-seal-t">庆</text>
+      </view>
+      <view class="pp-brand-r">
+        <text class="pp-name">积庆新茶</text>
+        <text class="pp-en">JIQING TEA · SINCE 1961</text>
       </view>
     </view>
 
-    <view class="block">
-      <text class="block-t">存储与安全</text>
-      <text class="block-p">数据存储在微信云开发（腾讯云）境内节点，仅项目内部必要角色可访问；管理操作全部留痕（操作人、动作、时间）。我们不会出售或共享你的个人信息。</text>
+    <!-- 更新提示 -->
+    <view class="pp-card">
+      <text class="pp-h">隐私政策更新提示</text>
+      <text class="pp-p">我们深知个人信息对您的重要性，并会尽全力保护您的个人信息安全可靠。本政策将帮助您了解我们如何收集、使用、存储和共享您的个人信息。</text>
+      <view class="pp-dates">
+        <text>更新日期：2026年12月28日</text>
+        <text>生效日期：2026年12月28日</text>
+      </view>
     </view>
 
-    <view class="block">
-      <text class="block-t">你的权利</text>
-      <text class="block-p">你可以随时要求查询、更正或删除你的个人信息，也可以在「我的」页面联系客服处理。注销账号后，身份标识与积分将被清除，历史订单按法规留存。</text>
+    <!-- 目录 -->
+    <view class="pp-card">
+      <text class="pp-h">目录</text>
+      <view
+        class="pp-toc-item {{index === 0 ? 'is-first' : ''}}"
+        wx:for="{{sections}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bindtap="onJump"
+        hover-class="pp-toc-hover"
+      >
+        <text class="pp-num">{{index + 1}}</text>
+        <text class="pp-toc-t">{{item.toc}}</text>
+        <view class="ic ic-chevron-right-outline pp-arrow"></view>
+      </view>
     </view>
 
-    <view class="block">
-      <text class="block-t">联系我们</text>
-      <text class="block-p">通过「我的」页面的「联系客服」与我们沟通。客服微信、电话与营业执照信息由运营在日常配置中维护。</text>
-      <view class="btn btn-ghost btn-sm" hover-class="btn-hover" bindtap="onContact" style="margin-top:20rpx;">如何联系</view>
+    <!-- 正文章节 -->
+    <view class="pp-card" wx:for="{{sections}}" wx:key="id" id="{{item.id}}">
+      <text class="pp-h">{{item.title}}</text>
+      <text class="pp-p" wx:for="{{item.paras}}" wx:for-item="p" wx:for-index="pi" wx:key="*this">{{p}}</text>
     </view>
 
-    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+    <view class="pp-foot">积 善 之 家 · 必 有 余 庆</view>
+    <view class="pp-space"></view>
+  </view>
+
+  <!-- 底部同意栏 -->
+  <view class="pp-bar {{shake ? 'is-shake' : ''}}">
+    <view class="pp-agree" bindtap="onToggleAgree">
+      <view class="pp-chk {{agreed ? 'is-on' : ''}} {{warn ? 'is-warn' : ''}}">
+        <view class="pp-check"></view>
+      </view>
+      <text class="pp-agree-t">我已阅读并同意《隐私政策》</text>
+    </view>
+    <view class="pp-btn {{ok ? 'is-ok' : ''}}" bindtap="onAgree" hover-class="btn-hover">{{ok ? '已同意' : '同意'}}</view>
   </view>
 
 </view>
