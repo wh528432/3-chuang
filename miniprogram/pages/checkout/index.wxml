@@ -192,7 +192,7 @@
         <text class="k">合计</text>
         <view class="price sum-p"><text class="rmb">¥</text><text>{{payAmountText}}</text></view>
       </view>
-      <view class="note">优惠与运费以提交时的服务端结算为准 · 客服确认收款后 48 小时内发出</view>
+      <view class="note">客服确认收款后 48 小时内发出</view>
     </view>
 
     <!-- 选择优惠券 -->

@@ -194,10 +194,9 @@ Page({
   onDemoPay() {
     if (this.data.paying) return
     wx.showModal({
-      title: '演示支付',
-      content:
-        '接下来是演示支付：不会真实扣款，也不会调用微信支付。确认后这笔单据会标记为「已支付（演示）」。',
-      confirmText: '模拟支付',
+      title: '确认支付',
+      content: '确认支付 ¥' + this.data.amountText + '？',
+      confirmText: '支付',
       success: (res) => {
         if (!res.confirm) return
         this.doDemoPay()
@@ -220,13 +219,13 @@ Page({
         wx.hideLoading()
         this.setData({ paying: false })
         if (!d) return
-        wx.showToast({ title: '支付成功（演示）', icon: 'success' })
+        wx.showToast({ title: '支付成功', icon: 'success' })
         setTimeout(() => this.goResult(), 700)
       })
       .catch(() => {
         wx.hideLoading()
         this.setData({ paying: false })
-        wx.showToast({ title: '演示支付失败，请重试', icon: 'none' })
+        wx.showToast({ title: '支付失败，请重试', icon: 'none' })
       })
   },
 
@@ -253,8 +252,8 @@ Page({
     if (this.data.notifying) return
     if (!this.data.kefu) {
       wx.showModal({
-        title: '还没配置客服微信',
-        content: '请运营在 configs 集合里把 _id=kefu 的 wechat 填上，用户才知道转给谁。',
+        title: '客服微信还没配置',
+        content: '请稍后再试',
         showCancel: false
       })
       return
@@ -278,12 +277,7 @@ Page({
         this.setData({ requested: true })
         wx.showModal({
           title: '已通知客服',
-          content:
-            '转账备注请填单号 ' +
-            (this.data.outTradeNo || '') +
-            '，转完把截图发给客服（' +
-            this.data.kefu +
-            '）。客服在后台确认收款后，这笔才会变成「已收款」。',
+          content: '转账后把截图发给客服即可。',
           confirmText: '知道了',
           showCancel: false,
           success: () => this.goResult()

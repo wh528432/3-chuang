@@ -362,12 +362,3 @@
   padding: 0 var(--page-x);
 }
 
-.head-demo {
-  display: inline-block;
-  margin-top: 10rpx;
-  padding: 4rpx 14rpx;
-  border-radius: 6rpx;
-  background: var(--color-gold-soft);
-  color: var(--color-gold);
-  font-size: 18rpx;
-}

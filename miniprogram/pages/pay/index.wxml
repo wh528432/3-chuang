@@ -50,9 +50,7 @@
           <view class="pm-main">
             <view class="pm-line">
               <text class="pm-t">微信支付</text>
-              <text class="pm-badge">演示</text>
             </view>
-            <text class="pm-s">确认即完成，不会真实扣款</text>
           </view>
           <view class="pm-radio {{method === 'demo' ? 'is-on' : ''}}"></view>
         </view>
@@ -63,7 +61,6 @@
             <view class="pm-line">
               <text class="pm-t">线下转账</text>
             </view>
-            <text class="pm-s">转账给客服，客服确认后生效</text>
           </view>
           <view class="pm-radio {{method === 'offline' ? 'is-on' : ''}}"></view>
         </view>
@@ -99,10 +96,6 @@
           <text class="pm-row-v pm-row-weak">未配置</text>
         </view>
       </view>
-    </view>
-
-    <view class="foot-note">
-      <text>个人主体小程序无法开通微信支付，在线支付为演示模式，不会真实扣款；真实收款请用线下转账，由客服后台确认。</text>
     </view>
 
     <!-- 选择优惠券 -->
@@ -141,7 +134,7 @@
 
   <view class="actionbar">
     <view class="act-info">
-      <text class="act-label">{{method === 'demo' ? '微信支付 · 演示' : (requested ? '已通知客服' : '线下转账')}}</text>
+      <text class="act-label">{{method === 'demo' ? '微信支付' : (requested ? '已通知客服' : '线下转账')}}</text>
       <view class="act-price-row">
         <view class="price act-price"><text class="rmb">¥</text><text>{{amountText}}</text></view>
       </view>

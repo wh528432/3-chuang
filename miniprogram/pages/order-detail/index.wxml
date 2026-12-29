@@ -14,7 +14,6 @@
     <view class="head">
       <view class="head-top">
       <text class="head-status">{{order.statusText}}</text>
-      <text class="head-demo" wx:if="{{order.demoPaid}}">演示支付 · 未真实扣款</text>
         <text class="head-en">{{order.statusEn}}</text>
       </view>
       <text class="head-sub">{{order.headSub}}</text>
