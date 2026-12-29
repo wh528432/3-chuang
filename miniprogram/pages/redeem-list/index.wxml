@@ -87,3 +87,5 @@
     <view class="bottom-gap"></view>
   </view>
 </view>
+
+<phone-bind />

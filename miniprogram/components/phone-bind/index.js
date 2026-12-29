@@ -33,7 +33,7 @@ Component({
       // 登录是异步的：前几秒内每 0.8 秒检查一次
       this._timer = setInterval(() => {
         this._tries += 1
-        if (this._tries > 25) {
+        if (this._tries > 60) {
           clearInterval(this._timer)
           this._timer = null
           return

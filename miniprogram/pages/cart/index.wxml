@@ -108,3 +108,5 @@
   </view>
 
 </view>
+
+<phone-bind />

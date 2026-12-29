@@ -112,3 +112,5 @@
   </view>
 
 </view>
+
+<phone-bind />

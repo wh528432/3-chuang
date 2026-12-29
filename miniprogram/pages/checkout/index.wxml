@@ -253,3 +253,5 @@
   </view>
 
 </view>
+
+<phone-bind />

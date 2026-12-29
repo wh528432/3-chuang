@@ -83,3 +83,5 @@
   </view>
 
 </view>
+
+<phone-bind />
