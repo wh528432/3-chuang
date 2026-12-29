@@ -508,3 +508,50 @@
   background: var(--color-surface);
   box-shadow: 0 2rpx 10rpx rgba(23, 20, 15, 0.04);
 }
+
+/* 已跟进/已合作状态标签 */
+.b2b-hst-coop {
+  color: #8a6a30;
+  background: var(--color-gold-soft);
+}
+
+/* 客服微信提示（记录下方小卡片） */
+.b2b-hwx {
+  margin-top: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 16rpx 20rpx;
+  border-radius: 14rpx;
+  background: var(--color-green-soft);
+}
+.b2b-hwx-l {
+  min-width: 0;
+}
+.b2b-hwx-t {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-green);
+}
+.b2b-hwx-p {
+  display: block;
+  margin-top: 4rpx;
+  font-family: var(--font-num);
+  font-size: 27rpx;
+  letter-spacing: 1rpx;
+  line-height: 1.4;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-hwx-btn {
+  flex: 0 0 auto;
+  padding: 8rpx 22rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+}

@@ -135,6 +135,15 @@
         </view>
         <text class="b2b-hdemand" wx:if="{{item.useCase}}">{{item.useCase}}</text>
         <view class="b2b-hft">{{item.createdAtText}}</view>
+
+        <!-- 客服已跟进：给出客服微信号（= 操作客服登录后台的手机号） -->
+        <view class="b2b-hwx" wx:if="{{item.showWx}}">
+          <view class="b2b-hwx-l">
+            <text class="b2b-hwx-t">请添加客服微信</text>
+            <text class="b2b-hwx-p">{{item.followPhone}}</text>
+          </view>
+          <view class="b2b-hwx-btn" catchtap="onCopy" data-text="{{item.followPhone}}" hover-class="btn-hover">复制</view>
+        </view>
       </view>
     </view>
     <view class="b2b-h-empty" wx:if="{{!history.length && !historyLoading}}">还没有提交记录，提交后可以在这里查看</view>

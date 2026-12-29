@@ -1,2 +1,21 @@
 /* packages/admin/pages/b2b/index.wxss */
 @import "../../admin.wxss";
+/* 已跟进/已合作：显示操作客服（手机号即客服微信号） */
+.st-gold {
+  color: #8a6a30;
+}
+.lc-follow {
+  margin-top: 14rpx;
+}
+.lc-follow-t {
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: var(--color-green);
+  font-variant-numeric: tabular-nums;
+}
+.b2b-hint {
+  margin: 24rpx 32rpx 0;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--color-muted);
+}

@@ -1541,10 +1541,11 @@ async function actionB2bList(event) {
     company: toStr(q.company, 60) || '未留公司名',
     contact: toStr(q.contact, 20),
     phone: toStr(q.phone, 20),
+    followPhone: toStr(q.followPhone, 20),
     demand: toStr(q.demand, 200),
     qty: toStr(q.qty, 30),
     status: q.status || 'NEW',
-    statusText: q.status === 'FOLLOWED' ? '已跟进' : q.status === 'CLOSED' ? '已关闭' : '待跟进',
+    statusText: q.status === 'FOLLOWED' ? '已跟进' : q.status === 'COOPERATED' ? '已合作' : q.status === 'CLOSED' ? '已关闭' : '待跟进',
     createdAtText: fmtTime(q.createdAt)
   }))
   return ok({ list, page, status, hasMore: list.length >= size })
@@ -1554,20 +1555,42 @@ async function actionB2bHandle(openid, event) {
   const id = toStr(event._id || event.id, 40)
   if (!id) return fail('缺少询价单 ID')
   const status = toStr(event.status, 12) || 'FOLLOWED'
-  if (['NEW', 'FOLLOWED', 'CLOSED'].indexOf(status) < 0) return fail('状态不正确')
+  if (['NEW', 'FOLLOWED', 'COOPERATED', 'CLOSED'].indexOf(status) < 0) return fail('状态不正确')
 
   const now = Date.now()
-  const updated = await updateById(B2B, id, {
+  const patch = {
     status,
     note: toStr(event.note, 200),
-    followedBy: openid,
-    followedAt: now,
     updatedAt: now
-  })
+  }
+  // 跟进时记下操作客服的登录手机号（即客服微信号），客户端会展示给客户
+  if (status === 'FOLLOWED') {
+    patch.followedBy = openid
+    patch.followedAt = now
+    patch.followPhone = toStr(event.followPhone, 20)
+  }
+  if (status === 'COOPERATED') {
+    patch.coopBy = openid
+    patch.coopAt = now
+  }
+  // 回到待跟进时清掉之前跟进/合作信息（便于撤回误操作）
+  if (status === 'NEW') {
+    patch.followedBy = ''
+    patch.followedAt = 0
+    patch.followPhone = ''
+    patch.coopBy = ''
+    patch.coopAt = 0
+  }
+  const updated = await updateById(B2B, id, patch)
   if (!updated) return fail('询价单不存在或没有变化')
 
-  await logOp(openid, 'b2bHandle', id, { status })
-  return ok({ _id: id, status, statusText: status === 'FOLLOWED' ? '已跟进' : status === 'CLOSED' ? '已关闭' : '待跟进' })
+  await logOp(openid, 'b2bHandle', id, { status, followPhone: patch.followPhone || '' })
+  return ok({
+    _id: id,
+    status,
+    followPhone: patch.followPhone || '',
+    statusText: status === 'FOLLOWED' ? '已跟进' : status === 'COOPERATED' ? '已合作' : status === 'CLOSED' ? '已关闭' : '待跟进'
+  })
 }
 
 // ---------------------------------------------------------------- 内容审核

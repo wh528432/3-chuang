@@ -15,7 +15,7 @@ const fmt = (ts) => {
   return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes())
 }
 
-const STATUS_TEXT = { NEW: '待跟进', FOLLOWED: '已跟进', CLOSED: '已关闭' }
+const STATUS_TEXT = { NEW: '待跟进', FOLLOWED: '已跟进', COOPERATED: '已合作', CLOSED: '已关闭' }
 
 const CITIES = [
   '广州', '深圳', '佛山', '东莞', '珠海', '中山', '惠州', '清远', '英德', '江门', '肇庆', '汕头',
@@ -54,13 +54,17 @@ Page({
     this.loadHistory()
   },
 
+  onPullDownRefresh() {
+    this.loadHistory().then(() => wx.stopPullDownRefresh())
+  },
+
   onUnload() {
     if (this._doneTimer) clearTimeout(this._doneTimer)
   },
 
   // 我的提交记录：只能看自己 openid 的单
   loadHistory() {
-    call('b2b', { action: 'listMine' }, { mock: null, silent: true })
+    return call('b2b', { action: 'listMine' }, { mock: null, silent: true })
       .then((d) => {
         const list = ((d && d.list) || []).map((q) => ({
           _id: q._id || q.inquiryNo,
@@ -72,7 +76,9 @@ Page({
           contact: q.contact || '',
           status: q.status || 'NEW',
           statusText: STATUS_TEXT[q.status] || '待跟进',
-          tone: q.status === 'FOLLOWED' ? 'ok' : q.status === 'CLOSED' ? 'dim' : 'warn',
+          tone: q.status === 'FOLLOWED' ? 'ok' : q.status === 'COOPERATED' ? 'coop' : q.status === 'CLOSED' ? 'dim' : 'warn',
+          followPhone: q.followPhone || '',
+          showWx: (q.status === 'FOLLOWED' || q.status === 'COOPERATED') && !!q.followPhone,
           createdAtText: fmt(q.createdAt)
         }))
         this.setData({ history: list, historyLoading: false })

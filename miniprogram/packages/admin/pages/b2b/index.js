@@ -1,18 +1,28 @@
 // packages/admin/pages/b2b/index.js
-// B 端询价单：列表 + 标记已跟进（可一键拨号）
-// 列表只来自真实提交的询价单；云函数不可用时显示「服务未就绪」，不摆示例客户。
+// B 端询价单：列表 + 页签（所有记录 / 待跟进 / 已跟进 / 已合作）
+// 待跟进卡片点一下即跟进，并记录操作客服的登录手机号（= 客服微信号）
+// 已跟进卡片可标记为已合作；数据只来自真实提交的询价单
 const { call } = require('../../../../utils/cloud')
 
 const TABS = [
+  { key: 'all', name: '所有记录' },
   { key: 'NEW', name: '待跟进' },
   { key: 'FOLLOWED', name: '已跟进' },
-  { key: 'all', name: '全部' }
+  { key: 'COOPERATED', name: '已合作' }
 ]
 
 const STATUS_TEXT = {
   NEW: '待跟进',
   FOLLOWED: '已跟进',
+  COOPERATED: '已合作',
   CLOSED: '已关闭'
+}
+
+const TONE = {
+  NEW: 'warn',
+  FOLLOWED: 'ok',
+  COOPERATED: 'gold',
+  CLOSED: 'dim'
 }
 
 // 兜底结构：空列表 + offline 标记（询价单只能来自真实提交）
@@ -20,10 +30,12 @@ const EMPTY_LIST = { list: [], page: 1, hasMore: false, offline: true }
 
 function shape(q) {
   const status = q.status || 'NEW'
+  const followPhone = q.followPhone || ''
+  const followed = status === 'FOLLOWED' || status === 'COOPERATED'
   return {
     _id: q._id,
     inquiryNo: q.inquiryNo || '',
-    type: q.type || '定制询价',
+    type: q.type || '寄样申请',
     company: q.company || '未留公司名',
     contact: q.contact || '',
     phone: q.phone || '',
@@ -31,8 +43,10 @@ function shape(q) {
     qty: q.qty || '',
     city: q.city || '',
     status,
+    followPhone,
+    followedText: followed ? (followPhone ? followPhone + ' 客服已跟进' : '客服已跟进') : '',
     statusText: q.statusText || STATUS_TEXT[status] || status,
-    tone: status === 'NEW' ? 'warn' : status === 'FOLLOWED' ? 'ok' : 'dim',
+    tone: TONE[status] || 'dim',
     createdAtText: q.createdAtText || ''
   }
 }
@@ -75,6 +89,17 @@ Page({
     else wx.switchTab({ url: '/pages/member/index' })
   },
 
+  // 操作客服的登录手机号就是客服微信号
+  adminPhone() {
+    let p = ''
+    try {
+      p = wx.getStorageSync('jq_admin_phone') || ''
+    } catch (e) {
+      p = ''
+    }
+    return p || '18929833121'
+  },
+
   load(reset) {
     const page = reset ? 1 : this.data.page + 1
     const status = this.data.tab
@@ -106,28 +131,43 @@ Page({
     wx.makePhoneCall({ phoneNumber: phone }).catch(() => {})
   },
 
-  onFollow(e) {
+  // 待跟进页签下点卡片 = 跟进该单
+  onCardTap(e) {
     const id = e.currentTarget.dataset.id
     const hit = this.data.list.filter((q) => q._id === id)[0]
-    if (!hit) return
+    if (!hit || hit.status !== 'NEW') return
+    this.handle(id, 'FOLLOWED')
+  },
 
+  // 已跟进 -> 已合作
+  onCooperate(e) {
+    const id = e.currentTarget.dataset.id
+    const hit = this.data.list.filter((q) => q._id === id)[0]
+    if (!hit || hit.status !== 'FOLLOWED') return
+    this.handle(id, 'COOPERATED')
+  },
+
+  handle(id, status) {
+    const phone = this.adminPhone()
     wx.showLoading({ title: '处理中', mask: true })
     call(
       'admin',
-      { action: 'b2bHandle', _id: id, status: 'FOLLOWED' },
-      { mock: { _id: id, status: 'FOLLOWED', offline: true } }
+      { action: 'b2bHandle', _id: id, status, followPhone: phone },
+      { mock: { _id: id, status, offline: true } }
     ).then((r) => {
       wx.hideLoading()
       if (!r || r.offline) {
         wx.showToast({ title: '未处理，请稍后重试', icon: 'none' })
         return
       }
-      // 待跟进页签下标记后从列表移除，其余页签原地更新
-      const list = this.data.tab === 'NEW'
-        ? this.data.list.filter((q) => q._id !== id)
-        : this.data.list.map((q) => (q._id === id ? shape(Object.assign({}, q, { status: 'FOLLOWED' })) : q))
-      this.setData({ list })
-      wx.showToast({ title: '已标记跟进', icon: 'none' })
+      wx.showToast({
+        title: status === 'FOLLOWED' ? phone + ' 客服已跟进' : '已标记为已合作',
+        icon: 'none'
+      })
+      this.load(true)
+    }).catch(() => {
+      wx.hideLoading()
+      wx.showToast({ title: '网络异常，请稍后重试', icon: 'none' })
     })
   }
 })

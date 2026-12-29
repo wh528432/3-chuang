@@ -22,8 +22,10 @@
       </view>
     </scroll-view>
 
+    <view class="b2b-hint" wx:if="{{tab === 'NEW' && list.length}}">点击卡片，该单将标记为「已跟进」</view>
+
     <view class="list" wx:if="{{list.length}}">
-      <view class="lcard" wx:for="{{list}}" wx:key="_id">
+      <view class="lcard" wx:for="{{list}}" wx:key="_id" data-id="{{item._id}}" bindtap="onCardTap">
         <view class="lc-head">
           <text class="lc-no">{{item.inquiryNo}} · {{item.type}}</text>
           <text class="st st-{{item.tone}}">{{item.statusText}}</text>
@@ -35,6 +37,10 @@
             <text class="lc-meta">{{item.contact}} · {{item.phone}}</text>
             <text class="lc-meta-2">{{item.createdAtText}}</text>
           </view>
+        </view>
+
+        <view class="lc-follow" wx:if="{{item.followedText}}">
+          <text class="lc-follow-t">{{item.followedText}}</text>
         </view>
 
         <view class="quote-row" wx:if="{{item.city}}">
@@ -54,11 +60,11 @@
           <view class="act act-line act-sm" data-phone="{{item.phone}}" catchtap="onCall" hover-class="btn-hover">拨号</view>
           <view
             class="act act-primary act-sm"
-            wx:if="{{item.status !== 'FOLLOWED'}}"
+            wx:if="{{item.status === 'FOLLOWED'}}"
             data-id="{{item._id}}"
-            catchtap="onFollow"
+            catchtap="onCooperate"
             hover-class="btn-hover"
-          >标记已跟进</view>
+          >标记已合作</view>
         </view>
       </view>
     </view>
