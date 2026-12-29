@@ -9,6 +9,7 @@ const TABS = [
   { key: 'unpaid', name: '待付款' },
   { key: 'PAID', name: '待发货' },
   { key: 'SHIPPED', name: '待收货' },
+  { key: 'DONE', name: '已完成' },
   { key: 'aftersale', name: '售后' }
 ]
 
@@ -202,7 +203,8 @@ Page({
           wx.hideLoading()
           if (!r) return
           wx.showToast({ title: '已确认收货', icon: 'none' })
-          this.load(true)
+          // 确认收货后自动切到「已完成」页签
+          this.setData({ tab: 'DONE', list: [], page: 1, hasMore: false }, () => this.load(true))
         })
       }
     })

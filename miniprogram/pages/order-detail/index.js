@@ -284,7 +284,10 @@ Page({
           wx.hideLoading()
           if (!r) return
           wx.showToast({ title: '已确认收货', icon: 'none' })
-          this.load()
+          // 确认收货后跳到「我的订单 → 已完成」
+          setTimeout(() => {
+            wx.redirectTo({ url: '/pages/order-list/index?status=DONE' })
+          }, 600)
         })
       }
     })
