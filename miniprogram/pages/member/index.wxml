@@ -54,6 +54,7 @@
           </view>
           <text class="pf-phone" wx:if="{{loggedIn}}" bindtap="onOpenPhoneBind" hover-class="btn-hover">{{user.phone ? '手机号 ' + user.phone : '未绑定手机号 · 点此绑定'}}</text>
           <text class="pf-sub" wx:else>点头像或昵称即可修改</text>
+          <text class="pf-exp" wx:if="{{vipCard && vipCard.active}}">{{vipCard.planName}} · 有效期至 {{vipCard.endText}}</text>
         </view>
       </view>
 
@@ -101,9 +102,10 @@
           <text class="{{index === 0 ? 'vp-pk vp-pk-first' : 'vp-pk'}}" wx:for="{{card.benefits}}" wx:key="*this">{{item}}</text>
         </view>
 
-        <view class="vp-line" wx:if="{{vipCard && vipCard.active}}">{{vipCard.planName}} · 有效期至 {{vipCard.endText}}</view>
-        <view class="vp-line" wx:elif="{{vipPlan === 'month'}}">月卡 · 按月续费，权益当月生效</view>
-        <view class="vp-line" wx:else>季卡 · 一次办理 3 个月，权益连续生效</view>
+        <block wx:if="{{!(vipCard && vipCard.active)}}">
+          <view class="vp-line" wx:if="{{vipPlan === 'month'}}">月卡 · 按月续费，权益当月生效</view>
+          <view class="vp-line" wx:else>季卡 · 一次办理 3 个月，权益连续生效</view>
+        </block>
 
         <view class="vp-hint" wx:if="{{card.hint}}">{{card.hint}}</view>
       </view>
