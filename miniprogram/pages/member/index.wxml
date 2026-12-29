@@ -100,7 +100,8 @@
           <text class="vp-pk" wx:for="{{card.benefits}}" wx:key="*this">{{item}}</text>
         </view>
 
-        <view class="vp-line" wx:if="{{vipPlan === 'month'}}">月卡 · 按月续费，权益当月生效</view>
+        <view class="vp-line" wx:if="{{vipCard && vipCard.active}}">{{vipCard.planName}} · 有效期至 {{vipCard.endText}}</view>
+        <view class="vp-line" wx:elif="{{vipPlan === 'month'}}">月卡 · 按月续费，权益当月生效</view>
         <view class="vp-line" wx:else>季卡 · 一次办理 3 个月，权益连续生效</view>
 
         <view class="vp-hint" wx:if="{{card.hint}}">{{card.hint}}</view>
@@ -128,10 +129,10 @@
           </view>
         </view>
 
-        <view class="vp-cta" bindtap="onVipOpen" hover-class="vp-cta-hover">到店开卡</view>
+        <view class="vp-cta" bindtap="onVipOpen" hover-class="vp-cta-hover">{{vipCard && vipCard.active ? '续费 / 开卡' : '到店开卡'}}</view>
       </view>
 
-      <view class="vp-note">会员卡售价与开卡由门店运营配置，线上暂不收款</view>
+      <view class="vp-note">月卡含 1 张、季卡含 3 张茶园体验券；生日礼为每年 1 张 100 元商品券。开卡由门店办理</view>
 
     </view>
 

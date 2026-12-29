@@ -35,6 +35,7 @@ const TRACES = 'traces'
 const TREES = 'trees'
 const TREE_LOGS = 'tree_logs'
 const B2B = 'b2b_inquiries'
+const VIP_CARDS = 'vip_cards'
 const POSTS = 'posts'
 const COUPONS = 'coupons'
 const REFUNDS = 'refunds'
@@ -1889,6 +1890,192 @@ async function actionB2bNewQuote(openid, event) {
 
 
 
+// ---------------------------------------------------------------- 会员卡（后台开卡）
+
+// 按自然月顺延（北京时间）
+function addMonthsTs(ts, months) {
+  const TZ8 = 8 * 3600 * 1000
+  const d = new Date(Number(ts) + TZ8)
+  let y = d.getUTCFullYear()
+  let m = d.getUTCMonth() + months
+  y += Math.floor(m / 12)
+  m = ((m % 12) + 12) % 12
+  const day = d.getUTCDate()
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate()
+  const dd = Math.min(day, last)
+  return (
+    Date.UTC(y, m, dd, d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds()) - TZ8
+  )
+}
+
+// 按顾客手机号找工作台顾客：会员资料 / 订单收货 / 地址簿 / B端合作 / 预约
+async function actionMemberFindByPhone(event) {
+  const phone = toStr(event.phone, 20).trim()
+  if (!/^1[3-9]\d{9}$/.test(phone)) return fail('请输入 11 位手机号')
+
+  const sources = {}
+  const add = (openid, label) => {
+    if (!openid) return
+    if (!sources[openid]) sources[openid] = []
+    if (sources[openid].indexOf(label) < 0) sources[openid].push(label)
+  }
+  const scan = async (coll, where, label) => {
+    try {
+      const r = await db.collection(coll).where(where).limit(20).get()
+      ;(r.data || []).forEach((d) => add(d.openid, label))
+    } catch (e) {
+      // 集合或索引异常不影响其它来源
+    }
+  }
+  await Promise.all([
+    scan(USERS, { phone }, '会员资料'),
+    scan(ORDERS, { 'address.phone': phone }, '订单'),
+    scan('addresses', { phone }, '收货地址'),
+    scan(B2B, { phone }, 'B端合作'),
+    scan(BOOKINGS, { 'contact.phone': phone }, '预约')
+  ])
+  const openids = Object.keys(sources)
+  if (!openids.length) return ok({ list: [] })
+
+  let users = []
+  try {
+    const r = await db.collection(USERS).where({ openid: _.in(openids) }).limit(20).get()
+    users = r.data || []
+  } catch (e) {
+    users = []
+  }
+  const umap = {}
+  users.forEach((u) => {
+    umap[u.openid] = u
+  })
+  let cards = []
+  try {
+    const r = await db.collection(VIP_CARDS).where({ openid: _.in(openids) }).limit(50).get()
+    cards = r.data || []
+  } catch (e) {
+    cards = []
+  }
+  const cmap = {}
+  cards.forEach((c) => {
+    if (!cmap[c.openid] || toNum(c.endAt) > toNum(cmap[c.openid].endAt)) cmap[c.openid] = c
+  })
+  const now = Date.now()
+  const list = openids.map((openid) => {
+    const u = umap[openid] || {}
+    const c = cmap[openid] || null
+    return {
+      openid,
+      name: toStr(u.nickName, 24) || '未留昵称',
+      phone: toStr(u.phone, 20) || phone,
+      sources: sources[openid].join(' / '),
+      card: c
+        ? {
+            plan: c.plan === 'quarter' ? 'quarter' : 'month',
+            planName: c.plan === 'quarter' ? '季卡' : '月卡',
+            endText: fmtTime(c.endAt).slice(0, 10),
+            active: toNum(c.endAt) > now
+          }
+        : null
+    }
+  })
+  list.sort((a, b) => (b.card ? 1 : 0) - (a.card ? 1 : 0))
+  return ok({ list })
+}
+
+// 开卡 / 续费：发茶园体验券（月卡 1 张、季卡 3 张，每张 68 元，仅预约可用）
+async function actionMemberOpenCard(openid, event) {
+  const target = toStr(event.openid, 80)
+  if (!target) return fail('请先选择顾客')
+  const plan = event.plan === 'quarter' ? 'quarter' : 'month'
+  const birthday = toStr(event.birthday, 10)
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return fail('请选择顾客生日')
+
+  let targetUser = null
+  try {
+    const r = await db.collection(USERS).where({ openid: target }).limit(1).get()
+    targetUser = (r.data || [])[0] || null
+  } catch (e) {
+    targetUser = null
+  }
+  if (!targetUser) return fail('顾客还没登录过小程序，无法开卡')
+
+  const now = Date.now()
+  let prev = null
+  try {
+    const r = await db.collection(VIP_CARDS).where({ openid: target }).limit(50).get()
+    ;(r.data || []).forEach((c) => {
+      if (!prev || toNum(c.endAt) > toNum(prev.endAt)) prev = c
+    })
+  } catch (e) {
+    prev = null
+  }
+  // 续费：旧卡还没过期就从旧卡到期日顺延
+  const startAt = prev && toNum(prev.endAt) > now ? toNum(prev.endAt) : now
+  const planName = plan === 'quarter' ? '季卡' : '月卡'
+  const endAt = addMonthsTs(startAt, plan === 'quarter' ? 3 : 1)
+  const cardDoc = {
+    openid: target,
+    plan,
+    planName,
+    startAt,
+    endAt,
+    birthday,
+    birthdayMd: birthday.slice(5, 10),
+    openedBy: openid,
+    createdAt: now,
+    updatedAt: now
+  }
+  let cardId = ''
+  try {
+    const add = await db.collection(VIP_CARDS).add({ data: cardDoc })
+    cardId = add._id
+  } catch (e) {
+    return fail('会员卡集合还没初始化，请先到「我的 → 连接诊断」点一键初始化')
+  }
+
+  const count = plan === 'quarter' ? 3 : 1
+  let issued = 0
+  for (let i = 0; i < count; i++) {
+    try {
+      await db.collection('user_coupons').add({
+        data: {
+          openid: target,
+          couponId: 'vip-bk-' + cardId + '-' + i,
+          name: '茶园体验券（' + planName + '）',
+          type: 'amount',
+          value: 68,
+          minSpend: 0,
+          scope: 'booking',
+          status: 'unused',
+          source: 'vip',
+          plan,
+          cardId,
+          startAt: now,
+          endAt,
+          createdAt: now,
+          updatedAt: now
+        }
+      })
+      issued++
+    } catch (e) {
+      console.warn('[admin] 发会员体验券失败', e && (e.errMsg || e.message))
+    }
+  }
+
+  await logOp(openid, 'memberOpenCard', target, { plan, cardId, issued, endAt })
+  return ok({
+    cardId,
+    name: toStr(targetUser.nickName, 24) || '',
+    plan,
+    planName,
+    startAt,
+    endAt,
+    endText: fmtTime(endAt).slice(0, 10),
+    issued,
+    birthday
+  })
+}
+
 // ---------------------------------------------------------------- 内容审核
 
 async function actionPostReviewList(event) {
@@ -2101,6 +2288,8 @@ exports.main = async (event) => {
     if (action === 'b2bHandle') return await actionB2bHandle(OPENID, event)
     if (action === 'b2bAcceptQuote') return await actionB2bAcceptQuote(OPENID, event)
     if (action === 'b2bNewQuote') return await actionB2bNewQuote(OPENID, event)
+    if (action === 'memberFindByPhone') return await actionMemberFindByPhone(event)
+    if (action === 'memberOpenCard') return await actionMemberOpenCard(OPENID, event)
 
     if (action === 'postReviewList') return await actionPostReviewList(event)
     if (action === 'postReview') return await actionPostReview(OPENID, event)

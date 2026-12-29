@@ -1,0 +1,84 @@
+<!-- packages/admin/pages/member/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">会员开卡</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <!-- 1. 查找顾客 -->
+    <view class="mo-card">
+      <view class="mo-h">1. 查找顾客</view>
+      <view class="mo-row">
+        <input
+          class="mo-input"
+          type="number"
+          maxlength="11"
+          placeholder="输入顾客手机号"
+          placeholder-class="mo-ph"
+          value="{{phone}}"
+          bindinput="onPhone"
+          bindconfirm="onFind"
+        />
+        <view class="mo-btn mo-btn-line" bindtap="onFind" hover-class="btn-hover">{{finding ? '查找中…' : '查找'}}</view>
+      </view>
+      <view class="mo-hint" wx:if="{{searched && !candidates.length}}">没找到这位顾客。需要顾客在小程序下过单、留过手机号，或填过会员资料。</view>
+
+      <view class="mo-cands" wx:if="{{candidates.length}}">
+        <view
+          class="mo-cand {{pickedIndex === index ? 'is-on' : ''}}"
+          wx:for="{{candidates}}"
+          wx:key="openid"
+          data-index="{{index}}"
+          bindtap="onPick"
+          hover-class="btn-hover"
+        >
+          <view class="mo-cand-main">
+            <text class="mo-cand-name">{{item.name}}</text>
+            <text class="mo-cand-sub">{{item.phone}} · 来自{{item.sources}}</text>
+            <text class="mo-cand-sub" wx:if="{{item.card}}">当前{{item.card.planName}} · {{item.card.active ? '有效期至 ' + item.card.endText : '已过期'}}</text>
+          </view>
+          <view class="mo-radio {{pickedIndex === index ? 'is-on' : ''}}"></view>
+        </view>
+        <view class="mo-hint" wx:if="{{candidates.length > 1}}">找到多位顾客，请点选要开卡的那一位。</view>
+      </view>
+    </view>
+
+    <!-- 2. 开卡信息 -->
+    <view class="mo-card" wx:if="{{pickedIndex >= 0 && !result}}">
+      <view class="mo-h">2. 开卡信息</view>
+
+      <view class="mo-k">卡类型</view>
+      <view class="mo-quick">
+        <view class="mo-qi {{plan === 'month' ? 'is-on' : ''}}" data-plan="month" bindtap="onPlan">月卡 · 1 张体验券</view>
+        <view class="mo-qi {{plan === 'quarter' ? 'is-on' : ''}}" data-plan="quarter" bindtap="onPlan">季卡 · 3 张体验券</view>
+      </view>
+
+      <view class="mo-k">顾客生日</view>
+      <picker mode="date" value="{{birthday}}" start="1930-01-01" end="{{today}}" bindchange="onBirthday">
+        <view class="mo-picker {{birthday ? '' : 'is-ph'}}">{{birthday || '选择生日（用于生日礼券）'}}</view>
+      </picker>
+
+      <view class="mo-hint">月卡含 1 张、季卡含 3 张茶园体验券（每张抵 68 元，仅限茶园体验预约，一次只能用一张，不能与积分兑换的体验券叠加）；生日礼为每年 1 张 100 元商品代金券，仅限商城商品。</view>
+
+      <view class="mo-btn {{submitting ? 'is-off' : ''}}" bindtap="onOpen" hover-class="btn-hover">{{submitting ? '开卡中…' : (plan === 'quarter' ? '确认开卡（季卡）' : '确认开卡（月卡）')}}</view>
+    </view>
+
+    <!-- 结果 -->
+    <view class="mo-card" wx:if="{{result}}">
+      <view class="mo-h">开卡成功</view>
+      <view class="mo-res-t">{{result.name || '顾客'}} · {{result.planName}}</view>
+      <view class="mo-res-s">有效期至 {{result.endText}}</view>
+      <view class="mo-res-s">已发放 {{result.issued}} 张茶园体验券到顾客券包</view>
+      <view class="mo-hint">生日礼券会在顾客生日当天自动发到券包，每年 1 张。</view>
+      <view class="mo-btn mo-btn-line" bindtap="onAgain" hover-class="btn-hover">继续开卡</view>
+    </view>
+
+    <view class="mo-foot">积 庆 新 茶 · 会 员 开 卡</view>
+  </view>
+
+</view>

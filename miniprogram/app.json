@@ -44,7 +44,8 @@
         "pages/b2b/index",
         "pages/trace/index",
         "pages/tickets/index",
-        "pages/redeems/index"
+        "pages/redeems/index",
+        "pages/member/index"
       ]
     }
   ],

@@ -58,6 +58,7 @@ Page({
     loggedIn: false,
     vipPlan: 'month',
     vipPlanName: VIP_PLANS.month.name,
+    vipCard: null,
     vipTap: false,
     orderTap: '',
     user: { avatar: DEFAULT_AVATAR, name: LOGIN_HINT, sub: '' },
@@ -373,6 +374,15 @@ Page({
 
   /** 券张数 / 预约 / 认养 / 溯源 / 邀请，全部来自云函数，没有就不显示 */
   loadExtras() {
+    call('member', { action: 'vipInfo' }, { mock: null, silent: true }).then((d) => {
+      const card = d && d.card
+      if (!card) return
+      this.setData({ vipCard: card })
+      if (card.active) {
+        this.setData({ vipPlan: card.plan, vipPlanName: card.planName })
+      }
+    })
+
     call('member', { action: 'myCoupons', status: 'unused' }, { mock: null, silent: true }).then((d) => {
       if (!this.data.loggedIn) return
       const counts = d && d.counts
@@ -464,9 +474,14 @@ Page({
     this.vipTapTimer = setTimeout(() => this.setData({ vipTap: false }), 600)
 
     const lines = [
-      this.data.vipPlanName + '的售价与开卡由门店运营配置，小程序内暂不收款、不发卡。',
+      '请到门店由店员办理开卡 / 续费（店员输入你留的手机号即可）。',
+      '月卡含 1 张、季卡含 3 张茶园体验券，每张抵 68 元，仅限茶园体验预约；一次预约只能用一张，不能与积分兑换的体验券叠加。',
+      '生日礼：每年 1 张 100 元商品代金券，仅限商城商品。',
       '当前等级：' + this.data.card.level
     ]
+    if (this.data.vipCard && this.data.vipCard.active) {
+      lines.push('当前' + this.data.vipCard.planName + '有效期至 ' + this.data.vipCard.endText)
+    }
     if (this.data.card.hint) lines.push(this.data.card.hint)
     wx.showModal({
       title: '会员开卡',

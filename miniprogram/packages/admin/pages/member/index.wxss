@@ -1,0 +1,175 @@
+/* packages/admin/pages/member/index.wxss —— 会员开卡 */
+@import "../../admin.wxss";
+
+.mo-card {
+  margin: 24rpx 32rpx 0;
+  padding: 30rpx 28rpx;
+  border-radius: 24rpx;
+  background: var(--color-surface);
+  box-shadow: 0 2rpx 12rpx rgba(23, 20, 15, 0.04);
+}
+.mo-h {
+  font-family: var(--font-display);
+  font-size: 34rpx;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+  color: var(--color-text);
+  margin-bottom: 20rpx;
+}
+.mo-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.mo-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  padding: 0 24rpx;
+  border-radius: 16rpx;
+  background: #fbf9f4;
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.12);
+  box-sizing: border-box;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.mo-ph {
+  color: var(--color-muted-2);
+}
+.mo-btn {
+  height: 80rpx;
+  padding: 0 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 40rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  box-sizing: border-box;
+}
+.mo-btn-line {
+  color: var(--color-primary);
+  background: transparent;
+  box-shadow: inset 0 0 0 2rpx var(--color-primary);
+}
+.mo-btn.is-off {
+  opacity: 0.6;
+}
+.mo-hint {
+  margin-top: 18rpx;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: var(--color-muted);
+}
+.mo-cands {
+  margin-top: 8rpx;
+}
+.mo-cand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 22rpx 20rpx;
+  margin-top: 16rpx;
+  border-radius: 18rpx;
+  background: #fbf9f4;
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.08);
+}
+.mo-cand.is-on {
+  background: #fdf4ec;
+  box-shadow: inset 0 0 0 2rpx var(--color-primary);
+}
+.mo-cand-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+}
+.mo-cand-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.mo-cand-sub {
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.mo-radio {
+  flex: 0 0 auto;
+  width: 34rpx;
+  height: 34rpx;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 3rpx var(--color-muted-2);
+  box-sizing: border-box;
+}
+.mo-radio.is-on {
+  box-shadow: inset 0 0 0 3rpx var(--color-primary);
+  background: radial-gradient(circle, var(--color-primary) 0, var(--color-primary) 9rpx, transparent 10rpx);
+}
+.mo-k {
+  margin-top: 22rpx;
+  margin-bottom: 12rpx;
+  font-size: 25rpx;
+  color: var(--color-text-2);
+}
+.mo-quick {
+  display: flex;
+  gap: 16rpx;
+}
+.mo-qi {
+  flex: 1;
+  padding: 20rpx 12rpx;
+  text-align: center;
+  border-radius: 16rpx;
+  font-size: 25rpx;
+  line-height: 1.4;
+  color: var(--color-text);
+  background: #fbf9f4;
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.1);
+}
+.mo-qi.is-on {
+  color: var(--color-primary);
+  background: #fdf4ec;
+  box-shadow: inset 0 0 0 2rpx var(--color-primary);
+  font-weight: 600;
+}
+.mo-picker {
+  height: 80rpx;
+  line-height: 80rpx;
+  padding: 0 24rpx;
+  border-radius: 16rpx;
+  background: #fbf9f4;
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.12);
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.mo-picker.is-ph {
+  color: var(--color-muted-2);
+}
+.mo-btn {
+  margin-top: 26rpx;
+}
+.mo-res-t {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.mo-res-s {
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--color-text-2);
+}
+.mo-foot {
+  padding: 40rpx 0 30rpx;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 22rpx;
+  letter-spacing: 4rpx;
+  color: var(--color-muted-2);
+}

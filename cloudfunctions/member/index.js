@@ -16,6 +16,7 @@ const USERS = 'users'
 const POINTS_LOG = 'points_log'
 const COUPONS = 'coupons'
 const USER_COUPONS = 'user_coupons'
+const VIP_CARDS = 'vip_cards'
 // 优惠券适用范围：mall 商城 / booking 茶园预约 / adopt 认养（老数据没有 scope 时按券 ID / 名称兜底）
 function couponScope(c) {
   const s = String((c && c.scope) || '')
@@ -785,6 +786,7 @@ async function myCoupons(openid, event) {
       minSpend: Number(u.minSpend) || 0,
       scope: couponScope(u),
       scopeText: COUPON_SCOPE_TEXT[couponScope(u)],
+      source: u.source || '',
       condText: condText(u.minSpend),
       status,
       statusText: STATUS_TEXT[status] || '待使用',
@@ -1066,6 +1068,31 @@ exports.main = async (event) => {
     if (action === 'couponList') return await couponList(OPENID)
     if (action === 'couponClaim') return await couponClaim(OPENID, event)
     if (action === 'myCoupons') return await myCoupons(OPENID, event)
+
+    if (action === 'vipInfo') {
+      let card = null
+      try {
+        const r = await db.collection(VIP_CARDS).where({ openid: OPENID }).limit(50).get()
+        ;(r.data || []).forEach((c) => {
+          if (!card || (Number(c.endAt) || 0) > (Number(card.endAt) || 0)) card = c
+        })
+      } catch (e) {
+        card = null
+      }
+      if (!card) return ok({ card: null })
+      const endAt = Number(card.endAt) || 0
+      return ok({
+        card: {
+          plan: card.plan === 'quarter' ? 'quarter' : 'month',
+          planName: card.plan === 'quarter' ? '季卡' : '月卡',
+          startAt: Number(card.startAt) || 0,
+          endAt,
+          endText: fmtDate(endAt),
+          active: endAt > Date.now(),
+          birthday: card.birthday || ''
+        }
+      })
+    }
     if (action === 'myRedeems') return await myRedeems(OPENID, event)
     if (action === 'redeemConfirm') return await redeemConfirm(OPENID, event)
     if (action === 'redeemAfterSale') return await redeemAfterSale(OPENID, event)

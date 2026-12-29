@@ -22,6 +22,7 @@ const BOOKINGS = 'bookings'
 const SESSIONS = 'exp_sessions'
 const CONFIGS = 'configs'
 const USERS = 'users'
+const VIP_CARDS = 'vip_cards'
 
 const TZ = 8 * 3600 * 1000
 const DAY = 86400000
@@ -163,6 +164,56 @@ async function releaseSlot(booking, now) {
     console.warn('[cron] 回补档期余量失败', booking.date, e && (e.errMsg || e.message))
     return false
   }
+}
+
+// ---------- 步骤 2.5：会员生日券（每年 1 张 100 元商品券） ----------
+async function issueBirthdayCoupons(now) {
+  const result = { scanned: 0, issued: 0 }
+  const d = new Date(now + TZ)
+  const year = d.getUTCFullYear()
+  const md = pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate())
+  let cards = []
+  try {
+    const res = await db.collection(VIP_CARDS).where({ birthdayMd: md }).limit(MAX_BATCH).get()
+    cards = res.data || []
+  } catch (e) {
+    result.error = humanize(e)
+    return result
+  }
+  result.scanned = cards.length
+  for (const c of cards) {
+    if (Number(c.endAt) < now) continue // 会员卡过期不发
+    try {
+      const dup = await db
+        .collection(USER_COUPONS)
+        .where({ openid: c.openid, source: 'birthday', birthdayYear: year })
+        .limit(1)
+        .get()
+      if (dup.data && dup.data.length) continue
+      await db.collection(USER_COUPONS).add({
+        data: {
+          openid: c.openid,
+          couponId: 'birthday-' + year,
+          name: '生日礼券 · 100 元代金券',
+          type: 'amount',
+          value: 100,
+          minSpend: 0,
+          scope: 'mall',
+          status: 'unused',
+          source: 'birthday',
+          birthdayYear: year,
+          startAt: now,
+          endAt: now + 30 * DAY,
+          createdAt: now,
+          updatedAt: now
+        }
+      })
+      result.issued++
+    } catch (e) {
+      console.warn('[cron] 生日券发放失败', c.openid, e && (e.errMsg || e.message))
+    }
+  }
+  return result
 }
 
 // ---------- 步骤 3：取消超时未支付预约 ----------
@@ -391,6 +442,7 @@ exports.main = async () => {
     bootstrap: {},
     orders: { scanned: 0, closed: 0, restored: 0 },
     coupons: { expired: 0 },
+    birthday: { scanned: 0, issued: 0 },
     bookings: { scanned: 0, cancelled: 0, released: 0 },
     report: {}
   }
@@ -442,6 +494,12 @@ exports.main = async () => {
     data.coupons = await expireCoupons(now)
   } catch (e) {
     data.coupons = { expired: 0, error: humanize(e) }
+  }
+
+  try {
+    data.birthday = await issueBirthdayCoupons(now)
+  } catch (e) {
+    data.birthday = { scanned: 0, issued: 0, error: humanize(e) }
   }
 
   try {
