@@ -330,7 +330,7 @@ Page({
   },
 
   onRouteMore() {
-    wx.showToast({ title: '一日游路线详情建设中', icon: 'none' })
+    wx.navigateTo({ url: '/pages/route/index' })
   },
 
   goLive() {

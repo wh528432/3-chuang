@@ -1,0 +1,128 @@
+<!-- pages/route/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">一日游路线</text>
+  </view>
+
+  <view class="page page-no-tabbar page-route" style="padding-top:{{navTotal}}px;">
+
+    <!-- 顶图 -->
+    <view class="rt-hero">
+      <image class="rt-hero-img" src="{{hero.image}}" mode="aspectFill" />
+      <view class="rt-hero-shade"></view>
+      <view class="rt-hero-in">
+        <text class="rt-eyebrow">{{hero.eyebrow}}</text>
+        <text class="rt-hero-title">{{hero.title}}</text>
+        <text class="rt-hero-sub">{{hero.sub}}</text>
+        <view class="rt-chips">
+          <text class="rt-chip">4A 景区</text>
+          <text class="rt-chip">1958 老厂</text>
+          <text class="rt-chip">全天含午休</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 路线摘要 -->
+    <view class="rt-lead">
+      <view class="rt-lead-top">
+        <text class="rt-lead-eyebrow">ONE DAY · 全景包</text>
+        <view class="rt-lead-price"><text class="rmb">¥</text><text>{{pack.price}}</text><text class="rt-unit">/ 人</text></view>
+      </view>
+      <text class="rt-lead-t">从茶园到茶厂，一整天跟着一片叶子走</text>
+      <text class="rt-lead-d">采一芽一叶、看非遗制茶、体验雪糕炒茶、坐下来品茶点，最后带走 200g 自制茶与定制茶具。</text>
+    </view>
+
+    <!-- 两站主线 -->
+    <view class="rt-sect">
+      <view class="sect-head rt-head">
+        <view class="h-left">
+          <text class="h2">路线</text>
+          <text class="h-en">THE ROUTE</text>
+        </view>
+      </view>
+      <view class="rt-stops">
+        <view class="rt-stop" wx:for="{{stops}}" wx:key="name">
+          <image class="rt-stop-img" src="{{item.image}}" mode="aspectFill" lazy-load />
+          <view class="rt-stop-body">
+            <text class="rt-stop-no">{{item.no}} · STOP</text>
+            <text class="rt-stop-name">{{item.name}}</text>
+            <text class="rt-stop-meta">{{item.meta}}</text>
+            <text class="rt-stop-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 参考行程 -->
+    <view class="rt-sect">
+      <view class="sect-head rt-head">
+        <view class="h-left">
+          <text class="h2">参考行程</text>
+          <text class="h-en">SCHEDULE</text>
+        </view>
+        <text class="h-more">全天含午休</text>
+      </view>
+      <view class="rt-day">
+        <view class="rt-step" wx:for="{{schedule}}" wx:key="title">
+          <text class="rt-time">{{item.time}}</text>
+          <view class="rt-rail">
+            <view class="rt-dot"></view>
+            <view class="rt-line" wx:if="{{!item.last}}"></view>
+          </view>
+          <view class="rt-step-main">
+            <view class="rt-step-head">
+              <text class="rt-step-title">{{item.title}}</text>
+              <text class="rt-step-tag" wx:if="{{item.tag}}">{{item.tag}}</text>
+            </view>
+            <text class="rt-step-desc">{{item.desc}}</text>
+          </view>
+        </view>
+      </view>
+      <text class="rt-note">以上为参考行程，具体时间与顺序以当天现场安排为准。</text>
+    </view>
+
+    <!-- 费用与须知 -->
+    <view class="rt-sect rt-sect-last">
+      <view class="sect-head rt-head">
+        <view class="h-left">
+          <text class="h2">费用与须知</text>
+          <text class="h-en">DETAILS</text>
+        </view>
+      </view>
+      <view class="rt-card">
+        <text class="rt-card-t">{{pack.name}} · ¥{{pack.price}}/人</text>
+        <view class="rt-includes">
+          <view class="rt-inc" wx:for="{{includes}}" wx:key="*this">
+            <view class="rt-inc-dot"></view>
+            <text>{{item}}</text>
+          </view>
+        </view>
+      </view>
+      <view class="rt-card rt-card-notes">
+        <text class="rt-card-t">预约须知</text>
+        <view class="rt-note-row" wx:for="{{notes}}" wx:key="*this">
+          <view class="rt-note-dot"></view>
+          <text>{{item}}</text>
+        </view>
+      </view>
+    </view>
+
+  </view>
+
+  <!-- 底部操作条 -->
+  <view class="actionbar">
+    <view class="act-info">
+      <text class="act-label">全景包 · 全天 · 含午休</text>
+      <view class="act-price-row">
+        <view class="price act-price"><text class="rmb">¥</text><text>{{pack.price}}</text></view>
+        <text class="act-pack">/ 人 · 需提前 3 天</text>
+      </view>
+    </view>
+    <view class="btn act-btn" hover-class="btn-hover" bindtap="onBook">预约一日游</view>
+  </view>
+
+</view>
