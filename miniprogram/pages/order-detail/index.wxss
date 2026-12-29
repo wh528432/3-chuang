@@ -347,7 +347,7 @@
   margin: 0;
   line-height: 1;
 }
-/* 原生 button 默认宽度 184px，会把整排按钮挤出屏幕 */
+/* 原生 button 默认有固定宽度，会把整排按钮挤出屏幕 */
 .actionbar button.act {
   width: auto;
 }
