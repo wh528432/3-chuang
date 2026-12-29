@@ -7,12 +7,21 @@
 
   <view class="page" style="padding-top:{{navTotal}}px;">
 
-    <!-- 搜索（真机可替换为搜索页） -->
+    <!-- 搜索 -->
     <view class="searchbar">
       <view class="sb">
         <view class="ic ic-search-outline"></view>
-        <text class="sb-ph">搜「冷泡」「中秋礼盒」</text>
-        <text class="sb-hot">热词</text>
+        <input
+          class="sb-input"
+          value="{{keyword}}"
+          placeholder="搜「冷泡」「中秋礼盒」"
+          placeholder-class="sb-ph"
+          confirm-type="search"
+          bindinput="onSearchInput"
+          bindconfirm="onSearch"
+        />
+        <text class="sb-clear" wx:if="{{keyword}}" bindtap="onClearSearch">×</text>
+        <text class="sb-hot" bindtap="onSearch">搜索</text>
       </view>
     </view>
 
@@ -29,14 +38,48 @@
       </view>
     </scroll-view>
 
-    <!-- 排序 -->
+    <!-- 排序 / 筛选 -->
     <view class="sortbar">
-      <text class="sort-item sort-on">综合</text>
-      <text class="sort-item">销量</text>
-      <text class="sort-item">价格 <text class="sort-ar">▲</text></text>
-      <view class="sort-filter">
+      <text class="sort-item {{sort === 'default' ? 'sort-on' : ''}}" data-sort="default" bindtap="onSort">综合</text>
+      <text class="sort-item {{sort === 'sold' ? 'sort-on' : ''}}" data-sort="sold" bindtap="onSort">销量</text>
+      <view class="sort-item {{sort === 'price' ? 'sort-on' : ''}}" data-sort="price" bindtap="onSort">
+        <text>价格</text>
+        <text class="sort-ar">{{sort === 'price' && priceDir === 'desc' ? '▼' : '▲'}}</text>
+      </view>
+      <view class="sort-filter {{filterCount ? 'sort-on' : ''}}" bindtap="onFilterToggle">
         <text>筛选</text>
+        <text class="filter-n" wx:if="{{filterCount}}">{{filterCount}}</text>
         <view class="ic ic-chevron-right-outline"></view>
+      </view>
+    </view>
+
+    <!-- 筛选面板 -->
+    <view class="fpanel" wx:if="{{filterOpen}}">
+      <view class="fp-h">
+        <text class="fp-t">筛选</text>
+        <text class="fp-reset" bindtap="onFilterReset">重置</text>
+      </view>
+      <view class="fp-sec">
+        <text class="fp-label">价格</text>
+        <view class="fp-row">
+          <view
+            class="fp-chip {{priceBand === item.key ? 'fp-chip-on' : ''}}"
+            wx:for="{{priceBands}}"
+            wx:key="key"
+            data-key="{{item.key}}"
+            bindtap="onPriceBand"
+          >{{item.name}}</view>
+        </view>
+      </view>
+      <view class="fp-sec">
+        <text class="fp-label">库存</text>
+        <view class="fp-row">
+          <view class="fp-chip {{!stockOnly ? 'fp-chip-on' : ''}}" data-on="0" bindtap="onStockOnly">全部</view>
+          <view class="fp-chip {{stockOnly ? 'fp-chip-on' : ''}}" data-on="1" bindtap="onStockOnly">只看有货</view>
+        </view>
+      </view>
+      <view class="fp-ft">
+        <view class="fp-done" bindtap="onFilterDone">完成</view>
       </view>
     </view>
 
@@ -75,7 +118,7 @@
       </view>
     </view>
 
-    <view class="empty" wx:else>该分类下暂时没有货品</view>
+    <view class="empty" wx:else>{{emptyText}}</view>
 
     <view class="grid-end">已 显 示 全 部 {{list.length}} 件</view>
   </view>

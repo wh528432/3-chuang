@@ -19,13 +19,28 @@
   color: var(--color-muted-2);
 }
 .sb-ph {
-  flex: 1;
   font-size: 24rpx;
   color: var(--color-muted-2);
 }
-.sb-hot {
-  font-size: 20rpx;
+.sb-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  font-size: 24rpx;
+  color: var(--color-text);
+}
+.sb-clear {
+  flex: 0 0 auto;
+  padding: 0 4rpx;
+  font-size: 30rpx;
+  line-height: 1;
   color: var(--color-muted-2);
+}
+.sb-hot {
+  flex: 0 0 auto;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--color-primary);
 }
 
 /* 分类 */
@@ -91,6 +106,88 @@
 .sort-filter .ic {
   width: 30rpx;
   height: 30rpx;
+}
+.filter-n {
+  min-width: 30rpx;
+  height: 30rpx;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-size: 18rpx;
+  font-weight: 600;
+  line-height: 30rpx;
+}
+
+/* 筛选面板 */
+.fpanel {
+  margin: 0 var(--page-x) 20rpx;
+  padding: 24rpx;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 2rpx solid var(--color-line);
+}
+.fp-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fp-t {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.fp-reset {
+  font-size: 22rpx;
+  color: var(--color-muted);
+}
+.fp-sec {
+  margin-top: 20rpx;
+}
+.fp-label {
+  display: block;
+  font-size: 22rpx;
+  color: var(--color-muted-2);
+}
+.fp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14rpx;
+  margin-top: 12rpx;
+}
+.fp-chip {
+  padding: 12rpx 22rpx;
+  border-radius: var(--radius-full);
+  border: 2rpx solid var(--color-line);
+  background: #faf8f4;
+  font-size: 22rpx;
+  color: var(--color-text-2);
+}
+.fp-chip-on {
+  background: var(--color-primary-soft);
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  font-weight: 600;
+}
+.fp-ft {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+.fp-done {
+  height: 64rpx;
+  padding: 0 40rpx;
+  display: flex;
+  align-items: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 /* 预售 */
