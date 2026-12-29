@@ -33,6 +33,11 @@
         </swiper-item>
       </swiper>
 
+      <view class="pending-tip" wx:if="{{pending}}">
+        <text class="pending-t">审核中</text>
+        <text class="pending-d">通过后会公开展示，其他茶友暂时看不到；你可以在这里删除它。</text>
+      </view>
+
       <!-- 作者 / 正文 / 话题 -->
       <view class="card body">
         <view class="author">
@@ -47,7 +52,7 @@
       </view>
 
       <!-- 评论 -->
-      <view class="sect cmt-head">
+      <view class="sect cmt-head" wx:if="{{!pending}}">
         <view class="sect-head">
           <view class="h-left">
             <text class="h2">评论</text>
@@ -56,7 +61,7 @@
         </view>
       </view>
 
-      <view class="sect">
+      <view class="sect" wx:if="{{!pending}}">
         <view class="cmt" wx:for="{{comments}}" wx:key="id">
           <view class="cmt-ava"><image class="img-cover" src="{{item.avatar}}" mode="aspectFill" /></view>
           <view class="cmt-in">
@@ -78,8 +83,8 @@
 
   </view>
 
-  <!-- 底部：评论输入 + 点赞 -->
-  <view class="bar">
+  <!-- 底部：评论输入 + 点赞（待审核帖子不显示） -->
+  <view class="bar" wx:if="{{!pending}}">
     <input
       class="bar-input"
       value="{{draft}}"

@@ -3,11 +3,19 @@
 const { call } = require('../../utils/cloud')
 
 const DEFAULT_TOPICS = [
-  { name: '寻找英红九号基因', count: 128, hot: true },
-  { name: '积庆微醺时刻', count: 64, hot: true },
-  { name: '冷后浑实验', count: 37, hot: false },
-  { name: '亲子研学', count: 21, hot: false }
+  { name: '寻找英红九号基因', count: 0, hot: true },
+  { name: '积庆微醺时刻', count: 0, hot: true },
+  { name: '冷后浑实验', count: 0, hot: false },
+  { name: '亲子研学', count: 0, hot: false },
+  { name: '茶园慢生活', count: 0, hot: false },
+  { name: '一日游打卡', count: 0, hot: false },
+  { name: '茶器与茶席', count: 0, hot: false },
+  { name: '我的第一饼茶', count: 0, hot: false },
+  { name: '茶点搭配', count: 0, hot: false },
+  { name: '节气喝茶', count: 0, hot: false }
 ]
+
+const MY_KEY = '__mine__'
 
 // 云函数未部署时的本地兜底（与设计稿一致）
 
@@ -27,13 +35,17 @@ function fmtTime(ts) {
 }
 
 /** 云函数/兜底数据 → 卡片视图模型 */
-function toCard(p, i) {
+function toCard(p, i, mineView) {
   const images = (p && p.images) || []
   const author = (p && p.author) || {}
+  const status = p.status || 'pass'
   return {
     id: p.id,
     text: p.text || '',
     topic: p.topic || '',
+    status,
+    statusText: mineView ? (status === 'review' ? '待审核' : '已发布') : '',
+    pending: status === 'review',
     cover: images[0] || '',
     hasImage: images.length > 0,
     imageCount: images.length,
@@ -53,6 +65,7 @@ Page({
     navTotal: 64,
     topics: [{ key: '', label: '推荐', num: '', on: true }],
     topic: '',
+    isMine: false,
     meAvatar: '/images/logo.jpg',
     list: [],
     feedLeft: [],
@@ -101,7 +114,10 @@ Page({
     call('content', { action: 'topics' }, { mock: fallback }).then((data) => {
       const rows = Array.isArray(data) && data.length ? data : fallback
       const cur = this.data.topic
-      const topics = [{ key: '', label: '推荐', num: '' }].concat(
+      const topics = [
+        { key: '', label: '推荐', num: '' },
+        { key: MY_KEY, label: '我的发布', num: '', mine: true }
+      ].concat(
         rows.map((t) => ({
           key: t.name,
           label: '#' + t.name,
@@ -117,16 +133,22 @@ Page({
   loadList(more) {
     if (this.data.loading) return
     const page = more ? this.data.page + 1 : 1
+    const isMine = !!this.data.isMine
     const topic = this.data.topic
-    
 
     this.setData({ loading: true })
     // mock 传 null：null 表示云端不可用（用本地兜底），空数组表示真的还没人发
-    call('content', { action: 'list', tab: 'recommend', topic, page, size: 10 }, { mock: null }).then((data) => {
+    call('content', {
+      action: 'list',
+      tab: isMine ? 'mine' : 'recommend',
+      topic: isMine ? '' : topic,
+      page,
+      size: 10
+    }, { mock: null }).then((data) => {
       const offline = data === null
       const rows = (data && data.list) || []
       const base = more ? this.data.list : []
-      const cards = base.concat(rows.map((p, i) => toCard(p, base.length + i)))
+      const cards = base.concat(rows.map((p, i) => toCard(p, base.length + i, isMine)))
       this.applyList(cards, page, !offline && !!(data && data.hasMore))
     })
   },
@@ -155,9 +177,11 @@ Page({
     const key = e.currentTarget.dataset.key || ''
     if (key === this.data.topic) return
     const topics = this.data.topics.map((t) => Object.assign({}, t, { on: t.key === key }))
+    const isMine = key === MY_KEY
     this.setData({
       topics,
       topic: key,
+      isMine,
       list: [],
       feedLeft: [],
       feedRight: [],

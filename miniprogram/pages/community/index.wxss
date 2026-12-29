@@ -46,6 +46,15 @@
   color: var(--color-bg);
   font-weight: 600;
 }
+.topic-mine {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+.topic-mine.topic-on {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-ink);
+}
 .topic-num {
   font-family: var(--font-num);
   font-size: 20rpx;
@@ -173,6 +182,20 @@
 }
 .p-body {
   padding: 18rpx 20rpx 22rpx;
+}
+.p-status {
+  display: inline-block;
+  margin-bottom: 8rpx;
+  padding: 2rpx 12rpx;
+  border-radius: var(--radius-full);
+  background: var(--color-green-soft);
+  font-size: 18rpx;
+  line-height: 1.6;
+  color: var(--color-green);
+}
+.p-status-warn {
+  background: var(--color-gold-soft);
+  color: var(--color-gold);
 }
 .p-txt {
   display: -webkit-box;

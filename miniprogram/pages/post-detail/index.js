@@ -38,6 +38,7 @@ Page({
     timeText: '',
     liked: false,
     mine: false,
+    pending: false,
     likes: 0,
     totalComments: 0,
     comments: [],
@@ -102,6 +103,7 @@ Page({
       timeText: fmtTime(post && post.createdAt),
       liked: !!(post && post.liked),
       mine: !!(post && post.mine),
+      pending: !!(post && post.status === 'review'),
       likes: Math.max(0, Number(post && post.likes) || 0),
       totalComments: Math.max(0, Number(post && post.comments) || 0)
     })
@@ -195,7 +197,7 @@ Page({
           this.deleting = false
           if (!data) return
           wx.showToast({ title: '已删除', icon: 'none' })
-          this.setData({ post: null, mine: false, notFound: true })
+          this.setData({ post: null, mine: false, pending: false, notFound: true })
           setTimeout(() => this.onBack(), 650)
         })
       }

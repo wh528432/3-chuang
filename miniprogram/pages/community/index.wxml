@@ -15,7 +15,7 @@
     <scroll-view class="topics" scroll-x enable-flex show-scrollbar="{{false}}">
       <view class="topics-inner">
         <view
-          class="topic {{item.on ? 'topic-on' : ''}}"
+          class="topic {{item.on ? 'topic-on' : ''}} {{item.mine ? 'topic-mine' : ''}}"
           wx:for="{{topics}}"
           wx:key="key"
           data-key="{{item.key}}"
@@ -53,6 +53,7 @@
             <text class="p-count" wx:if="{{item.imageCount > 1}}">{{item.imageCount}} 图</text>
           </view>
           <view class="p-body">
+            <text class="p-status {{item.pending ? 'p-status-warn' : ''}}" wx:if="{{item.statusText}}">{{item.statusText}}</text>
             <text class="p-txt">{{item.text}}</text>
             <text class="p-tag" wx:if="{{item.topic}}">#{{item.topic}}</text>
             <view class="p-foot">
@@ -84,6 +85,7 @@
             <text class="p-count" wx:if="{{item.imageCount > 1}}">{{item.imageCount}} 图</text>
           </view>
           <view class="p-body">
+            <text class="p-status {{item.pending ? 'p-status-warn' : ''}}" wx:if="{{item.statusText}}">{{item.statusText}}</text>
             <text class="p-txt">{{item.text}}</text>
             <text class="p-tag" wx:if="{{item.topic}}">#{{item.topic}}</text>
             <view class="p-foot">
@@ -104,12 +106,12 @@
 
     <view class="feed-empty" wx:if="{{loaded && !list.length}}">
       <view class="fe-mark"><view class="ic ic-leaf-outline"></view></view>
-      <text class="fe-t">这一栏还空着</text>
-      <text class="fe-d">{{topic ? '这个话题还没有笔记，来发第一条' : '发一条茶友笔记，和茶友聊聊你的这一杯'}}</text>
-      <view class="fe-btn" bindtap="onFab" hover-class="btn-hover">发第一条</view>
+      <text class="fe-t">{{isMine ? '还没有发布记录' : '这一栏还空着'}}</text>
+      <text class="fe-d">{{isMine ? '发一条笔记，审核中或审核通过的记录都会在这里' : (topic ? '这个话题还没有笔记，来发第一条' : '发一条茶友笔记，和茶友聊聊你的这一杯')}}</text>
+      <view class="fe-btn" bindtap="onFab" hover-class="btn-hover">{{isMine ? '发一条' : '发第一条'}}</view>
     </view>
 
-    <view class="foot-note" wx:if="{{list.length}}">{{hasMore ? '上 滑 加 载 更 多' : '茶 友 共 创 · 每 周 更 新'}}</view>
+    <view class="foot-note" wx:if="{{list.length}}">{{isMine ? (hasMore ? '上 滑 加 载 更 多' : '我 的 发 布 记 录') : (hasMore ? '上 滑 加 载 更 多' : '茶 友 共 创 · 每 周 更 新')}}</view>
 
   </view>
 

@@ -27,7 +27,18 @@ const ADMINS = 'admins'
 const REPORTS = 'reports'
 
 // 话题榜兜底（控制台还没建 topics 时用它，保证界面不空）
-const DEFAULT_TOPICS = ['寻找英红九号基因', '积庆微醺时刻', '冷后浑实验', '亲子研学']
+const DEFAULT_TOPICS = [
+  '寻找英红九号基因',
+  '积庆微醺时刻',
+  '冷后浑实验',
+  '亲子研学',
+  '茶园慢生活',
+  '一日游打卡',
+  '茶器与茶席',
+  '我的第一饼茶',
+  '茶点搭配',
+  '节气喝茶'
+]
 const POST_POINTS = 20 // 发布一条动态 +20 积分
 const VIOLATION = 87014 // 微信内容安全：违规
 const MAX_TEXT = 500
@@ -301,7 +312,7 @@ async function actionDetail(event, openid) {
   const post = await getPost(id)
   if (!post || post.status === 'deleted') return { ok: false, msg: '帖子不存在或已删除' }
   if (post.status === 'reject') return { ok: false, msg: '帖子未通过审核' }
-  if (post.status !== 'pass') return { ok: false, msg: '帖子审核中，通过后才展示' }
+  if (post.status !== 'pass' && post.openid !== openid) return { ok: false, msg: '帖子审核中，通过后才展示' }
 
   const withAuthor = await attachAuthors([post])
   const liked = await likedMap(openid, [post._id])
@@ -481,7 +492,7 @@ async function actionTopics() {
     rows = []
   }
 
-  // topics 集合缺失/为空：直接从 posts 聚合一次
+  // topics 集合为空/缺失：先从已公开帖子聚合一次
   if (!rows.length) {
     try {
       const agg = await db
@@ -500,13 +511,35 @@ async function actionTopics() {
     }
   }
 
-  const list = rows.length
-    ? rows.map((t, i) => ({
-        name: stripHash(t.name),
-        count: Math.max(0, Number(t.count) || 0),
-        hot: !!t.hot || i < 2
-      }))
-    : DEFAULT_TOPICS.map((name, i) => ({ name, count: 0, hot: i < 2 }))
+  const order = {}
+  DEFAULT_TOPICS.forEach((name, i) => {
+    order[name] = i
+  })
+  const map = {}
+  rows.forEach((t) => {
+    const name = stripHash(t.name)
+    if (!name || map[name]) return
+    map[name] = {
+      name,
+      count: Math.max(0, Number(t.count) || 0),
+      hot: !!t.hot,
+      // 未在默认列表里的历史话题放后面
+      order: order[name] === undefined ? 999 : order[name]
+    }
+  })
+  DEFAULT_TOPICS.forEach((name) => {
+    if (map[name]) {
+      map[name].order = order[name]
+      return
+    }
+    map[name] = { name, count: 0, hot: order[name] < 2, order: order[name] }
+  })
+
+  const list = Object.keys(map)
+    .map((k) => map[k])
+    .sort((a, b) => b.count - a.count || a.order - b.order)
+    .slice(0, 20)
+    .map((t) => ({ name: t.name, count: t.count, hot: !!t.hot || t.order < 2 }))
 
   return { ok: true, data: list.filter((t) => t.name) }
 }
@@ -522,7 +555,8 @@ async function actionRemove(event, openid) {
 
   try {
     await db.collection(POSTS).doc(id).update({ data: { status: 'deleted', updatedAt: Date.now() } })
-    if (post.topic) await bumpTopic(post.topic, -1)
+    // 待审核帖子还没进话题计数，不能误减
+    if (post.topic && post.status === 'pass') await bumpTopic(post.topic, -1)
   } catch (e) {
     return { ok: false, msg: '删除失败，请稍后重试' }
   }

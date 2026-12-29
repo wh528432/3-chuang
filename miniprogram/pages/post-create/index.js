@@ -3,10 +3,16 @@
 const { call } = require('../../utils/cloud')
 
 const DEFAULT_TOPICS = [
-  { name: '寻找英红九号基因', count: 128 },
-  { name: '积庆微醺时刻', count: 64 },
-  { name: '冷后浑实验', count: 37 },
-  { name: '亲子研学', count: 21 }
+  { name: '寻找英红九号基因', count: 0 },
+  { name: '积庆微醺时刻', count: 0 },
+  { name: '冷后浑实验', count: 0 },
+  { name: '亲子研学', count: 0 },
+  { name: '茶园慢生活', count: 0 },
+  { name: '一日游打卡', count: 0 },
+  { name: '茶器与茶席', count: 0 },
+  { name: '我的第一饼茶', count: 0 },
+  { name: '茶点搭配', count: 0 },
+  { name: '节气喝茶', count: 0 }
 ]
 
 const MAX_TEXT = 500

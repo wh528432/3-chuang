@@ -14,6 +14,28 @@
   color: var(--color-primary);
 }
 
+/* ---------- 待审核提示 ---------- */
+.pending-tip {
+  display: flex;
+  flex-direction: column;
+  gap: 6rpx;
+  margin: 24rpx var(--page-x) 0;
+  padding: 20rpx 24rpx;
+  border: 2rpx solid var(--color-gold-soft);
+  border-radius: var(--radius-sm);
+  background: var(--color-gold-soft);
+}
+.pending-t {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-gold);
+}
+.pending-d {
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: var(--color-muted);
+}
+
 /* ---------- 大图轮播（4:3） ---------- */
 .gallery {
   width: 100%;
