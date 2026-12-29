@@ -15,6 +15,11 @@ const NO_DB_TIP = '数据库集合尚未创建：请打开「我的 → 连接�
 
 const _ = db.command
 const USERS = 'users'
+const VIP_CARDS = 'vip_cards'
+const USER_COUPONS = 'user_coupons'
+const TZ = 8 * 3600 * 1000
+const DAY = 86400000
+const pad2 = (n) => (n < 10 ? '0' + n : '' + n)
 
 // 会员等级与权益（策划书 表 3-1）
 const LEVELS = [
@@ -57,6 +62,45 @@ function resolveLevel(totalSpent) {
     gap: next ? Math.max(0, next.min - totalSpent) : 0,
     percent,
     hint
+  }
+}
+
+// 生日当天登录补发生日券（定时触发器万一没跑，打开小程序也能领到）
+async function issueBirthdayIfNeeded(openid, now) {
+  try {
+    const d = new Date(now + TZ)
+    const year = d.getUTCFullYear()
+    const md = pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate())
+    const cr = await db.collection(VIP_CARDS).where({ openid }).limit(20).get()
+    const card = (cr.data || []).filter((c) => c.birthdayMd === md && Number(c.endAt) >= now)[0]
+    if (!card) return false
+    const dup = await db
+      .collection(USER_COUPONS)
+      .where({ openid, source: 'birthday', birthdayYear: year })
+      .limit(1)
+      .get()
+    if (dup.data && dup.data.length) return false
+    await db.collection(USER_COUPONS).add({
+      data: {
+        openid,
+        couponId: 'birthday-' + year,
+        name: '生日礼券 · 100 元代金券',
+        type: 'amount',
+        value: 100,
+        minSpend: 0,
+        scope: 'mall',
+        status: 'unused',
+        source: 'birthday',
+        birthdayYear: year,
+        startAt: now,
+        endAt: now + 30 * DAY,
+        createdAt: now,
+        updatedAt: now
+      }
+    })
+    return true
+  } catch (e) {
+    return false
   }
 }
 
@@ -146,6 +190,13 @@ exports.main = async (event) => {
             // 忽略
           }
         }
+      }
+
+      // 生日券兜底（与定时任务去重，不会重复发）
+      try {
+        await issueBirthdayIfNeeded(OPENID, Date.now())
+      } catch (e) {
+        // 不影响登录
       }
 
       return {

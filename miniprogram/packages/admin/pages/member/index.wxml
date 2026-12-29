@@ -81,6 +81,8 @@
       <view class="mo-btn mo-btn-line" bindtap="onAgain" hover-class="btn-hover">继续开卡</view>
     </view>
 
+    <view class="mo-records" bindtap="onRecords" hover-class="btn-hover">查看全部开卡记录 →</view>
+
     <view class="mo-foot">积 庆 新 茶 · 会 员 开 卡</view>
   </view>
 

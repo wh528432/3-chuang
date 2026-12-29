@@ -1,6 +1,6 @@
 // packages/admin/pages/member/index.js
 // 会员开卡：按顾客手机号找到用户 → 选月卡/季卡 + 录入生日 → 开卡
-// 开卡即发茶园体验券（月卡 1 张、季卡 3 张，每张抵 68 元，仅限茶园预约）；
+// 先生成待付款账单，客服确认收款后订单直接已完成并激活会员卡、发茶园体验券（月卡 1 张、季卡 3 张，每张抵 68 元，仅限茶园预约）；
 // 生日礼由定时任务在生日当天发 1 张 100 元商品券（每年 1 张）。
 const { call } = require('../../../../utils/cloud')
 
@@ -35,6 +35,10 @@ Page({
     const app = getApp()
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     this.setData({ statusBarHeight, navTotal: statusBarHeight + 44, today: todayStr() })
+  },
+
+  onRecords() {
+    wx.navigateTo({ url: '/packages/admin/pages/vipcards/index' })
   },
 
   onBack() {

@@ -379,7 +379,23 @@ async function actionConfirmReceipt(openid, event) {
 
   const now = Date.now()
   const amount = round2(order.payAmount)
-  const points = Math.floor(amount) // 与支付口径一致：1 元 = 1 分
+  // 生日月双倍积分：生日取会员卡（开卡时录入）或会员卡订单上的生日
+  let birthdayDouble = false
+  let birthdayMd = ''
+  try {
+    if (order.orderType === 'vip' && order.vipBirthday) birthdayMd = String(order.vipBirthday).slice(5, 10)
+    if (!birthdayMd) {
+      const cr = await db.collection(VIP_CARDS).where({ openid: order.openid }).limit(50).get()
+      ;(cr.data || []).forEach((c) => {
+        if (!birthdayMd && c.birthdayMd) birthdayMd = String(c.birthdayMd)
+      })
+    }
+    const nd = new Date(now + TZ)
+    if (birthdayMd && birthdayMd.slice(0, 2) === pad2(nd.getUTCMonth() + 1)) birthdayDouble = true
+  } catch (e) {
+    birthdayDouble = false
+  }
+  const points = Math.floor(amount) * (birthdayDouble ? 2 : 1) // 与支付口径一致：1 元 = 1 分，生日月双倍
 
   // 会员卡订单：确认收款后直接「已完成」（虚拟商品，没有发货环节）
   const isVip = order.orderType === 'vip'
@@ -470,7 +486,7 @@ async function actionConfirmReceipt(openid, event) {
           openid: order.openid,
           type: 'earn',
           amount: points,
-          reason: '订单收款（线下）',
+          reason: birthdayDouble ? '订单收款（线下）· 生日月双倍积分' : '订单收款（线下）',
           refId: orderNo,
           createdAt: now
         }
@@ -2137,6 +2153,8 @@ async function activateVipCard(order, adminOpenid, now) {
     endAt,
     birthday,
     birthdayMd: birthday ? birthday.slice(5, 10) : '',
+    amount: round2(order.payAmount),
+    orderNo: order.orderNo,
     sourceOrderNo: order.orderNo,
     openedBy: adminOpenid,
     createdAt: now,
@@ -2181,6 +2199,68 @@ async function activateVipCard(order, adminOpenid, now) {
     // 忽略
   }
   return { cardId, issued, endAt }
+}
+
+// 开卡记录：后台查看所有会员的开卡记录（可按手机号查）
+async function actionVipCardList(event) {
+  const page = Math.max(1, Number(event.page) || 1)
+  const size = Math.min(50, Math.max(1, Number(event.size) || 20))
+  const phone = toStr(event.phone, 20).trim()
+  if (phone && !/^1[3-9]\d{9}$/.test(phone)) return fail('请输入 11 位手机号')
+
+  let cards = []
+  try {
+    const r = await db.collection(VIP_CARDS).limit(200).get()
+    cards = r.data || []
+  } catch (e) {
+    cards = []
+  }
+  cards.sort((a, b) => toNum(b.createdAt) - toNum(a.createdAt))
+
+  const ids = []
+  cards.forEach((c) => {
+    if (c.openid && ids.indexOf(c.openid) < 0) ids.push(c.openid)
+  })
+  let users = []
+  if (ids.length) {
+    try {
+      const r = await db.collection(USERS).where({ openid: _.in(ids.slice(0, 100)) }).limit(100).get()
+      users = r.data || []
+    } catch (e) {
+      users = []
+    }
+  }
+  const umap = {}
+  users.forEach((u) => {
+    umap[u.openid] = u
+  })
+
+  const now = Date.now()
+  let rows = cards.map((c) => {
+    const u = umap[c.openid] || {}
+    const plan = c.plan === 'quarter' ? 'quarter' : 'month'
+    const endAt = toNum(c.endAt)
+    const amount = toNum(c.amount) || (plan === 'quarter' ? 499 : 199)
+    return {
+      _id: c._id,
+      name: toStr(u.nickName, 24) || '未留昵称',
+      phone: toStr(u.phone, 20),
+      plan,
+      planName: plan === 'quarter' ? '季卡' : '月卡',
+      amountText: round2(amount).toFixed(2),
+      startText: fmtTime(c.startAt).slice(0, 10),
+      endText: fmtTime(endAt).slice(0, 10),
+      active: endAt > now,
+      statusText: endAt > now ? '生效中' : '已过期',
+      birthday: toStr(c.birthday, 10),
+      orderNo: toStr(c.orderNo || c.sourceOrderNo, 40),
+      createdAtText: fmtTime(c.createdAt)
+    }
+  })
+  if (phone) rows = rows.filter((r) => r.phone === phone)
+  const total = rows.length
+  const list = rows.slice((page - 1) * size, page * size)
+  return ok({ list, page, hasMore: page * size < total, total })
 }
 
 // ---------------------------------------------------------------- 内容审核
@@ -2397,6 +2477,7 @@ exports.main = async (event) => {
     if (action === 'b2bNewQuote') return await actionB2bNewQuote(OPENID, event)
     if (action === 'memberFindByPhone') return await actionMemberFindByPhone(event)
     if (action === 'memberOpenCard') return await actionMemberOpenCard(OPENID, event)
+    if (action === 'vipCardList') return await actionVipCardList(event)
 
     if (action === 'postReviewList') return await actionPostReviewList(event)
     if (action === 'postReview') return await actionPostReview(OPENID, event)

@@ -191,3 +191,11 @@
   color: var(--color-primary);
   font-variant-numeric: tabular-nums;
 }
+
+.mo-records {
+  margin: 36rpx 0 0;
+  text-align: center;
+  font-size: 25rpx;
+  color: var(--color-primary);
+  letter-spacing: 1rpx;
+}

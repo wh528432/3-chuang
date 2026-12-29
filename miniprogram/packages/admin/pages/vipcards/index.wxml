@@ -1,0 +1,75 @@
+<!-- packages/admin/pages/vipcards/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">开卡记录</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="vc-search">
+      <input
+        class="vc-input"
+        type="number"
+        maxlength="11"
+        placeholder="输入顾客手机号查找"
+        placeholder-class="vc-ph"
+        value="{{phone}}"
+        bindinput="onPhone"
+        bindconfirm="onSearch"
+      />
+      <view class="vc-btn" bindtap="onSearch" hover-class="btn-hover">查找</view>
+    </view>
+
+    <view class="vc-offline" wx:if="{{offline}}">服务未就绪，暂时读不到开卡记录</view>
+
+    <block wx:else>
+      <view class="vc-sum" wx:if="{{loaded}}">
+        <text>共 {{total}} 条{{phone ? ' · 手机号 ' + phone : ' · 全部会员'}}</text>
+        <text class="vc-clear" wx:if="{{phone}}" bindtap="onClear" hover-class="btn-hover">查看全部</text>
+      </view>
+
+      <view class="vc-card" wx:for="{{list}}" wx:key="id">
+        <view class="vc-top">
+          <view class="vc-who">
+            <text class="vc-name">{{item.name}}</text>
+            <text class="vc-phone">{{item.phone || '未绑定手机号'}}</text>
+          </view>
+          <view class="vc-plan {{item.planName === '季卡' ? 'is-quarter' : ''}}">{{item.planName}}</view>
+        </view>
+
+        <view class="vc-line">
+          <text class="vc-k">开卡金额</text>
+          <text class="vc-v vc-money">¥{{item.amountText}}</text>
+        </view>
+        <view class="vc-line">
+          <text class="vc-k">有效期</text>
+          <text class="vc-v">{{item.startText}} 至 {{item.endText}}</text>
+          <text class="vc-status {{item.active ? 'is-on' : 'is-off'}}">{{item.statusText}}</text>
+        </view>
+        <view class="vc-line">
+          <text class="vc-k">顾客生日</text>
+          <text class="vc-v">{{item.birthday || '未填写'}}</text>
+        </view>
+        <view class="vc-line">
+          <text class="vc-k">开卡时间</text>
+          <text class="vc-v">{{item.createdAtText}}</text>
+        </view>
+        <view class="vc-line" wx:if="{{item.orderNo}}">
+          <text class="vc-k">账单号</text>
+          <text class="vc-v vc-no">{{item.orderNo}}</text>
+        </view>
+      </view>
+
+      <view class="vc-empty" wx:if="{{loaded && !loading && !list.length}}">
+        {{phone ? '这个手机号没有开卡记录' : '还没有开卡记录'}}
+      </view>
+      <view class="vc-more" wx:if="{{loading}}">加载中…</view>
+      <view class="vc-more" wx:elif="{{loaded && list.length && !hasMore}}">已显示全部 {{total}} 条</view>
+    </block>
+
+  </view>
+</view>

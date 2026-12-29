@@ -98,7 +98,7 @@
         </view>
 
         <view class="vp-perks" wx:if="{{card.benefits.length}}">
-          <text class="vp-pk" wx:for="{{card.benefits}}" wx:key="*this">{{item}}</text>
+          <text class="{{index === 0 ? 'vp-pk vp-pk-first' : 'vp-pk'}}" wx:for="{{card.benefits}}" wx:key="*this">{{item}}</text>
         </view>
 
         <view class="vp-line" wx:if="{{vipCard && vipCard.active}}">{{vipCard.planName}} · 有效期至 {{vipCard.endText}}</view>

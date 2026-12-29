@@ -1,0 +1,154 @@
+/* packages/admin/pages/vipcards/index.wxss —— 开卡记录 */
+@import "../../admin.wxss";
+
+.vc-search {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin: 24rpx 32rpx 0;
+}
+.vc-input {
+  flex: 1;
+  min-width: 0;
+  height: 80rpx;
+  padding: 0 24rpx;
+  border-radius: 16rpx;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2rpx rgba(23, 20, 15, 0.12);
+  box-sizing: border-box;
+  font-size: 28rpx;
+  color: var(--color-text);
+}
+.vc-ph {
+  color: var(--color-muted-2);
+}
+.vc-btn {
+  height: 80rpx;
+  padding: 0 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 40rpx;
+  background: var(--color-primary);
+  color: #fff8f0;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+.vc-offline {
+  margin: 28rpx 32rpx 0;
+  padding: 28rpx;
+  border-radius: 20rpx;
+  background: var(--color-surface);
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: var(--color-muted);
+  text-align: center;
+}
+.vc-sum {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 26rpx 40rpx 0;
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.vc-clear {
+  color: var(--color-primary);
+}
+.vc-card {
+  margin: 20rpx 32rpx 0;
+  padding: 28rpx 28rpx 22rpx;
+  border-radius: 24rpx;
+  background: var(--color-surface);
+  box-shadow: 0 2rpx 12rpx rgba(23, 20, 15, 0.04);
+}
+.vc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
+}
+.vc-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.vc-name {
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.vc-phone {
+  margin-top: 4rpx;
+  font-size: 24rpx;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+.vc-plan {
+  flex: none;
+  height: 44rpx;
+  line-height: 44rpx;
+  padding: 0 22rpx;
+  border-radius: 22rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+.vc-plan.is-quarter {
+  color: var(--color-gold);
+  background: var(--color-gold-soft);
+}
+.vc-line {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+  font-size: 25rpx;
+}
+.vc-k {
+  flex: none;
+  width: 130rpx;
+  color: var(--color-muted);
+}
+.vc-v {
+  flex: 1;
+  min-width: 0;
+  color: var(--color-text);
+  word-break: break-all;
+}
+.vc-money {
+  font-family: var(--font-num);
+  font-weight: 600;
+}
+.vc-no {
+  font-family: var(--font-num);
+  letter-spacing: 0.5rpx;
+}
+.vc-status {
+  flex: none;
+  margin-left: 12rpx;
+  font-size: 22rpx;
+  padding: 2rpx 14rpx;
+  border-radius: 20rpx;
+}
+.vc-status.is-on {
+  color: var(--color-success);
+  background: var(--color-green-soft);
+}
+.vc-status.is-off {
+  color: var(--color-muted);
+  background: var(--color-bg-deep);
+}
+.vc-empty {
+  margin: 60rpx 40rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--color-muted);
+}
+.vc-more {
+  margin: 36rpx 0 60rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--color-muted);
+}
