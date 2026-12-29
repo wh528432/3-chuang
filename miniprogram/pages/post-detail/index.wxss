@@ -10,6 +10,9 @@
   letter-spacing: 0.8rpx;
   color: var(--color-muted);
 }
+.nav-act-del {
+  color: var(--color-primary);
+}
 
 /* ---------- 大图轮播（4:3） ---------- */
 .gallery {

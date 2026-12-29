@@ -41,6 +41,8 @@ const COUPONS = 'coupons'
 const REFUNDS = 'refunds'
 const USERS = 'users'
 const POINTS_LOG = 'points_log'
+const TOPICS = 'topics'
+const POST_POINTS = 20
 
 const TZ = 8 * 3600 * 1000
 const DAY = 86400000
@@ -154,6 +156,59 @@ async function logOp(openid, action, target, payload) {
     })
   } catch (e) {
     console.warn('[admin] op_logs 写入失败', e && (e.errMsg || e.message))
+  }
+}
+
+// 审核通过后才执行：和直接发帖时一致，给作者发积分、话题计数 +1
+async function bumpPostTopic(name, step) {
+  const topic = toStr(name, 30).replace(/^#+/, '').trim()
+  if (!topic) return
+  const now = Date.now()
+  const delta = step || 1
+  try {
+    const res = await db.collection(TOPICS).where({ name: topic }).limit(1).get()
+    const hit = res.data && res.data[0]
+    if (hit) {
+      if (delta < 0) {
+        await db
+          .collection(TOPICS)
+          .where({ _id: hit._id, count: _.gt(0) })
+          .update({ data: { count: _.inc(delta), updatedAt: now } })
+      } else {
+        await db.collection(TOPICS).doc(hit._id).update({ data: { count: _.inc(delta), updatedAt: now } })
+      }
+    } else if (delta > 0) {
+      await db.collection(TOPICS).add({ data: { name: topic, count: 1, hot: false, createdAt: now, updatedAt: now } })
+    }
+  } catch (e) {
+    // topics 集合未初始化：不影响审核结果
+  }
+}
+
+async function awardApprovedPost(id, post) {
+  if (!post || !post.openid) return
+  const now = Date.now()
+  try {
+    // 老帖之前自动过审时已经发过积分，审核通过时不重复发
+    const logs = await db.collection(POINTS_LOG).where({ refId: id }).limit(1).get()
+    if (logs.data && logs.data.length) return
+    const res = await db.collection(USERS).where({ openid: post.openid }).limit(1).get()
+    const user = res.data && res.data[0]
+    if (!user) return
+    const upd = await updateById(USERS, user._id, { points: _.inc(POST_POINTS), updatedAt: now })
+    if (!upd) return
+    await db.collection(POINTS_LOG).add({
+      data: {
+        openid: post.openid,
+        type: 'earn',
+        amount: POST_POINTS,
+        reason: '发布茶友动态（审核通过）',
+        refId: id,
+        createdAt: now
+      }
+    })
+  } catch (e) {
+    console.warn('[admin] 审核通过发积分失败', e && (e.errCode || e.message))
   }
 }
 
@@ -2265,6 +2320,7 @@ async function actionVipCardList(event) {
 
 // ---------------------------------------------------------------- 内容审核
 
+
 async function actionPostReviewList(event) {
   const page = Math.max(1, Number(event.page) || 1)
   const size = Math.min(20, Math.max(1, Number(event.size) || 10))
@@ -2315,11 +2371,25 @@ async function actionPostReview(openid, event) {
   const pass = !!event.pass
   const now = Date.now()
 
+  let post = null
+  try {
+    const pr = await db.collection(POSTS).doc(id).get()
+    post = pr && pr.data
+  } catch (e) {
+    return fail('帖子不存在')
+  }
+  if (!post) return fail('帖子不存在')
+
   const upd = await db
     .collection(POSTS)
     .where({ _id: id, status: 'review' })
     .update({ data: { status: pass ? 'pass' : 'deleted', reviewedBy: openid, reviewedAt: now, updatedAt: now } })
   if (!upd || !upd.stats || !upd.stats.updated) return fail('该内容已被处理，请刷新后重试')
+
+  if (pass) {
+    await awardApprovedPost(id, post)
+    if (post.topic) await bumpPostTopic(post.topic, 1)
+  }
 
   await logOp(openid, 'postReview', id, { pass })
   return ok({ _id: id, status: pass ? 'pass' : 'deleted', statusText: pass ? '已通过' : '已拒绝' })

@@ -7,7 +7,8 @@
     </view>
     <text class="nav-title">茶友动态</text>
     <view class="nav-spacer"></view>
-    <text class="nav-act" bindtap="onReport" hover-class="btn-hover">举报</text>
+    <text class="nav-act nav-act-del" wx:if="{{mine}}" bindtap="onDelete" hover-class="btn-hover">删除</text>
+    <text class="nav-act" wx:else bindtap="onReport" hover-class="btn-hover">举报</text>
   </view>
 
   <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;padding-bottom:240rpx;">

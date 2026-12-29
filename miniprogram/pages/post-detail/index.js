@@ -37,6 +37,7 @@ Page({
     avatar: '',
     timeText: '',
     liked: false,
+    mine: false,
     likes: 0,
     totalComments: 0,
     comments: [],
@@ -100,6 +101,7 @@ Page({
       avatar: author.avatarUrl || '/images/logo.jpg',
       timeText: fmtTime(post && post.createdAt),
       liked: !!(post && post.liked),
+      mine: !!(post && post.mine),
       likes: Math.max(0, Number(post && post.likes) || 0),
       totalComments: Math.max(0, Number(post && post.comments) || 0)
     })
@@ -173,6 +175,30 @@ Page({
         comments: [toComment(data.comment)].concat(this.data.comments),
         totalComments: this.data.totalComments + 1
       })
+    })
+  },
+
+  // ---------- 删除自己发布的动态 ----------
+  onDelete() {
+    if (this.deleting) return
+    const id = this.id
+    if (!id) return
+    wx.showModal({
+      title: '删除这条动态',
+      content: '删除后茶友会里不再显示，点赞和评论也不会再展示。',
+      confirmText: '删除',
+      confirmColor: '#a32f26',
+      success: (res) => {
+        if (!res.confirm) return
+        this.deleting = true
+        call('content', { action: 'remove', id }, { mock: null }).then((data) => {
+          this.deleting = false
+          if (!data) return
+          wx.showToast({ title: '已删除', icon: 'none' })
+          this.setData({ post: null, mine: false, notFound: true })
+          setTimeout(() => this.onBack(), 650)
+        })
+      }
     })
   },
 

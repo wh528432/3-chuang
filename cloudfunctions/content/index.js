@@ -104,7 +104,7 @@ async function likedMap(openid, ids) {
 }
 
 /** 输出形状：计数不为负、时间统一毫秒 */
-function shapePost(p, liked) {
+function shapePost(p, liked, openid) {
   const images = Array.isArray(p.images) ? p.images.filter(Boolean) : []
   return {
     id: p._id,
@@ -114,6 +114,7 @@ function shapePost(p, liked) {
     likes: Math.max(0, Number(p.likes) || 0),
     comments: Math.max(0, Number(p.comments) || 0),
     liked: !!liked,
+    mine: !!openid && p.openid === openid,
     status: p.status || 'pass',
     createdAt: Number(p.createdAt) || Number(p.updatedAt) || 0,
     author: p.author || { nickName: '茶友', avatarUrl: '' }
@@ -287,7 +288,7 @@ async function actionList(event, openid) {
   return {
     ok: true,
     data: {
-      list: withAuthor.map((p) => shapePost(p, liked[p._id])),
+      list: withAuthor.map((p) => shapePost(p, liked[p._id], openid)),
       page,
       hasMore: rows.length >= size
     }
@@ -300,6 +301,7 @@ async function actionDetail(event, openid) {
   const post = await getPost(id)
   if (!post || post.status === 'deleted') return { ok: false, msg: '帖子不存在或已删除' }
   if (post.status === 'reject') return { ok: false, msg: '帖子未通过审核' }
+  if (post.status !== 'pass') return { ok: false, msg: '帖子审核中，通过后才展示' }
 
   const withAuthor = await attachAuthors([post])
   const liked = await likedMap(openid, [post._id])
@@ -307,7 +309,7 @@ async function actionDetail(event, openid) {
   return {
     ok: true,
     data: {
-      post: shapePost(withAuthor[0], liked[post._id]),
+      post: shapePost(withAuthor[0], liked[post._id], openid),
       comments: comments.list,
       hasMore: comments.hasMore
     }
@@ -338,7 +340,8 @@ async function actionCreate(event, openid) {
   if (verdict === 'reject') return { ok: false, msg: '内容含违规信息，请修改后再发' }
 
   const now = Date.now()
-  const status = verdict === 'pass' ? 'pass' : 'review'
+  // 所有新帖都必须经过后台审核：安全接口返回 pass 也只写入 review，不自动公开
+  const status = 'review'
   const doc = {
     openid,
     author: await getUserBrief(openid),
@@ -360,19 +363,14 @@ async function actionCreate(event, openid) {
     return { ok: false, msg: '内容服务未初始化，请稍后再试' }
   }
 
-  if (status === 'pass') {
-    await awardPostPoints(openid, add._id)
-    if (topic) await bumpTopic(topic, 1)
-  }
-
   return {
     ok: true,
     data: {
       id: add._id,
       status,
-      pendingReview: status !== 'pass',
-      points: status === 'pass' ? POST_POINTS : 0,
-      msg: status === 'pass' ? '发布成功' : '已提交，审核通过后展示'
+      pendingReview: true,
+      points: 0,
+      msg: '已提交，审核通过后展示'
     }
   }
 }
@@ -381,7 +379,7 @@ async function actionLike(event, openid) {
   const id = event.id
   if (!id) return { ok: false, msg: '缺少帖子 ID' }
   const post = await getPost(id)
-  if (!post || post.status === 'deleted') return { ok: false, msg: '帖子不存在或已删除' }
+  if (!post || post.status !== 'pass') return { ok: false, msg: '帖子不存在或暂不可点赞' }
 
   let liked = false
   try {

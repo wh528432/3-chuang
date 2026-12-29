@@ -41,14 +41,14 @@
     <view class="feed" wx:if="{{feedLeft.length}}">
       <view class="col">
         <view
-          class="p"
+          class="p {{item.hasImage ? '' : 'p-text'}}"
           wx:for="{{feedLeft}}"
           wx:key="id"
           data-id="{{item.id}}"
           bindtap="onPost"
           hover-class="p-hover"
         >
-          <view class="p-img p-img-{{item.ratio}}">
+          <view class="p-img p-img-{{item.ratio}}" wx:if="{{item.hasImage}}">
             <image class="img-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
             <text class="p-count" wx:if="{{item.imageCount > 1}}">{{item.imageCount}} 图</text>
           </view>
@@ -72,14 +72,14 @@
 
       <view class="col">
         <view
-          class="p"
+          class="p {{item.hasImage ? '' : 'p-text'}}"
           wx:for="{{feedRight}}"
           wx:key="id"
           data-id="{{item.id}}"
           bindtap="onPost"
           hover-class="p-hover"
         >
-          <view class="p-img p-img-{{item.ratio}}">
+          <view class="p-img p-img-{{item.ratio}}" wx:if="{{item.hasImage}}">
             <image class="img-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
             <text class="p-count" wx:if="{{item.imageCount > 1}}">{{item.imageCount}} 图</text>
           </view>
