@@ -1,0 +1,38 @@
+<!-- packages/admin/pages/productqr/index.wxml -->
+<view class="screen">
+
+  <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
+    <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
+      <view class="ic ic-chevron-right-outline"></view>
+    </view>
+    <text class="nav-title">商品二维码</text>
+  </view>
+
+  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+
+    <view class="pq-hint">每个商品一个普通二维码，微信或手机相机扫一扫，直接显示下方商品信息（不是小程序码）。长按二维码可保存图片。</view>
+
+    <view class="pq-card" wx:for="{{list}}" wx:key="productId">
+      <view class="pq-top">
+        <image class="pq-img" src="{{item.qrDataUrl}}" mode="aspectFit" show-menu-by-longpress />
+        <view class="pq-info">
+          <text class="pq-name">{{item.productName}}</text>
+          <text class="pq-meta">{{item.unit}} · ¥{{item.priceText}}</text>
+          <text class="pq-meta" wx:if="{{item.specName}}">{{item.specName}}</text>
+          <text class="pq-tip">扫码显示下方商品信息</text>
+        </view>
+      </view>
+      <view class="pq-content">
+        <text class="pq-content-h">二维码内容</text>
+        <text class="pq-content-t" selectable>{{item.qrText}}</text>
+      </view>
+    </view>
+
+    <view class="pq-empty" wx:if="{{loaded && !loading && !list.length}}">
+      {{offline ? '服务未就绪，暂时读不到商品二维码' : '还没有商品二维码'}}
+    </view>
+    <view class="pq-more" wx:if="{{loading}}">加载中…</view>
+    <view class="pq-more" wx:elif="{{loaded && list.length}}">共 {{list.length}} 个商品 · 每个商品一个码</view>
+
+  </view>
+</view>

@@ -81,7 +81,8 @@ const COLLECTIONS = [
   'b2b_inquiries',
   'redeem_orders',
   'vip_cards',
-  'product_codes'
+  'product_codes',
+  'product_qrs'
 ]
 
 // ---------------- 商品目录（策划书表 4-1 / 4-3 / 4-4） ----------------

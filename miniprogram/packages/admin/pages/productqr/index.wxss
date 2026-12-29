@@ -1,0 +1,88 @@
+/* packages/admin/pages/productqr/index.wxss —— 商品二维码 */
+@import "../../admin.wxss";
+
+.pq-hint {
+  margin: 24rpx 32rpx 0;
+  padding: 22rpx 24rpx;
+  border-radius: 18rpx;
+  background: var(--color-primary-soft);
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: var(--color-primary-ink);
+}
+.pq-card {
+  margin: 22rpx 32rpx 0;
+  padding: 26rpx;
+  border-radius: 24rpx;
+  background: var(--color-surface);
+  box-shadow: 0 2rpx 12rpx rgba(23, 20, 15, 0.04);
+}
+.pq-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 24rpx;
+}
+.pq-img {
+  flex: none;
+  width: 260rpx;
+  height: 260rpx;
+  border-radius: 12rpx;
+  background: #fff;
+}
+.pq-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding-top: 6rpx;
+}
+.pq-name {
+  font-family: var(--font-display);
+  font-size: 32rpx;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--color-text);
+}
+.pq-meta {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+.pq-tip {
+  margin-top: 14rpx;
+  font-size: 21rpx;
+  color: var(--color-primary);
+}
+.pq-content {
+  margin-top: 22rpx;
+  padding: 20rpx 22rpx;
+  border-radius: 16rpx;
+  background: var(--color-bg);
+}
+.pq-content-h {
+  display: block;
+  font-size: 21rpx;
+  color: var(--color-muted);
+  margin-bottom: 10rpx;
+}
+.pq-content-t {
+  display: block;
+  font-size: 24rpx;
+  line-height: 1.7;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.pq-empty {
+  margin: 70rpx 40rpx;
+  text-align: center;
+  font-size: 26rpx;
+  color: var(--color-muted);
+}
+.pq-more {
+  margin: 34rpx 0 60rpx;
+  text-align: center;
+  font-size: 23rpx;
+  color: var(--color-muted);
+}
