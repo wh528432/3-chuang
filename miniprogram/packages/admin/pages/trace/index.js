@@ -91,8 +91,8 @@ Page({
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     const q = query || {}
     const tab = TABS.filter((t) => t.key === q.tab)[0] ? q.tab : 'batch'
-    // only=1：从功能入口进来只显示这一块，不给出“溯源/茶树”切换
-    const only = String(q.only || '') === '1'
+    // 一个入口只做一件事：不再提供“溯源/茶树”切换；溯源入口只显示溯源
+    const only = true
     this.setData({
       statusBarHeight,
       navTotal: statusBarHeight + 44,

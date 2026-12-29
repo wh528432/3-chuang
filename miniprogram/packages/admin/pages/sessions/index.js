@@ -102,8 +102,8 @@ Page({
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     const q = query || {}
     const tab = TABS.filter((t) => t.key === q.tab)[0] ? q.tab : 'session'
-    // only=1：从功能入口进来只显示这一块，不给出页签切换
-    const only = String(q.only || '') === '1'
+    // 一个入口只做一件事：页面内不再提供档期/核销切换
+    const only = true
     this.setData({
       statusBarHeight,
       navTotal: statusBarHeight + 44,

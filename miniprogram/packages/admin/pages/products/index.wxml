@@ -10,16 +10,6 @@
 
   <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
 
-    <view class="seg" wx:if="{{!only}}">
-      <view
-        class="seg-i {{tab === item.key ? 'on' : ''}}"
-        wx:for="{{tabs}}"
-        wx:key="key"
-        data-key="{{item.key}}"
-        bindtap="onTab"
-      >{{item.name}}</view>
-    </view>
-
     <!-- 商品 -->
     <block wx:if="{{tab === 'product'}}">
       <view class="list" wx:if="{{list.length}}">
