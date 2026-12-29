@@ -14,11 +14,10 @@
 
   <view class="page" style="padding-top:{{navTotal}}px;">
 
-    <!-- 云端没连通时给一条明确提示，别让用户以为「没内容」就是没内容 -->
-    <view class="cloud-alert" wx:if="{{cloudError}}" bindtap="goDiagnose">
+    <!-- 云端没连通时给一条明确提示 -->
+    <view class="cloud-alert" wx:if="{{cloudError}}">
       <view class="ic ic-leaf-outline cloud-alert-ico"></view>
-      <text class="cloud-alert-t">云端未连通，数据读不到。点此查看诊断</text>
-      <view class="ic ic-chevron-right-outline cloud-alert-ar"></view>
+      <text class="cloud-alert-t">云端未连通，请稍后再试</text>
     </view>
 
     <!-- Hero 轮播：3 张真实运营图，图与文案都来自云端 banner / utils/catalog 里的既有事实，不编活动 -->

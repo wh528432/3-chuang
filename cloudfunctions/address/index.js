@@ -125,7 +125,7 @@ exports.main = async (event) => {
     console.error('[address] error', action, err)
     const m = errMsg(err)
     if (m.indexOf('collection') >= 0 || m.indexOf('not exist') >= 0) {
-      return fail('集合未初始化：请打开「我的 → 连接诊断」点一键初始化')
+      return fail('数据集合未初始化，请稍后再试')
     }
     return fail('地址服务异常，请稍后重试')
   }

@@ -1,5 +1,5 @@
 // cloudfunctions/initDB/index.js
-// 数据库初始化 + 连接诊断
+// 数据库初始化
 //
 // 【为什么是分批的】云函数默认超时 3 秒。建 40 个集合 + 写 20 条数据如果串行，
 // 一定被掐断（表现就是"跑完了但数据库里一条都没有"）。
@@ -607,7 +607,7 @@ exports.main = async (event) => {
     }
 
     if (event.confirm !== 'yes') {
-      return { ok: false, msg: '请传 { "confirm": "yes" }，或在「我的 → 连接诊断」点一键初始化' }
+      return { ok: false, msg: '请传 { "confirm": "yes" } 后再执行初始化' }
     }
 
     const step = Math.max(0, Number(event.step) || 0)
@@ -631,7 +631,7 @@ exports.main = async (event) => {
       ok: false,
       msg:
         errCode(err) === -502005
-          ? '集合不存在，需要先创建：请用「我的 → 连接诊断」的一键初始化，或按 docs/数据库权限与导入.md 手动建'
+          ? '集合不存在，需要先创建：请先完成数据库初始化（initDB），或按 docs/数据库权限与导入.md 手动建'
           : '初始化失败：' + errMsg(err).slice(0, 120)
     }
   }

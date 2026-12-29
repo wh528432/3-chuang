@@ -28,8 +28,7 @@ const ROWS = [
   { key: 'invite', icon: 'ic-gift-outline', title: '邀请有礼', right: '', url: '/pages/invite/index' },
   { key: 'redeem', icon: 'ic-gift-outline', title: '我的兑换', right: '', url: '/pages/redeem-list/index' },
   { key: 'b2b', icon: 'ic-coffee-outline', title: 'B 端合作与寄样', right: '定制茶底 · 检测报告', url: '/pages/b2b/index' },
-  { key: 'privacy', icon: 'ic-user-outline', title: '隐私政策', right: '', url: '/pages/privacy/index' },
-  { key: 'diagnose', icon: 'ic-leaf-outline', title: '连接诊断', right: '看数据库通没通', url: '/pages/diagnose/index' }
+  { key: 'privacy', icon: 'ic-user-outline', title: '隐私政策', right: '', url: '/pages/privacy/index' }
 ]
 
 const DEFAULT_AVATAR = '/images/logo.jpg'

@@ -268,10 +268,6 @@ Page({
     this.openUrl(e.currentTarget.dataset.link ? s.linkUrl : s.ctaUrl)
   },
 
-  goDiagnose() {
-    wx.navigateTo({ url: '/pages/diagnose/index' })
-  },
-
   /** 社区精选：只显示真实存在的帖子 */
   fetchPosts() {
     return call('content', { action: 'list', tab: 'recommend', page: 1 }, { mock: null, silent: true }).then((d) => {

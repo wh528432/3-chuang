@@ -11,7 +11,7 @@ function isNoCollection(err) {
   const msg = String((err && (err.errMsg || err.message)) || '')
   return code === -502005 || /collection.*not exist|Db or Table not exist/i.test(msg)
 }
-const NO_DB_TIP = '数据库集合尚未创建：请打开「我的 → 连接诊断」点「一键初始化」'
+const NO_DB_TIP = '数据库集合尚未创建，请稍后再试'
 
 const _ = db.command
 const PRODUCTS = 'products'

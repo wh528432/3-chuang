@@ -27,7 +27,6 @@
     "pages/post-create/index",
     "pages/post-detail/index",
     "pages/privacy/index",
-    "pages/diagnose/index",
     "pages/aftersale/index",
     "pages/redeem-list/index"
   ],
