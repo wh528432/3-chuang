@@ -99,7 +99,7 @@ Page({
           const orderStatus = order ? order.status || '' : ''
           const orderActive = !!order && ORDER_ACTIVE.indexOf(orderStatus) >= 0
           const canQuote = status === 'FOLLOWED' && !orderActive
-          const canPay = !!order && orderStatus === 'PENDING'
+          const canPay = !!order && orderStatus === 'PENDING' && !order.payRequested
 
           let quoteTip = ''
           if (status === 'FOLLOWED') {
@@ -107,7 +107,7 @@ Page({
               quoteTip =
                 orderStatus === 'PENDING'
                   ? order.payRequested
-                    ? '已通知客服，等待确认收款'
+                    ? '已提交付款，等待客服确认收款'
                     : '账单已生成，请前往付款'
                   : ORDER_ST[orderStatus] || ''
             } else if (order && (orderStatus === 'CANCELLED' || orderStatus === 'CLOSED')) {
