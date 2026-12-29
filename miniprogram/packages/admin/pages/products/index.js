@@ -62,6 +62,8 @@ Page({
     navTotal: 64,
     tabs: TABS,
     tab: 'product',
+    only: false,
+    navTitle: '商品与优惠券',
     loading: false,
     offline: false,
     list: [],
@@ -95,7 +97,15 @@ Page({
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     const q = query || {}
     const tab = TABS.filter((t) => t.key === q.tab)[0] ? q.tab : 'product'
-    this.setData({ statusBarHeight, navTotal: statusBarHeight + 44, tab })
+    // only=1：从功能入口进来只显示这一块，不给出“商品/优惠券”切换
+    const only = String(q.only || '') === '1'
+    this.setData({
+      statusBarHeight,
+      navTotal: statusBarHeight + 44,
+      tab,
+      only,
+      navTitle: only ? (tab === 'coupon' ? '优惠券' : '商品') : '商品与优惠券'
+    })
   },
 
   onShow() {

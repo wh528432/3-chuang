@@ -6,16 +6,16 @@ const { call } = require('../../../../utils/cloud')
 
 const ENTRIES = [
   { key: 'orders', name: '订单', icon: 'ic-shopping-cart-outline', url: '/packages/admin/pages/orders/index' },
-  { key: 'products', name: '商品', icon: 'ic-coffee-outline', url: '/packages/admin/pages/products/index' },
+  { key: 'products', name: '商品', icon: 'ic-coffee-outline', url: '/packages/admin/pages/products/index?tab=product&only=1' },
   { key: 'sessions', name: '档期', icon: 'ic-calendar-outline', url: '/packages/admin/pages/sessions/index?tab=session&only=1' },
   { key: 'verify', name: '预约核销', icon: 'ic-qrcode-outline', url: '/packages/admin/pages/sessions/index?tab=booking&only=1' },
-  { key: 'trace', name: '溯源', icon: 'ic-search-outline', url: '/packages/admin/pages/trace/index' },
-  { key: 'tree', name: '茶树', icon: 'ic-plant-outline', url: '/packages/admin/pages/trace/index?tab=tree' },
+  { key: 'trace', name: '溯源', icon: 'ic-search-outline', url: '/packages/admin/pages/trace/index?tab=batch&only=1' },
+  { key: 'tree', name: '茶树', icon: 'ic-plant-outline', url: '/packages/admin/pages/trace/index?tab=tree&only=1' },
   { key: 'review', name: '内容审核', icon: 'ic-leaf-outline', url: '/packages/admin/pages/review/index' },
   { key: 'tickets', name: '售后工单', icon: 'ic-users-outline', url: '/packages/admin/pages/tickets/index' },
   { key: 'redeems', name: '积分兑换', icon: 'ic-gift-outline', url: '/packages/admin/pages/redeems/index' },
   { key: 'b2b', name: 'B 端询价', icon: 'ic-users-outline', url: '/packages/admin/pages/b2b/index' },
-  { key: 'coupon', name: '优惠券', icon: 'ic-gift-outline', url: '/packages/admin/pages/products/index?tab=coupon' },
+  { key: 'coupon', name: '优惠券', icon: 'ic-gift-outline', url: '/packages/admin/pages/products/index?tab=coupon&only=1' },
   { key: 'vip', name: '会员开卡', icon: 'ic-user-outline', url: '/packages/admin/pages/member/index' },
   { key: 'vipcards', name: '开卡记录', icon: 'ic-calendar-outline', url: '/packages/admin/pages/vipcards/index' }
 ]

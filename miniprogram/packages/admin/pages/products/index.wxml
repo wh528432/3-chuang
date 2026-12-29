@@ -5,12 +5,12 @@
     <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
       <view class="ic ic-chevron-right-outline"></view>
     </view>
-    <text class="nav-title">商品管理</text>
+    <text class="nav-title">{{navTitle}}</text>
   </view>
 
   <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
 
-    <view class="seg">
+    <view class="seg" wx:if="{{!only}}">
       <view
         class="seg-i {{tab === item.key ? 'on' : ''}}"
         wx:for="{{tabs}}"

@@ -56,6 +56,8 @@ Page({
     navTotal: 64,
     tabs: TABS,
     tab: 'batch',
+    only: false,
+    navTitle: '溯源与茶树',
     loading: false,
     offline: false,
     traces: [],
@@ -89,7 +91,16 @@ Page({
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     const q = query || {}
     const tab = TABS.filter((t) => t.key === q.tab)[0] ? q.tab : 'batch'
-    this.setData({ statusBarHeight, navTotal: statusBarHeight + 44, tab, formPickDate: today() })
+    // only=1：从功能入口进来只显示这一块，不给出“溯源/茶树”切换
+    const only = String(q.only || '') === '1'
+    this.setData({
+      statusBarHeight,
+      navTotal: statusBarHeight + 44,
+      tab,
+      only,
+      navTitle: only ? (tab === 'tree' ? '茶树' : '溯源') : '溯源与茶树',
+      formPickDate: today()
+    })
   },
 
   onShow() {
