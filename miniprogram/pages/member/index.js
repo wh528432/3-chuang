@@ -3,6 +3,7 @@
 // 取不到就隐藏或显示「登录后查看」，不放任何本地假数据。
 
 const { call } = require('../../utils/cloud')
+const STORE = require('../../utils/store')
 
 const LEVEL_KEYS = ['normal', 'silver', 'gold', 'core']
 
@@ -478,28 +479,17 @@ Page({
     this.setData({ vipPlan: plan.key, vipPlanName: plan.name })
   },
 
-  /** 线上暂不收款：如实告知开卡由门店运营配置，不做假开卡 */
+  /** 到店开卡：不再弹说明，直接打开地图导航到线下门店 */
   onVipOpen() {
-    this.setData({ vipTap: true })
-    clearTimeout(this.vipTapTimer)
-    this.vipTapTimer = setTimeout(() => this.setData({ vipTap: false }), 600)
-
-    const lines = [
-      '请到门店由店员办理开卡 / 续费（店员输入你留的手机号即可）。',
-      '月卡 ¥199、季卡 ¥499。店员会先生成开卡账单，账单出现在「我的订单 → 待付款」；付款并由客服确认收款后，会员卡才生效并自动发券。',
-      '月卡含 1 张、季卡含 3 张茶园体验券，每张抵 68 元，仅限茶园体验预约；一次预约只能用一张，不能与积分兑换的体验券叠加。',
-      '生日礼：每年 1 张 100 元商品代金券，仅限商城商品。',
-      '当前等级：' + this.data.card.level
-    ]
-    if (this.data.vipCard && this.data.vipCard.active) {
-      lines.push('当前' + this.data.vipCard.planName + '有效期至 ' + this.data.vipCard.endText)
-    }
-    if (this.data.card.hint) lines.push(this.data.card.hint)
-    wx.showModal({
-      title: '会员开卡',
-      content: lines.join('\n'),
-      showCancel: false,
-      confirmText: '知道了'
+    wx.openLocation({
+      latitude: STORE.latitude,
+      longitude: STORE.longitude,
+      scale: STORE.scale || 16,
+      name: STORE.name,
+      address: STORE.address,
+      fail: () => {
+        wx.showToast({ title: '打开地图失败，请稍后重试', icon: 'none' })
+      }
     })
   },
 
