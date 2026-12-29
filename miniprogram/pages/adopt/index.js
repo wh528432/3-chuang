@@ -221,7 +221,9 @@ Page({
   // ---------- 优惠券（认养可用） ----------
   loadCoupons() {
     call('member', { action: 'myCoupons', status: 'unused' }, { mock: null, silent: true }).then((d) => {
-      const list = ((d && d.list) || (Array.isArray(d) ? d : [])).map((c) =>
+      const list = ((d && d.list) || (Array.isArray(d) ? d : []))
+        .filter((c) => c.scope === 'adopt')
+        .map((c) =>
         Object.assign({}, c, {
           value: Number(c.value) || Number(c.faceValue) || 0,
           minSpend: Number(c.minSpend) || 0,

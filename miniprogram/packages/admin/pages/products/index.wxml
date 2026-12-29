@@ -70,6 +70,7 @@
             <view class="lc-main">
               <text class="lc-title">{{item.name}}</text>
               <text class="lc-meta">{{item.valueText}} · 已领 {{item.taken}} / {{item.total}}</text>
+              <text class="lc-meta-2">适用范围：{{item.scopeText}}</text>
               <text class="lc-meta-2">{{item.startAtText}} 至 {{item.endAtText}}</text>
             </view>
           </view>
@@ -147,6 +148,19 @@
         <view class="quick">
           <view class="quick-i {{couponType === 'amount' ? 'on' : ''}}" data-key="amount" bindtap="onCouponType">满减</view>
           <view class="quick-i {{couponType === 'discount' ? 'on' : ''}}" data-key="discount" bindtap="onCouponType">折扣</view>
+        </view>
+      </view>
+
+      <view class="field">
+        <text class="field-k">使用范围</text>
+        <view class="quick">
+          <view
+            class="quick-i {{couponScope === item.k ? 'on' : ''}}"
+            wx:for="{{couponScopes}}"
+            wx:key="k"
+            data-key="{{item.k}}"
+            bindtap="onCouponScope"
+          >{{item.t}}</view>
         </view>
       </view>
 

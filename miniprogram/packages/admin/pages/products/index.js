@@ -45,6 +45,8 @@ function shapeCoupon(c) {
     typeText: c.typeText || (c.type === 'amount' ? '满减' : '折扣'),
     valueText: c.valueText || (c.type === 'amount' ? (Number(c.value) || 0).toFixed(2) : (Number(c.value) || 0) * 10 + ' 折'),
     minSpendText: c.minSpendText || String(Number(c.minSpend) || 0),
+    scope: c.scope || 'mall',
+    scopeText: c.scopeText || '商城通用',
     startAtText: c.startAtText || dayText(c.startAt),
     endAtText: c.endAtText || dayText(c.endAt),
     taken: Number(c.taken) || 0,
@@ -77,6 +79,12 @@ Page({
     couponOpen: false,
     couponName: '',
     couponType: 'amount',
+    couponScopes: [
+      { k: 'mall', t: '商城通用' },
+      { k: 'booking', t: '茶园预约' },
+      { k: 'adopt', t: '认养' }
+    ],
+    couponScope: 'mall',
     couponValue: '',
     couponMin: '',
     couponTotal: ''
@@ -231,7 +239,15 @@ Page({
 
   // ---------- 优惠券 ----------
   onCouponNew() {
-    this.setData({ couponOpen: true, couponName: '', couponType: 'amount', couponValue: '', couponMin: '', couponTotal: '100' })
+    this.setData({
+      couponOpen: true,
+      couponName: '',
+      couponType: 'amount',
+      couponScope: 'mall',
+      couponValue: '',
+      couponMin: '',
+      couponTotal: '100'
+    })
   },
 
   onCouponClose() {
@@ -240,6 +256,10 @@ Page({
 
   onCouponType(e) {
     this.setData({ couponType: e.currentTarget.dataset.key })
+  },
+
+  onCouponScope(e) {
+    this.setData({ couponScope: e.currentTarget.dataset.key })
   },
 
   onCouponName(e) {
@@ -280,6 +300,7 @@ Page({
       name,
       type,
       value,
+      scope: this.data.couponScope || 'mall',
       minSpend: Number(this.data.couponMin) || 0,
       total: Number(this.data.couponTotal) || 100
     }

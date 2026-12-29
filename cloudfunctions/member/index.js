@@ -16,6 +16,19 @@ const USERS = 'users'
 const POINTS_LOG = 'points_log'
 const COUPONS = 'coupons'
 const USER_COUPONS = 'user_coupons'
+// 优惠券适用范围：mall 商城 / booking 茶园预约 / adopt 认养（老数据没有 scope 时按券 ID / 名称兜底）
+function couponScope(c) {
+  const s = String((c && c.scope) || '')
+  if (s === 'mall' || s === 'booking' || s === 'adopt') return s
+  const id = String((c && (c.couponId || c._id)) || '')
+  const name = String((c && c.name) || '')
+  if (id.indexOf('bk-') === 0) return 'booking'
+  if (id === 'pm-adopt' || id.indexOf('adopt') >= 0 || name.indexOf('认养') >= 0) return 'adopt'
+  if (id === 'cp-exp95' || name.indexOf('体验') >= 0 || name.indexOf('茶园') >= 0) return 'booking'
+  return 'mall'
+}
+const COUPON_SCOPE_TEXT = { mall: '商城通用', booking: '茶园预约', adopt: '认养' }
+
 const REDEEM_ORDERS = 'redeem_orders'
 const CONFIGS = 'configs'
 
@@ -373,6 +386,8 @@ function decorateCoupon(c) {
     couponId: c._id,
     name: c.name || '优惠券',
     desc: c.desc || '',
+    scope: couponScope(c),
+    scopeText: COUPON_SCOPE_TEXT[couponScope(c)],
     type: c.type || 'amount',
     value: Number(c.value) || 0,
     minSpend: Number(c.minSpend) || 0,
@@ -395,6 +410,7 @@ async function grantCoupon(openid, item, now) {
     data: {
       openid,
       couponId,
+      scope: couponScope({ couponId, name: item.name }),
       name: item.name,
       type: c.type || 'amount',
       value: c.value != null ? Number(c.value) : 0,
@@ -713,6 +729,7 @@ async function couponClaim(openid, event) {
       data: {
         openid,
         couponId,
+        scope: couponScope(c),
         name: c.name || '优惠券',
         type: c.type || 'amount',
         value: Number(c.value) || 0,
@@ -766,7 +783,8 @@ async function myCoupons(openid, event) {
       faceValue: face.faceValue,
       faceUnit: face.faceUnit,
       minSpend: Number(u.minSpend) || 0,
-      scope: u.scope || '',
+      scope: couponScope(u),
+      scopeText: COUPON_SCOPE_TEXT[couponScope(u)],
       condText: condText(u.minSpend),
       status,
       statusText: STATUS_TEXT[status] || '待使用',

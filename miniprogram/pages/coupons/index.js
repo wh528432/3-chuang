@@ -121,7 +121,16 @@ Page({
     })
   },
 
-  onUse() {
+  onUse(e) {
+    const scope = (e && e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.scope) || 'mall'
+    if (scope === 'booking') {
+      wx.navigateTo({ url: '/pages/booking/index' })
+      return
+    }
+    if (scope === 'adopt') {
+      wx.navigateTo({ url: '/pages/adopt/index' })
+      return
+    }
     wx.switchTab({ url: '/pages/mall/index' })
   },
 

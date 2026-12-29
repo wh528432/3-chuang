@@ -194,7 +194,7 @@ Page({
   // ---------- 优惠券 ----------
   loadCoupons() {
     call('member', { action: 'myCoupons', status: 'unused' }, { mock: null, silent: true }).then((d) => {
-      const list = (Array.isArray(d) ? d : (d && d.list) || []).filter((c) => c.scope !== 'booking').map((c) => {
+      const list = (Array.isArray(d) ? d : (d && d.list) || []).filter((c) => (c.scope || 'mall') === 'mall').map((c) => {
         // value 是原始面值；老数据可能没有这个字段，退回 faceValue
         const value = Number(c.value) || Number(c.faceValue) || 0
         const minSpend = Number(c.minSpend) || 0

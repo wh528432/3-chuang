@@ -155,6 +155,16 @@
   padding: 20rpx 16rpx 20rpx 26rpx;
   box-sizing: border-box;
 }
+.cp-scope {
+  align-self: flex-start;
+  margin-top: 8rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 6rpx;
+  font-size: 18rpx;
+  line-height: 1.5;
+  color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
 .cp-name {
   font-size: 28rpx;
   font-weight: 600;

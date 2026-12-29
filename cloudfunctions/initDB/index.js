@@ -229,17 +229,17 @@ const COUPONS = [
   {
     _id: 'cp-new30', name: '新人立减 30', type: 'amount', value: 30, minSpend: 99,
     startAt: Date.now() - 86400000, endAt: Date.now() + 30 * 86400000,
-    total: 500, taken: 0, valid: true, desc: '全场通用，满 99 可用'
+    total: 500, taken: 0, valid: true, scope: 'mall', desc: '商城通用，满 99 可用'
   },
   {
     _id: 'cp-full50', name: '满 299 减 50', type: 'amount', value: 50, minSpend: 299,
     startAt: Date.now() - 86400000, endAt: Date.now() + 15 * 86400000,
-    total: 300, taken: 0, valid: true, desc: '原叶茶与礼盒可用'
+    total: 300, taken: 0, valid: true, scope: 'mall', desc: '商城原叶茶与礼盒可用'
   },
   {
     _id: 'cp-exp95', name: '体验 95 折', type: 'discount', value: 0.95, minSpend: 0,
     startAt: Date.now() - 86400000, endAt: Date.now() + 60 * 86400000,
-    total: 200, taken: 0, valid: true, desc: '茶园体验包预约可用'
+    total: 200, taken: 0, valid: true, scope: 'booking', desc: '仅茶园体验包预约可用'
   }
 ]
 

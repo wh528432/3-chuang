@@ -5,6 +5,19 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 const db = cloud.database()
 const _ = db.command
+// 优惠券适用范围：mall 商城 / booking 茶园预约 / adopt 认养（老数据没有 scope 时按券 ID / 名称兜底）
+function couponScope(c) {
+  const s = String((c && c.scope) || '')
+  if (s === 'mall' || s === 'booking' || s === 'adopt') return s
+  const id = String((c && (c.couponId || c._id)) || '')
+  const name = String((c && c.name) || '')
+  if (id.indexOf('bk-') === 0) return 'booking'
+  if (id === 'pm-adopt' || id.indexOf('adopt') >= 0 || name.indexOf('认养') >= 0) return 'adopt'
+  if (id === 'cp-exp95' || name.indexOf('体验') >= 0 || name.indexOf('茶园') >= 0) return 'booking'
+  return 'mall'
+}
+const COUPON_SCOPE_TEXT = { mall: '商城通用', booking: '茶园预约', adopt: '认养' }
+
 const EXP = 'experiences'
 const SESSION = 'exp_sessions'
 const BOOKING = 'bookings'
@@ -363,6 +376,11 @@ async function createBooking(event, openid, pack) {
     if (couponDoc.endAt && Number(couponDoc.endAt) < Date.now()) {
       await releaseSlot({ date, slotTime, people })
       return { ok: false, msg: '这张券已过期' }
+    }
+    const cscope = couponScope(couponDoc)
+    if (cscope !== 'booking') {
+      await releaseSlot({ date, slotTime, people })
+      return { ok: false, msg: cscope === 'adopt' ? '这张券只能用于认养' : '这张券只能在商城使用' }
     }
     const minSpend = Number(couponDoc.minSpend) || 0
     if (baseAmount < minSpend) {

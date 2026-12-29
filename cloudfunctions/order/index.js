@@ -25,6 +25,19 @@ const ORDER_ITEMS = 'order_items'
 const CARTS = 'carts'
 const REFUNDS = 'refunds'
 const USER_COUPONS = 'user_coupons'
+// 优惠券适用范围：mall 商城 / booking 茶园预约 / adopt 认养（老数据没有 scope 时按券 ID / 名称兜底）
+function couponScope(c) {
+  const s = String((c && c.scope) || '')
+  if (s === 'mall' || s === 'booking' || s === 'adopt') return s
+  const id = String((c && (c.couponId || c._id)) || '')
+  const name = String((c && c.name) || '')
+  if (id.indexOf('bk-') === 0) return 'booking'
+  if (id === 'pm-adopt' || id.indexOf('adopt') >= 0 || name.indexOf('认养') >= 0) return 'adopt'
+  if (id === 'cp-exp95' || name.indexOf('体验') >= 0 || name.indexOf('茶园') >= 0) return 'booking'
+  return 'mall'
+}
+const COUPON_SCOPE_TEXT = { mall: '商城通用', booking: '茶园预约', adopt: '认养' }
+
 
 // 会员折扣（users.levelKey → 折扣率）
 const DISCOUNT = { normal: 1, silver: 0.95, gold: 0.9, core: 0.9 }
@@ -401,7 +414,10 @@ async function createOrder(openid, event) {
     if (couponDoc.openid !== openid) return fail('这张券不属于当前账号')
     if ((couponDoc.status || 'unused') !== 'unused') return fail('这张券已经用过了')
     if (couponDoc.endAt && Number(couponDoc.endAt) < Date.now()) return fail('这张券已过期')
-    if (couponDoc.scope === 'booking') return fail('这张券只能用于体验预约')
+    const cscope = couponScope(couponDoc)
+    if (cscope !== 'mall') {
+      return fail(cscope === 'booking' ? '这张券只能用于茶园预约' : '这张券只能用于认养')
+    }
 
     const minSpend = Number(couponDoc.minSpend) || 0
     if (payGoods < minSpend) return fail(`还差 ¥${round2(minSpend - payGoods).toFixed(2)} 才能用这张券`)

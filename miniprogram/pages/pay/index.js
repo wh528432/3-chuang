@@ -51,9 +51,13 @@ Page({
   // ---------- 优惠券 ----------
   loadCoupons() {
     call('member', { action: 'myCoupons', status: 'unused' }, { mock: null, silent: true }).then((d) => {
-      const list = ((d && d.list) || (Array.isArray(d) ? d : [])).map((c) =>
-        Object.assign({}, c, {
-          value: Number(c.value) || Number(c.faceValue) || 0,
+      const needScope =
+        this.data.orderType === 'booking' ? 'booking' : this.data.orderType === 'adopt' ? 'adopt' : 'mall'
+      const list = ((d && d.list) || (Array.isArray(d) ? d : []))
+        .filter((c) => (c.scope || 'mall') === needScope)
+        .map((c) =>
+          Object.assign({}, c, {
+            value: Number(c.value) || Number(c.faceValue) || 0,
           minSpend: Number(c.minSpend) || 0,
           faceUnit: c.faceUnit || '元'
         })

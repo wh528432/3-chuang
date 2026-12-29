@@ -317,7 +317,9 @@ Page({
   // ---------- 优惠券 ----------
   loadCoupons() {
     call('member', { action: 'myCoupons', status: 'unused' }, { mock: null, silent: true }).then((d) => {
-      const list = ((d && d.list) || (Array.isArray(d) ? d : [])).map((c) => {
+      const list = ((d && d.list) || (Array.isArray(d) ? d : []))
+        .filter((c) => c.scope === 'booking')
+        .map((c) => {
         const value = Number(c.value) || Number(c.faceValue) || 0
         const minSpend = Number(c.minSpend) || 0
         const base = Math.round((this.data.packs[this.data.pickedPack].price || 0) * this.data.people * 100) / 100

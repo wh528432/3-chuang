@@ -23,7 +23,7 @@
 
     <!-- ---------- 可领取 ---------- -->
     <block wx:if="{{tab === 'claim'}}">
-      <view class="sect-note">全场券可用于原叶茶、礼盒与体验预约，一单限用一张</view>
+      <view class="sect-note">券按适用范围使用：商城券仅商城订单、茶园预约券仅体验预约、认养券仅认养，不可混用；一单限用一张</view>
 
       <view class="tickets" wx:if="{{claimList.length}}">
         <view class="cp {{item.disabled ? 'cp-off' : ''}}" wx:for="{{claimList}}" wx:key="couponId">
@@ -40,6 +40,7 @@
 
           <view class="cp-r">
             <text class="cp-name">{{item.name}}</text>
+            <text class="cp-scope">{{item.scopeText}}</text>
             <text class="cp-valid">{{item.validText}}</text>
             <text class="cp-stock" wx:if="{{item.leftText}}">{{item.leftText}}</text>
           </view>
@@ -93,11 +94,12 @@
 
           <view class="cp-r">
             <text class="cp-name">{{item.name}}</text>
+            <text class="cp-scope">{{item.scopeText}}</text>
             <text class="cp-valid">{{item.validText}}</text>
           </view>
 
           <view class="cp-act">
-            <view class="cp-btn" wx:if="{{item.usable}}" bindtap="onUse" hover-class="cp-btn-hover">去使用</view>
+            <view class="cp-btn" wx:if="{{item.usable}}" data-scope="{{item.scope}}" bindtap="onUse" hover-class="cp-btn-hover">去使用</view>
             <view class="cp-stamp" wx:else>{{item.statusText}}</view>
           </view>
 

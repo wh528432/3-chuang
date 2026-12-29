@@ -13,6 +13,19 @@ const _ = db.command
 const ORDERS = 'orders'
 const BOOKINGS = 'bookings'
 const CONFIGS = 'configs'
+// 优惠券适用范围：mall 商城 / booking 茶园预约 / adopt 认养（老数据没有 scope 时按券 ID / 名称兜底）
+function couponScope(c) {
+  const s = String((c && c.scope) || '')
+  if (s === 'mall' || s === 'booking' || s === 'adopt') return s
+  const id = String((c && (c.couponId || c._id)) || '')
+  const name = String((c && c.name) || '')
+  if (id.indexOf('bk-') === 0) return 'booking'
+  if (id === 'pm-adopt' || id.indexOf('adopt') >= 0 || name.indexOf('认养') >= 0) return 'adopt'
+  if (id === 'cp-exp95' || name.indexOf('体验') >= 0 || name.indexOf('茶园') >= 0) return 'booking'
+  return 'mall'
+}
+const COUPON_SCOPE_TEXT = { mall: '商城通用', booking: '茶园预约', adopt: '认养' }
+
 
 function makeOrderNo() {
   const t = new Date(Date.now() + 8 * 3600 * 1000)
@@ -429,6 +442,19 @@ exports.main = async (event) => {
         if (couponDoc.openid !== OPENID) return fail('这张券不属于当前账号')
         if ((couponDoc.status || 'unused') !== 'unused') return fail('这张券已经用过了')
         if (couponDoc.endAt && Number(couponDoc.endAt) < now) return fail('这张券已过期')
+        // 按订单类型限定券范围：认养单只认认养券、预约单只认茶园券、商城单只认商城券
+        const requiredScope =
+          order.orderType === 'booking' ? 'booking' : order.orderType === 'adopt' ? 'adopt' : 'mall'
+        const cscope = couponScope(couponDoc)
+        if (cscope !== requiredScope) {
+          return fail(
+            cscope === 'booking'
+              ? '这张券只能用于茶园预约'
+              : cscope === 'adopt'
+                ? '这张券只能用于认养'
+                : '这张券只能在商城使用'
+          )
+        }
         const minSpend = Number(couponDoc.minSpend) || 0
         if (base < minSpend) {
           return fail('还差 ¥' + (Math.round((minSpend - base) * 100) / 100).toFixed(2) + ' 才能用这张券')

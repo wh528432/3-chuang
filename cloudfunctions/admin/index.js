@@ -11,6 +11,19 @@ cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV })
 
 const db = cloud.database()
 const _ = db.command
+// 优惠券适用范围：mall 商城 / booking 茶园预约 / adopt 认养（老数据没有 scope 时按券 ID / 名称兜底）
+function couponScope(c) {
+  const s = String((c && c.scope) || '')
+  if (s === 'mall' || s === 'booking' || s === 'adopt') return s
+  const id = String((c && (c.couponId || c._id)) || '')
+  const name = String((c && c.name) || '')
+  if (id.indexOf('bk-') === 0) return 'booking'
+  if (id === 'pm-adopt' || id.indexOf('adopt') >= 0 || name.indexOf('认养') >= 0) return 'adopt'
+  if (id === 'cp-exp95' || name.indexOf('体验') >= 0 || name.indexOf('茶园') >= 0) return 'booking'
+  return 'mall'
+}
+const COUPON_SCOPE_TEXT = { mall: '商城通用', booking: '茶园预约', adopt: '认养' }
+
 
 const ADMINS = 'admins'
 const OP_LOGS = 'op_logs'
@@ -1946,6 +1959,8 @@ function shapeCoupon(c) {
   const valid = c.valid !== false && (!endAt || endAt > now)
   return {
     _id: c._id,
+    scope: couponScope(c),
+    scopeText: COUPON_SCOPE_TEXT[couponScope(c)],
     name: toStr(c.name, 30),
     type: c.type === 'amount' ? 'amount' : 'discount',
     typeText: c.type === 'amount' ? '满减' : '折扣',
@@ -2002,8 +2017,10 @@ async function actionCouponSave(openid, event) {
   const endAt = toNum(event.endAt, now + 30 * DAY)
   if (endAt <= startAt) return fail('结束时间需晚于开始时间')
 
+  const scope = ['mall', 'booking', 'adopt'].indexOf(event.scope) >= 0 ? event.scope : 'mall'
   const data = {
     name,
+    scope,
     type,
     value,
     minSpend: Math.max(0, round2(toNum(event.minSpend))),
