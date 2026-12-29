@@ -71,7 +71,19 @@ Page({
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     this.setData({ statusBarHeight, navTotal: statusBarHeight + 44 })
 
-    const code = (query && query.code) || ''
+    let code = (query && query.code) || ''
+    // 微信小程序码扫进来时参数在 scene 里（c=溯源码）
+    if (!code && query && query.scene) {
+      let scene = String(query.scene)
+      try {
+        scene = decodeURIComponent(scene)
+      } catch (e) {
+        // 已是明文
+      }
+      const m = /(?:^|[?&])c=([^&]+)/.exec(scene)
+      code = m ? m[1] : scene
+    }
+    code = String(code || '').trim().toUpperCase()
     if (code) {
       this.setData({ input: code, code })
       this.loadTrace(code)

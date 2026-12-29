@@ -80,7 +80,8 @@ const COLLECTIONS = [
   'traces', 'batches', 'knowledge', 'banners', 'configs', 'admins', 'op_logs',
   'b2b_inquiries',
   'redeem_orders',
-  'vip_cards'
+  'vip_cards',
+  'product_codes'
 ]
 
 // ---------------- 商品目录（策划书表 4-1 / 4-3 / 4-4） ----------------
