@@ -1,0 +1,32 @@
+<!-- components/phone-bind/index.wxml -->
+<view class="pb-mask" wx:if="{{visible}}" catchtouchmove="noop" bindtap="onClose">
+  <view class="pb-sheet" catchtap="noop">
+    <view class="pb-hd">
+      <text class="pb-t">绑定手机号</text>
+      <view class="pb-x" catchtap="onClose" hover-class="pb-x-hover">×</view>
+    </view>
+    <text class="pb-d">门店需要用手机号为你开卡、查会员和订单。绑定后，后台输入手机号即可找到你。</text>
+
+    <button class="pb-btn" open-type="getPhoneNumber" bindgetphonenumber="onGetPhone" hover-class="pb-hover">
+      {{saving ? '绑定中…' : '微信手机号一键绑定'}}
+    </button>
+
+    <view class="pb-link" wx:if="{{!manual}}" catchtap="showManual" hover-class="pb-hover">不想授权？手动填写手机号</view>
+
+    <view class="pb-manual" wx:if="{{manual}}">
+      <input
+        class="pb-input"
+        type="number"
+        maxlength="11"
+        placeholder="输入 11 位手机号"
+        placeholder-class="pb-ph"
+        value="{{phone}}"
+        bindinput="onInput"
+      />
+      <view class="pb-save {{saving ? 'is-off' : ''}}" catchtap="onSaveManual" hover-class="pb-hover">{{saving ? '提交中…' : '保存手机号'}}</view>
+    </view>
+
+    <view class="pb-err" wx:if="{{err}}">{{err}}</view>
+    <view class="pb-close" catchtap="onClose" hover-class="pb-hover">稍后再说</view>
+  </view>
+</view>

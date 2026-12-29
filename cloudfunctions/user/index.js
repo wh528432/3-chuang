@@ -84,6 +84,40 @@ async function getOrCreateUser(openid) {
   return Object.assign({ _id: add._id }, doc)
 }
 
+// 老用户没存手机号时，从订单 / 地址簿 / B端合作 / 预约里自动补全
+async function phoneFromRecords(openid) {
+  const ok = (p) => /^1[3-9]\d{9}$/.test(String(p || ''))
+  const pick = async (fn) => {
+    try {
+      const p = await fn()
+      return ok(p) ? String(p) : ''
+    } catch (e) {
+      return ''
+    }
+  }
+  const [a, b, c, d] = await Promise.all([
+    pick(async () => {
+      const r = await db.collection('orders').where({ openid }).orderBy('createdAt', 'desc').limit(1).get()
+      const o = (r.data || [])[0]
+      return o && o.address ? o.address.phone : ''
+    }),
+    pick(async () => {
+      const r = await db.collection('addresses').where({ openid }).limit(1).get()
+      return ((r.data || [])[0] || {}).phone || ''
+    }),
+    pick(async () => {
+      const r = await db.collection('b2b_inquiries').where({ openid }).limit(1).get()
+      return ((r.data || [])[0] || {}).phone || ''
+    }),
+    pick(async () => {
+      const r = await db.collection('bookings').where({ openid }).limit(1).get()
+      const b = (r.data || [])[0] || {}
+      return b.contact ? b.contact.phone : ''
+    })
+  ])
+  return a || b || c || d || ''
+}
+
 exports.main = async (event) => {
   const { OPENID } = cloud.getWXContext()
   if (!OPENID) return { ok: false, msg: '无法获取用户身份' }
@@ -101,6 +135,19 @@ exports.main = async (event) => {
         })
       }
 
+      // 手机号：老用户从订单 / 地址 / B端合作 / 预约里自动补全
+      let phone = String(user.phone || '')
+      if (!phone) {
+        phone = await phoneFromRecords(OPENID)
+        if (phone) {
+          try {
+            await db.collection(USERS).doc(user._id).update({ data: { phone, updatedAt: Date.now() } })
+          } catch (e) {
+            // 忽略
+          }
+        }
+      }
+
       return {
         ok: true,
         data: {
@@ -109,6 +156,7 @@ exports.main = async (event) => {
             openid: OPENID,
             nickName: user.nickName,
             avatarUrl: user.avatarUrl,
+            phone,
             points: user.points,
             totalSpent: user.totalSpent
           },
@@ -182,6 +230,24 @@ exports.main = async (event) => {
       data.updatedAt = Date.now()
       await db.collection(USERS).doc(user._id).update({ data })
       return { ok: true, data: true }
+    }
+
+    if (action === 'bindPhone') {
+      const user = await getOrCreateUser(OPENID)
+      let phone = ''
+      if (event.code) {
+        try {
+          const res = await cloud.openapi.phonenumber.getPhoneNumber({ code: String(event.code) })
+          phone = String((res && res.phoneInfo && res.phoneInfo.phoneNumber) || '')
+        } catch (e) {
+          return { ok: false, msg: '微信手机号授权失败，请手动填写手机号' }
+        }
+      } else {
+        phone = String(event.phone || '').trim()
+      }
+      if (!/^1[3-9]\d{9}$/.test(phone)) return { ok: false, msg: '手机号格式不正确' }
+      await db.collection(USERS).doc(user._id).update({ data: { phone, updatedAt: Date.now() } })
+      return { ok: true, data: { phone } }
     }
 
     if (action === 'signin') {

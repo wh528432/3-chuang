@@ -61,7 +61,7 @@ Page({
     vipCard: null,
     vipTap: false,
     orderTap: '',
-    user: { avatar: DEFAULT_AVATAR, name: LOGIN_HINT, sub: '' },
+    user: { avatar: DEFAULT_AVATAR, name: LOGIN_HINT, sub: '', phone: '' },
     card: { level: '未登录', growthText: '', ratio: 0, percent: 0, hint: '', benefits: [] },
     orders: emptyOrders(),
     assets: [
@@ -145,6 +145,7 @@ Page({
         name: nick || '',
         hasAvatar: !!(user && user.avatarUrl),
         openid: (user && user.openid) || '',
+        phone: (user && user.phone) || '',
         sub: ''
       },
       card: {
@@ -167,7 +168,7 @@ Page({
   applyLoggedOut() {
     this.setData({
       loggedIn: false,
-      user: { avatar: DEFAULT_AVATAR, name: LOGIN_HINT, sub: '' },
+      user: { avatar: DEFAULT_AVATAR, name: LOGIN_HINT, sub: '', phone: '' },
       card: { level: '未登录', growthText: '', ratio: 0, percent: 0, hint: '', benefits: [] },
       assets: [
         { key: 'points', n: LOGIN_HINT, text: true, unit: '', label: '积分', url: '/pages/points/index' },
@@ -460,6 +461,16 @@ Page({
   },
 
   // ---------- 会员卡方案 ----------
+  onOpenPhoneBind() {
+    const c = this.selectComponent('#phoneBind')
+    if (c && typeof c.open === 'function') c.open()
+  },
+
+  onPhoneBound(e) {
+    const phone = (e && e.detail && e.detail.phone) || ''
+    if (phone) this.setData({ 'user.phone': phone })
+  },
+
   onVipPlan(e) {
     const key = e.currentTarget.dataset.plan
     const plan = VIP_PLANS[key]

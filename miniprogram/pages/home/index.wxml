@@ -217,4 +217,6 @@
     <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
   </view>
 
+
+  <phone-bind id="phoneBind" />
 </view>

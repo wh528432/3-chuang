@@ -624,3 +624,10 @@
   font-size: 22rpx;
   color: var(--color-danger);
 }
+
+.pf-phone {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.4;
+  color: var(--color-muted);
+}

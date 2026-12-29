@@ -99,5 +99,8 @@
   },
   "lazyCodeLoading": "requiredComponents",
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "usingComponents": {
+    "phone-bind": "/components/phone-bind/index"
+  }
 }

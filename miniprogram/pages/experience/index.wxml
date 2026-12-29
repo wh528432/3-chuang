@@ -138,4 +138,6 @@
     <view class="btn act-btn" hover-class="btn-hover" bindtap="onBook">立即预约</view>
   </view>
 
+
+  <phone-bind />
 </view>

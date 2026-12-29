@@ -112,4 +112,6 @@
     <view class="fab-plus"></view>
   </view>
 
+
+  <phone-bind />
 </view>

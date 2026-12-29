@@ -80,4 +80,6 @@
     <view class="grid-end">已 显 示 全 部 {{list.length}} 件</view>
   </view>
 
+
+  <phone-bind />
 </view>
