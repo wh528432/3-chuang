@@ -1535,7 +1535,9 @@ async function actionB2bList(event) {
   const list = (res.data || []).map((q) => ({
     _id: q._id,
     inquiryNo: toStr(q.inquiryNo, 30),
-    type: q.type === 'sample' ? '样品申请' : '定制询价',
+    type: toStr(q.coopType, 20) || (q.type === 'sample' ? '样品申请' : '定制询价'),
+    coopType: toStr(q.coopType, 20),
+    city: toStr(q.city, 30),
     company: toStr(q.company, 60) || '未留公司名',
     contact: toStr(q.contact, 20),
     phone: toStr(q.phone, 20),

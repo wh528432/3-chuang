@@ -37,6 +37,10 @@
           </view>
         </view>
 
+        <view class="quote-row" wx:if="{{item.city}}">
+          <text class="quote-k">所在城市</text>
+          <text class="quote-v">{{item.city}}</text>
+        </view>
         <view class="quote-row" wx:if="{{item.qty}}">
           <text class="quote-k">需求量</text>
           <text class="quote-v">{{item.qty}}</text>

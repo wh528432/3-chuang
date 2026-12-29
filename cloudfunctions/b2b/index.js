@@ -28,6 +28,8 @@ exports.main = async (event) => {
       const phone = String(event.phone || '').trim()
       const demand = String(event.demand || '').trim().slice(0, 500)
       const qty = String(event.qty || '').trim().slice(0, 30)
+      const coopType = String(event.coopType || '').trim().slice(0, 20)
+      const city = String(event.city || '').trim().slice(0, 30)
       const type = event.type === 'sample' ? 'sample' : 'inquiry'
 
       if (!contact) return { ok: false, msg: '请填写联系人' }
@@ -42,6 +44,8 @@ exports.main = async (event) => {
         company,
         contact,
         phone,
+        city,
+        coopType,
         demand,
         qty,
         status: 'NEW',
@@ -56,7 +60,7 @@ exports.main = async (event) => {
           data: {
             _id: add._id,
             inquiryNo: doc.inquiryNo,
-            tip: type === 'sample' ? '样品将在 3 个工作日内寄出' : '专属顾问会在 1 个工作日内联系你'
+            tip: '招商专员将在 1-3 个工作日内与您联系'
           }
         }
       } catch (e) {

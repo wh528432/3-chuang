@@ -29,6 +29,7 @@ function shape(q) {
     phone: q.phone || '',
     demand: q.demand || '',
     qty: q.qty || '',
+    city: q.city || '',
     status,
     statusText: q.statusText || STATUS_TEXT[status] || status,
     tone: status === 'NEW' ? 'warn' : status === 'FOLLOWED' ? 'ok' : 'dim',

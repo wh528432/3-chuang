@@ -1,103 +1,130 @@
-<!-- pages/b2b/index.wxml -->
-<view class="screen">
+<!-- pages/b2b/index.wxml —— 合作与寄样 -->
+<view class="screen b2b-screen">
 
   <view class="nav nav-solid" style="top:{{statusBarHeight}}px;height:88rpx;">
     <view class="nav-back" bindtap="onBack" hover-class="btn-hover">
       <view class="ic ic-chevron-right-outline"></view>
     </view>
-    <text class="nav-title">B 端合作</text>
+    <text class="nav-ptitle">合作与寄样</text>
   </view>
 
-  <view class="page page-no-tabbar" style="padding-top:{{navTotal}}px;">
+  <view class="page b2b-page" style="padding-top:{{navTotal}}px;">
 
-    <!-- 能力 -->
-    <view class="hero">
-      <text class="hero-eyebrow">TEA BASE · B2B</text>
-      <text class="hero-title">为新茶饮门店，<text class="hero-title-2">供一杯稳定的红茶底</text></text>
-      <text class="hero-sub">英红九号产地直供 · 定制发酵度与拼配 · 每批附检测报告</text>
+    <!-- 品牌区 -->
+    <view class="b2b-brand">
+      <view class="b2b-seal">
+        <text class="b2b-seal-t">积</text>
+        <text class="b2b-seal-t">庆</text>
+      </view>
+      <view class="b2b-brand-r">
+        <text class="b2b-name">积庆新茶</text>
+        <text class="b2b-en">JIQING TEA · SINCE 1961</text>
+      </view>
     </view>
 
-    <view class="caps">
-      <view class="cap" wx:for="{{caps}}" wx:key="t">
-        <view class="cap-ico"><view class="ic {{item.icon}}"></view></view>
-        <view class="cap-t">{{item.t}}</view>
-        <text class="cap-d">{{item.d}}</text>
+    <!-- 邀请卡 -->
+    <view class="b2b-invite">
+      <view class="b2b-stamp">
+        <text class="b2b-stamp-t">招</text>
+        <text class="b2b-stamp-t">商</text>
       </view>
+      <text class="b2b-invite-t">诚邀茶友与渠道合作</text>
+      <text class="b2b-invite-p">我们为渠道商、企业团购、酒店茶室、礼盒定制提供茶品样品与合作方案，填写下方信息，招商专员将在 1-3 个工作日内与您联系。</text>
     </view>
 
     <!-- 成功态 -->
-    <view class="done" wx:if="{{done}}">
-      <view class="done-ring"><view class="ic ic-leaf-outline done-ico"></view></view>
-      <text class="done-t">已提交</text>
-      <text class="done-no">编号 {{done.inquiryNo}}</text>
-      <text class="done-tip">{{done.tip}}</text>
-      <view class="done-actions">
-        <view class="btn btn-ghost btn-sm" hover-class="btn-hover" bindtap="onCopy" data-text="{{done.inquiryNo}}">复制编号</view>
-        <view class="btn btn-sm" hover-class="btn-hover" bindtap="onAgain">再填一份</view>
+    <view class="b2b-done" wx:if="{{done}}">
+      <view class="b2b-done-ring"><view class="ic ic-leaf-outline b2b-done-ico"></view></view>
+      <text class="b2b-done-t">已提交</text>
+      <text class="b2b-done-no">编号 {{done.inquiryNo}}</text>
+      <text class="b2b-done-tip">{{done.tip}}</text>
+      <view class="b2b-done-acts">
+        <view class="b2b-done-btn b2b-done-ghost" hover-class="btn-hover" bindtap="onCopy" data-text="{{done.inquiryNo}}">复制编号</view>
+        <view class="b2b-done-btn" hover-class="btn-hover" bindtap="onAgain">再填一份</view>
       </view>
     </view>
 
-    <!-- 表单 -->
-    <view class="card form" wx:else>
-      <view class="form-tabs">
-        <view class="ft {{type === 'inquiry' ? 'ft-on' : ''}}" data-type="inquiry" bindtap="onType">定制询价</view>
-        <view class="ft {{type === 'sample' ? 'ft-on' : ''}}" data-type="sample" bindtap="onType">申请寄样</view>
+    <block wx:else>
+      <!-- 合作类型 -->
+      <view class="b2b-sect-h">
+        <text class="b2b-h2">合作类型</text>
+        <view class="b2b-mark">合</view>
       </view>
-
-      <view class="fm-row">
-        <text class="fm-label">公司 / 门店</text>
-        <input class="fm-input" placeholder="选填" placeholder-class="fm-ph" data-field="company" value="{{form.company}}" bindinput="onInput" />
-      </view>
-      <view class="fm-row {{errField === 'contact' ? 'is-err' : ''}}">
-        <text class="fm-label">联系人<text class="fm-req">*</text></text>
-        <input class="fm-input" placeholder="怎么称呼你" placeholder-class="fm-ph" data-field="contact" value="{{form.contact}}" bindinput="onInput" />
-      </view>
-      <view class="fm-row {{errField === 'phone' ? 'is-err' : ''}} {{phoneShkCls}}">
-        <text class="fm-label">手机号<text class="fm-req">*</text></text>
-        <input class="fm-input" type="number" maxlength="11" placeholder="11 位手机号" placeholder-class="fm-ph" data-field="phone" value="{{form.phone}}" bindinput="onInput" />
-      </view>
-      <view class="fm-row">
-        <text class="fm-label">月需求量</text>
-        <input class="fm-input" placeholder="如 50kg / 月（选填）" placeholder-class="fm-ph" data-field="qty" value="{{form.qty}}" bindinput="onInput" />
-      </view>
-      <view class="fm-row fm-row-col {{errField === 'demand' ? 'is-err' : ''}}">
-        <text class="fm-label">{{type === 'sample' ? '寄样地址与备注' : '需求描述'}}<text class="fm-req" wx:if="{{type === 'inquiry'}}">*</text></text>
-        <textarea class="fm-textarea" maxlength="500" placeholder="{{type === 'sample' ? '收件地址、联系人、需要哪几款样品' : '门店类型、想要的茶感（浓强鲜爽 / 花香 / 奶底适配）、现有设备'}}" placeholder-class="fm-ph" data-field="demand" value="{{form.demand}}" bindinput="onInput" />
-      </view>
-
-      <!-- 固定高度提示行：红字校验不撑高卡片 -->
-      <view class="fm-tip-slot {{tipState ? 'is-' + tipState : ''}}">
-        <text class="fm-tip">{{tipText || (type === 'sample' ? '样品 3 个工作日内寄出' : '提交后顾问会通过手机号联系你')}}</text>
-      </view>
-
-      <view class="btn btn-block {{formOk ? 'fm-ok' : ''}}" hover-class="btn-hover" bindtap="onSubmit">
-        {{submitting ? '提交中…' : (formOk ? '已提交' : (type === 'sample' ? '申请寄样' : '提交询价'))}}
-      </view>
-      <text class="form-note">提交即表示同意我们通过手机号与你联系，不会用于其他用途。</text>
-    </view>
-
-    <!-- 检测报告 -->
-    <view class="sect">
-      <view class="sect-head">
-        <view class="h-left">
-          <text class="h2">检测报告</text>
-          <text class="h-en">Reports</text>
+      <view class="b2b-types">
+        <view
+          class="b2b-type {{coop === item.k ? 'is-on' : ''}}"
+          wx:for="{{coops}}"
+          wx:key="k"
+          data-k="{{item.k}}"
+          bindtap="onCoop"
+          hover-class="b2b-type-hover"
+        >
+          <view class="b2b-type-ico b2b-ico-{{item.tone}}">
+            <view class="ic {{item.icon}}"></view>
+          </view>
+          <text class="b2b-type-t">{{item.t}}</text>
+          <text class="b2b-type-d">{{item.d}}</text>
         </view>
       </view>
-      <view class="report" wx:for="{{reports}}" wx:key="no">
-        <view class="rp-main">
-          <text class="rp-name">{{item.name}}</text>
-          <text class="rp-meta">{{item.no}} · {{item.date}}</text>
-          <text class="rp-items">{{item.items}}</text>
-        </view>
-        <view class="rp-btn" bindtap="onCopy" data-text="{{item.no}}">复制报告号</view>
+
+      <!-- 寄样信息 -->
+      <view class="b2b-sect-h">
+        <text class="b2b-h2">寄样信息</text>
+        <view class="b2b-mark">寄</view>
       </view>
 
-      <!-- 没有公开报告时如实说明，不编造报告号 -->
-      <view class="empty" wx:if="{{!reports.length}}">暂无公开检测报告，可在下方询价时索取</view>
-    </view>
+      <view class="b2b-form">
+        <view class="b2b-row">
+          <text class="b2b-k">公司 / 门店名称</text>
+          <view class="b2b-ibox">
+            <input class="b2b-input" placeholder="公司 / 门店名称" placeholder-class="b2b-ph" data-field="company" value="{{form.company}}" bindinput="onInput" />
+          </view>
+        </view>
 
-    <view class="foot-note">积 善 之 家 · 必 有 余 庆</view>
+        <view class="b2b-row {{errField === 'contact' ? 'is-err' : ''}}">
+          <text class="b2b-k">联系人姓名</text>
+          <view class="b2b-ibox">
+            <input class="b2b-input" placeholder="联系人姓名" placeholder-class="b2b-ph" data-field="contact" value="{{form.contact}}" bindinput="onInput" />
+          </view>
+        </view>
+
+        <view class="b2b-row {{errField === 'phone' ? 'is-err' : ''}}">
+          <text class="b2b-k">联系电话</text>
+          <view class="b2b-ibox">
+            <input class="b2b-input" type="number" maxlength="11" placeholder="联系电话" placeholder-class="b2b-ph" data-field="phone" value="{{form.phone}}" bindinput="onInput" />
+          </view>
+        </view>
+
+        <view class="b2b-row">
+          <text class="b2b-k">所在城市</text>
+          <view class="b2b-ibox b2b-ibox-pick">
+            <picker class="b2b-picker" mode="selector" range="{{cities}}" value="{{cityIndex}}" bindchange="onCity">
+              <view class="b2b-pick-v {{city ? '' : 'is-ph'}}">{{city || '所在城市'}}</view>
+            </picker>
+            <view class="ic ic-chevron-right-outline b2b-arrow"></view>
+          </view>
+        </view>
+
+        <view class="b2b-row b2b-row-col">
+          <text class="b2b-k">合作需求与期望寄样品类</text>
+          <view class="b2b-tbox">
+            <textarea class="b2b-textarea" maxlength="500" placeholder="合作需求与期望寄样品类（如英红九号、白茶、礼盒等）" placeholder-class="b2b-ph" data-field="demand" value="{{form.demand}}" bindinput="onInput" />
+          </view>
+        </view>
+
+        <text class="b2b-note">* 样品按合作政策寄送，邮费及规则以专员沟通为准</text>
+        <text class="b2b-tip {{tipState}}" wx:if="{{tipText}}">{{tipText}}</text>
+      </view>
+    </block>
+
+    <view class="b2b-space"></view>
+  </view>
+
+  <!-- 底部提交 -->
+  <view class="b2b-bar" wx:if="{{!done}}">
+    <view class="b2b-submit {{formOk ? 'is-ok' : ''}}" bindtap="onSubmit" hover-class="btn-hover">
+      {{submitting ? '提交中…' : (formOk ? '已提交' : '提交合作申请 →')}}
+    </view>
   </view>
 
 </view>
