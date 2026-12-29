@@ -173,3 +173,8 @@
   letter-spacing: 4rpx;
   color: var(--color-muted-2);
 }
+
+.mo-amount {
+  display: block;
+  width: 100%;
+}

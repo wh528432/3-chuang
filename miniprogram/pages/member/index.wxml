@@ -132,7 +132,7 @@
         <view class="vp-cta" bindtap="onVipOpen" hover-class="vp-cta-hover">{{vipCard && vipCard.active ? '续费 / 开卡' : '到店开卡'}}</view>
       </view>
 
-      <view class="vp-note">月卡含 1 张、季卡含 3 张茶园体验券；生日礼为每年 1 张 100 元商品券。开卡由门店办理</view>
+      <view class="vp-note">开卡由门店办理：先出账单，付款并经客服确认后发券；月卡 1 张、季卡 3 张茶园体验券，生日礼每年 1 张 100 元商品券</view>
 
     </view>
 

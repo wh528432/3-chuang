@@ -381,19 +381,24 @@ async function actionConfirmReceipt(openid, event) {
   const amount = round2(order.payAmount)
   const points = Math.floor(amount) // 与支付口径一致：1 元 = 1 分
 
+  // 会员卡订单：确认收款后直接「已完成」（虚拟商品，没有发货环节）
+  const isVip = order.orderType === 'vip'
+
   // 条件更新：并发下只有一个管理员能推进，避免重复累计消费与积分
   const upd = await db
     .collection(ORDERS)
     .where({ _id: order._id, status: 'PENDING' })
     .update({
-      data: {
-        status: 'PAID',
-        payStatus: 'paid',
-        channel: 'offline',
-        paidAt: now,
-        confirmBy: openid,
-        updatedAt: now
-      }
+      data: Object.assign(
+        {
+          payStatus: 'paid',
+          channel: 'offline',
+          paidAt: now,
+          confirmBy: openid,
+          updatedAt: now
+        },
+        isVip ? { status: 'DONE', doneAt: now } : { status: 'PAID' }
+      )
     })
   if (!upd || !upd.stats || !upd.stats.updated) return fail('订单状态已变更，请刷新后重试')
 
@@ -427,6 +432,15 @@ async function actionConfirmReceipt(openid, event) {
       }
     } catch (e) {
       console.warn('[admin] 认养生效失败', e && (e.errMsg || e.message))
+    }
+  }
+
+  // 会员卡：确认收款后才激活会员卡并发茶园体验券（月卡 1 张、季卡 3 张）
+  if (isVip) {
+    try {
+      await activateVipCard(order, openid, now)
+    } catch (e) {
+      console.warn('[admin] 会员卡开卡发券失败', e && (e.errMsg || e.message))
     }
   }
 
@@ -469,8 +483,8 @@ async function actionConfirmReceipt(openid, event) {
   await logOp(openid, 'confirmReceipt', orderNo, { amount, channel: 'offline', points })
   return ok({
     orderNo,
-    status: 'PAID',
-    statusText: ORDER_STATUS_TEXT.PAID,
+    status: isVip ? 'DONE' : 'PAID',
+    statusText: isVip ? ORDER_STATUS_TEXT.DONE : ORDER_STATUS_TEXT.PAID,
     payStatus: 'paid',
     channel: 'offline',
     amount,
@@ -1982,13 +1996,18 @@ async function actionMemberFindByPhone(event) {
   return ok({ list })
 }
 
-// 开卡 / 续费：发茶园体验券（月卡 1 张、季卡 3 张，每张 68 元，仅预约可用）
+// 开卡 / 续费：先把账单推到顾客「我的订单 → 待付款」，
+// 客服确认收款后订单直接变已完成，此时才激活会员卡并发茶园体验券。
 async function actionMemberOpenCard(openid, event) {
   const target = toStr(event.openid, 80)
   if (!target) return fail('请先选择顾客')
   const plan = event.plan === 'quarter' ? 'quarter' : 'month'
+  const planName = plan === 'quarter' ? '季卡' : '月卡'
   const birthday = toStr(event.birthday, 10)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(birthday)) return fail('请选择顾客生日')
+  const amount = round2(event.amount)
+  if (!(amount > 0)) return fail('请填写开卡金额')
+  if (amount > 100000) return fail('开卡金额过大')
 
   let targetUser = null
   try {
@@ -1999,39 +2018,132 @@ async function actionMemberOpenCard(openid, event) {
   }
   if (!targetUser) return fail('顾客还没登录过小程序，无法开卡')
 
+  // 已有一笔待付款的会员卡账单：不重复生成
+  try {
+    const dup = await db
+      .collection(ORDERS)
+      .where({ openid: target, orderType: 'vip', status: 'PENDING' })
+      .limit(1)
+      .get()
+    if (dup.data && dup.data.length) {
+      return fail('这位顾客已有一笔待付款的会员卡账单，请先处理')
+    }
+  } catch (e) {
+    // 忽略
+  }
+
   const now = Date.now()
+  let orderNo = makeB2bOrderNo()
+  for (let i = 0; i < 4; i++) {
+    const d = await db.collection(ORDERS).where({ orderNo }).limit(1).get()
+    if (!d.data || !d.data.length) break
+    orderNo = makeB2bOrderNo()
+  }
+
+  const doc = {
+    openid: target,
+    orderNo,
+    orderType: 'vip',
+    vipPlan: plan,
+    vipBirthday: birthday,
+    items: [
+      {
+        productId: 'vip-' + plan,
+        specName: planName,
+        price: amount,
+        qty: 1,
+        name: '会员卡 · ' + planName,
+        image: '',
+        unit: '张',
+        sub: plan === 'quarter' ? '一次办理 3 个月' : '按月续费'
+      }
+    ],
+    amount,
+    goodsAmount: amount,
+    freight: 0,
+    discount: 0,
+    couponId: '',
+    couponName: '',
+    couponDiscount: 0,
+    payAmount: amount,
+    rate: 1,
+    levelKey: 'normal',
+    levelName: '',
+    status: 'PENDING',
+    payStatus: 'unpaid',
+    remark: '会员卡开卡 · ' + planName,
+    createdAt: now,
+    updatedAt: now
+  }
+  const add = await db.collection(ORDERS).add({ data: doc })
+  const orderId = add._id
+
+  try {
+    await db.collection('order_items').add({
+      data: {
+        orderId,
+        orderNo,
+        openid: target,
+        productId: 'vip-' + plan,
+        specName: planName,
+        price: amount,
+        qty: 1,
+        name: '会员卡 · ' + planName,
+        image: '',
+        createdAt: now
+      }
+    })
+  } catch (e) {
+    console.warn('[admin] 会员卡账单写 order_items 失败', e && (e.errMsg || e.message))
+  }
+
+  await logOp(openid, 'memberOpenCard', target, { plan, orderNo, amount })
+  return ok({
+    orderId,
+    orderNo,
+    name: toStr(targetUser.nickName, 24) || '',
+    plan,
+    planName,
+    amount,
+    amountText: amount.toFixed(2),
+    birthday,
+    tip: '账单已推到顾客「我的订单 → 待付款」；客服确认收款后订单直接完成并发券'
+  })
+}
+
+// 确认收款时（订单直接 DONE）才激活会员卡、发茶园体验券
+async function activateVipCard(order, adminOpenid, now) {
+  const plan = order.vipPlan === 'quarter' ? 'quarter' : 'month'
+  const planName = plan === 'quarter' ? '季卡' : '月卡'
+  const birthday = toStr(order.vipBirthday, 10)
+
   let prev = null
   try {
-    const r = await db.collection(VIP_CARDS).where({ openid: target }).limit(50).get()
+    const r = await db.collection(VIP_CARDS).where({ openid: order.openid }).limit(50).get()
     ;(r.data || []).forEach((c) => {
       if (!prev || toNum(c.endAt) > toNum(prev.endAt)) prev = c
     })
   } catch (e) {
     prev = null
   }
-  // 续费：旧卡还没过期就从旧卡到期日顺延
+  // 续费从旧卡到期日顺延，否则从今天开始
   const startAt = prev && toNum(prev.endAt) > now ? toNum(prev.endAt) : now
-  const planName = plan === 'quarter' ? '季卡' : '月卡'
   const endAt = addMonthsTs(startAt, plan === 'quarter' ? 3 : 1)
   const cardDoc = {
-    openid: target,
+    openid: order.openid,
     plan,
     planName,
     startAt,
     endAt,
     birthday,
-    birthdayMd: birthday.slice(5, 10),
-    openedBy: openid,
+    birthdayMd: birthday ? birthday.slice(5, 10) : '',
+    sourceOrderNo: order.orderNo,
+    openedBy: adminOpenid,
     createdAt: now,
     updatedAt: now
   }
-  let cardId = ''
-  try {
-    const add = await db.collection(VIP_CARDS).add({ data: cardDoc })
-    cardId = add._id
-  } catch (e) {
-    return fail('会员卡集合还没初始化，请先到「我的 → 连接诊断」点一键初始化')
-  }
+  const add = await db.collection(VIP_CARDS).add({ data: cardDoc })
+  const cardId = add._id
 
   const count = plan === 'quarter' ? 3 : 1
   let issued = 0
@@ -2039,7 +2151,7 @@ async function actionMemberOpenCard(openid, event) {
     try {
       await db.collection('user_coupons').add({
         data: {
-          openid: target,
+          openid: order.openid,
           couponId: 'vip-bk-' + cardId + '-' + i,
           name: '茶园体验券（' + planName + '）',
           type: 'amount',
@@ -2061,19 +2173,14 @@ async function actionMemberOpenCard(openid, event) {
       console.warn('[admin] 发会员体验券失败', e && (e.errMsg || e.message))
     }
   }
-
-  await logOp(openid, 'memberOpenCard', target, { plan, cardId, issued, endAt })
-  return ok({
-    cardId,
-    name: toStr(targetUser.nickName, 24) || '',
-    plan,
-    planName,
-    startAt,
-    endAt,
-    endText: fmtTime(endAt).slice(0, 10),
-    issued,
-    birthday
-  })
+  try {
+    await db.collection(ORDERS).doc(order._id).update({
+      data: { vipCardId: cardId, vipIssued: issued, updatedAt: now }
+    })
+  } catch (e) {
+    // 忽略
+  }
+  return { cardId, issued, endAt }
 }
 
 // ---------------------------------------------------------------- 内容审核

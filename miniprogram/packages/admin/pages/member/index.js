@@ -22,6 +22,7 @@ Page({
     candidates: [],
     pickedIndex: -1,
     plan: 'month',
+    amount: '',
     birthday: '',
     today: todayStr(),
     submitting: false,
@@ -82,6 +83,10 @@ Page({
     this.setData({ birthday: e.detail.value || '' })
   },
 
+  onAmount(e) {
+    this.setData({ amount: e.detail.value || '' })
+  },
+
   onOpen() {
     if (this.data.submitting) return
     const hit = this.data.candidates[this.data.pickedIndex]
@@ -93,28 +98,40 @@ Page({
       wx.showToast({ title: '请选择顾客生日', icon: 'none' })
       return
     }
+    const amount = Number(this.data.amount)
+    if (!(amount > 0)) {
+      wx.showToast({ title: '请填写开卡金额', icon: 'none' })
+      return
+    }
     const planName = this.data.plan === 'quarter' ? '季卡' : '月卡'
     const count = this.data.plan === 'quarter' ? 3 : 1
     const isRenew = !!(hit.card && hit.card.active)
     wx.showModal({
-      title: isRenew ? '续费' : '开卡',
+      title: isRenew ? '续费账单' : '开卡账单',
       content:
-        '为 ' + hit.name + '（' + hit.phone + '）办理' + planName + (isRenew ? '续费' : '开卡') +
-        '，会发 ' + count + ' 张茶园体验券（每张 68 元，仅限茶园预约）。',
-      confirmText: '确认',
+        '为 ' + hit.name + '（' + hit.phone + '）生成' + planName + '账单 ¥' + amount.toFixed(2) +
+        '。账单会进入顾客「我的订单 → 待付款」；顾客付款后请在订单里确认收款，确认后订单直接完成，并发 ' +
+        count + ' 张茶园体验券。',
+      confirmText: '生成账单',
       success: (r) => {
         if (!r.confirm) return
         this.setData({ submitting: true })
         call(
           'admin',
-          { action: 'memberOpenCard', openid: hit.openid, plan: this.data.plan, birthday: this.data.birthday },
+          {
+            action: 'memberOpenCard',
+            openid: hit.openid,
+            plan: this.data.plan,
+            birthday: this.data.birthday,
+            amount
+          },
           { mock: null }
         )
           .then((d) => {
             this.setData({ submitting: false })
-            if (!d || !d.cardId) return
+            if (!d || !d.orderNo) return
             this.setData({ result: d })
-            wx.showToast({ title: '开卡成功', icon: 'success' })
+            wx.showToast({ title: '账单已生成', icon: 'none' })
           })
           .catch(() => this.setData({ submitting: false }))
       }
@@ -128,6 +145,7 @@ Page({
       pickedIndex: -1,
       searched: false,
       plan: 'month',
+      amount: '',
       birthday: '',
       result: null
     })

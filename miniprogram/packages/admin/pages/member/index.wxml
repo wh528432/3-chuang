@@ -63,18 +63,21 @@
         <view class="mo-picker {{birthday ? '' : 'is-ph'}}">{{birthday || '选择生日（用于生日礼券）'}}</view>
       </picker>
 
-      <view class="mo-hint">月卡含 1 张、季卡含 3 张茶园体验券（每张抵 68 元，仅限茶园体验预约，一次只能用一张，不能与积分兑换的体验券叠加）；生日礼为每年 1 张 100 元商品代金券，仅限商城商品。</view>
+      <view class="mo-k">开卡金额（元）</view>
+      <input class="mo-input mo-amount" type="digit" placeholder="本次开卡 / 续费金额" placeholder-class="mo-ph" value="{{amount}}" bindinput="onAmount" />
 
-      <view class="mo-btn {{submitting ? 'is-off' : ''}}" bindtap="onOpen" hover-class="btn-hover">{{submitting ? '开卡中…' : (plan === 'quarter' ? '确认开卡（季卡）' : '确认开卡（月卡）')}}</view>
+      <view class="mo-hint">先生成待付款账单，推到顾客「我的订单 → 待付款」；顾客付款后由客服确认收款，订单直接变已完成，此时才发券。月卡 1 张、季卡 3 张茶园体验券（每张抵 68 元，仅限茶园预约，一次只能用一张，不能与积分体验券叠加）；生日礼为每年 1 张 100 元商品券。</view>
+
+      <view class="mo-btn {{submitting ? 'is-off' : ''}}" bindtap="onOpen" hover-class="btn-hover">{{submitting ? '生成中…' : (plan === 'quarter' ? '生成开卡账单（季卡）' : '生成开卡账单（月卡）')}}</view>
     </view>
 
     <!-- 结果 -->
     <view class="mo-card" wx:if="{{result}}">
-      <view class="mo-h">开卡成功</view>
-      <view class="mo-res-t">{{result.name || '顾客'}} · {{result.planName}}</view>
-      <view class="mo-res-s">有效期至 {{result.endText}}</view>
-      <view class="mo-res-s">已发放 {{result.issued}} 张茶园体验券到顾客券包</view>
-      <view class="mo-hint">生日礼券会在顾客生日当天自动发到券包，每年 1 张。</view>
+      <view class="mo-h">账单已生成</view>
+      <view class="mo-res-t">{{result.name || '顾客'}} · {{result.planName}} · ¥{{result.amountText}}</view>
+      <view class="mo-res-s">账单号 {{result.orderNo}}，已推到顾客「我的订单 → 待付款」</view>
+      <view class="mo-res-s">请顾客付款后，到「运营管理 → 订单」点确认收款：订单会直接变已完成，并自动发券。</view>
+      <view class="mo-hint">月卡发 1 张、季卡发 3 张茶园体验券；生日礼券在顾客生日当天自动发，每年 1 张。</view>
       <view class="mo-btn mo-btn-line" bindtap="onAgain" hover-class="btn-hover">继续开卡</view>
     </view>
 

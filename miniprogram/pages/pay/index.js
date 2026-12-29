@@ -148,7 +148,7 @@ Page({
       this.setData({
         loading: false,
         kind: d.kind,
-        canUseCoupon: d.kind === 'order',
+        canUseCoupon: d.kind === 'order' && d.orderType !== 'vip',
         couponId: d.couponId || '',
         couponLabel: d.couponName ? '已抵 ' + d.couponName : '选择优惠券',
         orderType: d.orderType || '',

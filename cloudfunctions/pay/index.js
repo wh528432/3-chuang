@@ -423,6 +423,7 @@ exports.main = async (event) => {
       if (t.kind !== 'order') return fail('这笔单据请在提交前选择优惠券')
       const order = t.doc
       if (order.status !== 'PENDING') return fail('订单已处理，不能再改优惠券')
+      if (order.orderType === 'vip') return fail('会员卡账单不能使用优惠券')
 
       const now = Date.now()
       const base = Math.round(Number(order.goodsAmount != null ? order.goodsAmount : order.amount) * 100) / 100
