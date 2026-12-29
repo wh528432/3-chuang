@@ -136,6 +136,38 @@
         <text class="b2b-hdemand" wx:if="{{item.useCase}}">{{item.useCase}}</text>
         <view class="b2b-hft">{{item.createdAtText}}</view>
 
+        <!-- 已跟进后的报价 / 账单 -->
+        <view class="b2b-hq" wx:if="{{item.quote}}">
+          <view class="b2b-hq-hd">
+            <text class="b2b-hq-t">{{item.quoteLabel}}</text>
+            <text class="b2b-hq-p">¥{{item.quotePriceText}}</text>
+          </view>
+          <text class="b2b-hq-l">{{item.quoteName}} · {{item.quoteSpecName}} × {{item.quoteQty}}</text>
+          <text class="b2b-hq-s">合计 ¥{{item.quoteAmountText}}</text>
+          <text class="b2b-hq-note" wx:if="{{item.quoteNote}}">备注：{{item.quoteNote}}</text>
+          <text class="b2b-hq-tip" wx:if="{{item.quoteTip}}">{{item.quoteTip}}</text>
+          <view class="b2b-hq-acts" wx:if="{{item.canQuote || item.canPay}}">
+            <view
+              class="b2b-hq-btn b2b-hq-ghost"
+              wx:if="{{item.canQuote}}"
+              data-id="{{item._id}}"
+              catchtap="onOpenQuote"
+              hover-class="btn-hover"
+            >{{item.quoteBtnText}}</view>
+            <view
+              class="b2b-hq-btn"
+              wx:if="{{item.canPay}}"
+              data-no="{{item.orderNo}}"
+              catchtap="onGoPay"
+              hover-class="btn-hover"
+            >去付款</view>
+          </view>
+        </view>
+        <view class="b2b-hq-empty" wx:if="{{!item.quote && item.canQuote}}">
+          <text class="b2b-hq-tip">{{item.quoteTip}}</text>
+          <view class="b2b-hq-btn" data-id="{{item._id}}" catchtap="onOpenQuote" hover-class="btn-hover">提交报价</view>
+        </view>
+
         <!-- 客服已跟进：给出客服微信号（= 操作客服登录后台的手机号） -->
         <view class="b2b-hwx" wx:if="{{item.showWx}}">
           <view class="b2b-hwx-l">
@@ -155,6 +187,50 @@
   <view class="b2b-bar" wx:if="{{!done}}">
     <view class="b2b-submit {{formOk ? 'is-ok' : ''}}" bindtap="onSubmit" hover-class="btn-hover">
       {{submitting ? '提交中…' : (formOk ? '已提交' : '提交合作申请 →')}}
+    </view>
+  </view>
+
+  <!-- 提交报价弹层 -->
+  <view class="b2b-sheet-mask" wx:if="{{quoteSheet.visible}}" catchtouchmove="noop" bindtap="onQuoteClose">
+    <view class="b2b-sheet" catchtap="noop">
+      <view class="b2b-sheet-hd">
+        <text class="b2b-sheet-t">提交报价</text>
+        <view class="b2b-sheet-x" bindtap="onQuoteClose" hover-class="btn-hover">×</view>
+      </view>
+
+      <view class="b2b-row">
+        <text class="b2b-k">商品</text>
+        <view class="b2b-ibox b2b-ibox-pick">
+          <picker class="b2b-picker" mode="selector" range="{{quoteLabels}}" value="{{quoteSheet.optionIndex}}" bindchange="onQuotePick">
+            <view class="b2b-pick-v">{{quoteLabels[quoteSheet.optionIndex] || '请选择商品'}}</view>
+          </picker>
+          <view class="ic ic-chevron-right-outline b2b-arrow"></view>
+        </view>
+      </view>
+
+      <view class="b2b-row">
+        <text class="b2b-k">数量</text>
+        <view class="b2b-ibox">
+          <input class="b2b-input" type="number" maxlength="4" data-field="qty" value="{{quoteSheet.qty}}" placeholder="采购数量" placeholder-class="b2b-ph" bindinput="onQuoteInput" />
+        </view>
+      </view>
+
+      <view class="b2b-row">
+        <text class="b2b-k">期望单价</text>
+        <view class="b2b-ibox">
+          <input class="b2b-input" type="digit" data-field="price" value="{{quoteSheet.price}}" placeholder="每件报价（元）" placeholder-class="b2b-ph" bindinput="onQuoteInput" />
+        </view>
+      </view>
+
+      <view class="b2b-row b2b-row-col">
+        <text class="b2b-k">备注</text>
+        <view class="b2b-tbox">
+          <textarea class="b2b-textarea" maxlength="200" data-field="note" value="{{quoteSheet.note}}" placeholder="交期、包装、开票等要求（选填）" placeholder-class="b2b-ph" bindinput="onQuoteInput" />
+        </view>
+      </view>
+
+      <text class="b2b-sheet-tip">提交后由客服确认；确认后账单会出现在「我的 - 待付款」，付款方式与普通订单一致。</text>
+      <view class="b2b-sheet-btn {{quoteSheet.submitting ? 'is-off' : ''}}" catchtap="onQuoteSubmit" hover-class="btn-hover">{{quoteSheet.submitting ? '提交中…' : '提交报价'}}</view>
     </view>
   </view>
 

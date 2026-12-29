@@ -56,15 +56,39 @@
           <text class="quote-v">{{item.demand}}</text>
         </view>
 
+        <!-- 客户/客服报价 -->
+        <view class="bq-box" wx:if="{{item.quote}}">
+          <view class="bq-hd">
+            <text class="bq-t">{{item.quoteLabel}}</text>
+            <text class="bq-a">¥{{item.quotePriceText}} × {{item.quoteQty}} = ¥{{item.quoteAmountText}}</text>
+          </view>
+          <text class="bq-l">{{item.quoteName}} · {{item.quoteSpecName}}</text>
+          <text class="bq-n" wx:if="{{item.quoteNote}}">{{item.quoteNote}}</text>
+        </view>
+        <text class="bq-wait" wx:if="{{item.waitQuote}}">等待客户提交报价</text>
+
+        <!-- 报价确认后生成的账单（普通订单，待付款） -->
+        <view class="bq-bill" wx:if="{{item.orderNo}}">
+          <text class="bq-bill-no">账单 {{item.orderNo}} · ¥{{item.orderAmountText}}</text>
+          <text class="bq-bill-st">{{item.orderStatusText}}</text>
+        </view>
+
         <view class="acts">
           <view class="act act-line act-sm" data-phone="{{item.phone}}" catchtap="onCall" hover-class="btn-hover">拨号</view>
           <view
             class="act act-primary act-sm"
-            wx:if="{{item.status === 'FOLLOWED'}}"
+            wx:if="{{item.canAcceptQuote}}"
             data-id="{{item._id}}"
-            catchtap="onCooperate"
+            catchtap="onAcceptQuote"
             hover-class="btn-hover"
-          >标记已合作</view>
+          >同意报价</view>
+          <view
+            class="act act-primary act-sm"
+            wx:if="{{item.canNewQuote}}"
+            data-id="{{item._id}}"
+            catchtap="onNewQuote"
+            hover-class="btn-hover"
+          >提交报价</view>
         </view>
       </view>
     </view>

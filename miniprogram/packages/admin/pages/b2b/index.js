@@ -1,7 +1,8 @@
 // packages/admin/pages/b2b/index.js
 // B 端询价单：列表 + 页签（所有记录 / 待跟进 / 已跟进 / 已合作）
-// 待跟进卡片点一下即跟进，并记录操作客服的登录手机号（= 客服微信号）
-// 已跟进卡片可标记为已合作；数据只来自真实提交的询价单
+// 待跟进卡片点一下即跟进（记录操作客服手机号 = 客服微信号）
+// 已跟进：客户提交报价后，客服可「同意报价」或「提交报价」（按新价格生成账单）
+// 账单复用普通订单（待付款 → 支付页 → 客服确认收款 → 已合作）
 const { call } = require('../../../../utils/cloud')
 
 const TABS = [
@@ -25,6 +26,8 @@ const TONE = {
   CLOSED: 'dim'
 }
 
+const ACTIVE_ORDER = ['PENDING', 'PAID', 'SHIPPED', 'DONE', 'REFUNDING', 'REFUNDED']
+
 // 兜底结构：空列表 + offline 标记（询价单只能来自真实提交）
 const EMPTY_LIST = { list: [], page: 1, hasMore: false, offline: true }
 
@@ -32,6 +35,9 @@ function shape(q) {
   const status = q.status || 'NEW'
   const followPhone = q.followPhone || ''
   const followed = status === 'FOLLOWED' || status === 'COOPERATED'
+  const quote = q.quote || null
+  const orderActive = ACTIVE_ORDER.indexOf(q.orderStatus) >= 0
+  const canQuote = status === 'FOLLOWED' && !!quote && !orderActive
   return {
     _id: q._id,
     inquiryNo: q.inquiryNo || '',
@@ -45,6 +51,22 @@ function shape(q) {
     status,
     followPhone,
     followedText: followed ? (followPhone ? followPhone + ' 客服已跟进' : '客服已跟进') : '',
+    quote,
+    quoteLabel: quote ? (quote.by === 'admin' ? '客服报价' : '客户报价') : '',
+    quotePriceText: quote ? Number(quote.unitPrice || 0).toFixed(2) : '',
+    quoteAmountText: quote ? Number(quote.amount || 0).toFixed(2) : '',
+    quoteQty: quote ? quote.qty || 0 : 0,
+    quoteName: quote ? quote.name || '' : '',
+    quoteSpecName: quote ? quote.specName || '' : '',
+    quoteNote: quote ? quote.note || '' : '',
+    quoteAtText: quote ? quote.atText || '' : '',
+    orderNo: q.orderNo || '',
+    orderStatus: q.orderStatus || '',
+    orderStatusText: q.orderStatusText || '',
+    orderAmountText: q.orderAmountText || '',
+    canAcceptQuote: canQuote && quote.by === 'user',
+    canNewQuote: canQuote,
+    waitQuote: status === 'FOLLOWED' && !quote && !orderActive,
     statusText: q.statusText || STATUS_TEXT[status] || status,
     tone: TONE[status] || 'dim',
     createdAtText: q.createdAtText || ''
@@ -136,34 +158,80 @@ Page({
     const id = e.currentTarget.dataset.id
     const hit = this.data.list.filter((q) => q._id === id)[0]
     if (!hit || hit.status !== 'NEW') return
-    this.handle(id, 'FOLLOWED')
-  },
 
-  // 已跟进 -> 已合作
-  onCooperate(e) {
-    const id = e.currentTarget.dataset.id
-    const hit = this.data.list.filter((q) => q._id === id)[0]
-    if (!hit || hit.status !== 'FOLLOWED') return
-    this.handle(id, 'COOPERATED')
-  },
-
-  handle(id, status) {
     const phone = this.adminPhone()
     wx.showLoading({ title: '处理中', mask: true })
     call(
       'admin',
-      { action: 'b2bHandle', _id: id, status, followPhone: phone },
-      { mock: { _id: id, status, offline: true } }
+      { action: 'b2bHandle', _id: id, status: 'FOLLOWED', followPhone: phone },
+      { mock: { offline: true } }
     ).then((r) => {
       wx.hideLoading()
       if (!r || r.offline) {
         wx.showToast({ title: '未处理，请稍后重试', icon: 'none' })
         return
       }
-      wx.showToast({
-        title: status === 'FOLLOWED' ? phone + ' 客服已跟进' : '已标记为已合作',
-        icon: 'none'
-      })
+      wx.showToast({ title: phone + ' 客服已跟进', icon: 'none' })
+      this.load(true)
+    }).catch(() => {
+      wx.hideLoading()
+      wx.showToast({ title: '网络异常，请稍后重试', icon: 'none' })
+    })
+  },
+
+  // 同意客户报价：按客户报价生成账单
+  onAcceptQuote(e) {
+    const id = e.currentTarget.dataset.id
+    const hit = this.data.list.filter((q) => q._id === id)[0]
+    if (!hit || !hit.quote) return
+    const goods = Number(hit.quote.amount || 0)
+    const freight = goods >= 99 ? 0 : 10
+    const total = Math.round((goods + freight) * 100) / 100
+    wx.showModal({
+      title: '同意报价',
+      content:
+        '按 ¥' + hit.quotePriceText + ' × ' + hit.quoteQty + ' 生成账单，合计 ¥' + total.toFixed(2) + '（含运费）。客户会在「待付款」里看到这笔账单。',
+      confirmText: '同意',
+      success: (r) => {
+        if (!r.confirm) return
+        this.createBill(id, 'accept')
+      }
+    })
+  },
+
+  // 提交（重新）报价：按客服新价格生成账单，打回给客户付款
+  onNewQuote(e) {
+    const id = e.currentTarget.dataset.id
+    const hit = this.data.list.filter((q) => q._id === id)[0]
+    if (!hit || !hit.quote) return
+    wx.showModal({
+      title: '提交报价',
+      editable: true,
+      placeholderText: '输入每件报价（元）',
+      confirmText: '提交',
+      success: (r) => {
+        if (!r.confirm) return
+        const price = Math.round((Number(r.content) || 0) * 100) / 100
+        if (!(price > 0)) {
+          wx.showToast({ title: '请输入正确的报价单价', icon: 'none' })
+          return
+        }
+        this.createBill(id, 'quote', price)
+      }
+    })
+  },
+
+  createBill(id, mode, price) {
+    wx.showLoading({ title: '生成账单', mask: true })
+    const payload = { action: mode === 'accept' ? 'b2bAcceptQuote' : 'b2bNewQuote', _id: id }
+    if (mode === 'quote') payload.price = price
+    call('admin', payload, { mock: { offline: true } }).then((r) => {
+      wx.hideLoading()
+      if (!r || r.offline) {
+        wx.showToast({ title: '未处理，请稍后重试', icon: 'none' })
+        return
+      }
+      wx.showToast({ title: '已生成账单 ¥' + (r.payAmountText || ''), icon: 'none' })
       this.load(true)
     }).catch(() => {
       wx.hideLoading()

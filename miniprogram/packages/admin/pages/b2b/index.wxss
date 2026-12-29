@@ -19,3 +19,69 @@
   line-height: 1.6;
   color: var(--color-muted);
 }
+
+/* B 端报价与账单 */
+.bq-box {
+  margin-top: 16rpx;
+  padding: 18rpx 20rpx;
+  border-radius: 14rpx;
+  background: var(--color-bg);
+}
+.bq-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+}
+.bq-t {
+  font-size: 23rpx;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+.bq-a {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.bq-l {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  line-height: 1.5;
+  color: var(--color-text-2);
+}
+.bq-n {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+.bq-wait {
+  display: block;
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: var(--color-muted);
+}
+.bq-bill {
+  margin-top: 14rpx;
+  padding: 14rpx 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  border-radius: 14rpx;
+  background: var(--color-green-soft);
+}
+.bq-bill-no {
+  font-size: 22rpx;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+.bq-bill-st {
+  flex: 0 0 auto;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: var(--color-green);
+}

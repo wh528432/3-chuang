@@ -416,6 +416,18 @@ async function actionConfirmReceipt(openid, event) {
     }
   }
 
+  // B 端合作：报价账单确认收款 = 合作达成（客户端记录从「已跟进」变为「已合作」）
+  if (order.b2bInquiryId) {
+    try {
+      await db
+        .collection(B2B)
+        .doc(order.b2bInquiryId)
+        .update({ data: { status: 'COOPERATED', coopAt: now, updatedAt: now } })
+    } catch (e) {
+      console.warn('[admin] B 端合作状态联动失败', e && (e.errMsg || e.message))
+    }
+  }
+
   // 累计消费 + 积分：只在订单真的完成状态迁移后执行
   try {
     const ures = await db.collection(USERS).where({ openid: order.openid }).limit(1).get()
@@ -1532,22 +1544,88 @@ async function actionB2bList(event) {
     .limit(size)
     .get()
 
-  const list = (res.data || []).map((q) => ({
-    _id: q._id,
-    inquiryNo: toStr(q.inquiryNo, 30),
-    type: toStr(q.coopType, 20) || (q.type === 'sample' ? '样品申请' : '定制询价'),
-    coopType: toStr(q.coopType, 20),
-    city: toStr(q.city, 30),
-    company: toStr(q.company, 60) || '未留公司名',
-    contact: toStr(q.contact, 20),
-    phone: toStr(q.phone, 20),
-    followPhone: toStr(q.followPhone, 20),
-    demand: toStr(q.demand, 200),
-    qty: toStr(q.qty, 30),
-    status: q.status || 'NEW',
-    statusText: q.status === 'FOLLOWED' ? '已跟进' : q.status === 'COOPERATED' ? '已合作' : q.status === 'CLOSED' ? '已关闭' : '待跟进',
-    createdAtText: fmtTime(q.createdAt)
-  }))
+  const rows = res.data || []
+  // 账单（报价确认后生成的普通订单）状态
+  const orderIds = []
+  rows.forEach((q) => {
+    if (q.orderId && orderIds.indexOf(q.orderId) < 0) orderIds.push(q.orderId)
+  })
+  const omap = {}
+  if (orderIds.length) {
+    try {
+      const ores = await db
+        .collection(ORDERS)
+        .where({ _id: _.in(orderIds) })
+        .limit(20)
+        .get()
+      ;(ores.data || []).forEach((o) => {
+        omap[o._id] = o
+      })
+    } catch (e) {
+      // 订单集合异常不影响看询价单
+    }
+  }
+  const ORDER_ST = {
+    PENDING: '待付款',
+    PAID: '已付款',
+    SHIPPED: '待收货',
+    DONE: '已完成',
+    CANCELLED: '已取消',
+    CLOSED: '已关闭',
+    REFUNDING: '售后中',
+    REFUNDED: '已退款'
+  }
+
+  const list = rows.map((q) => {
+    const quote = q.quote || null
+    const o = q.orderId ? omap[q.orderId] : null
+    let orderStatusText = ''
+    if (o) {
+      orderStatusText =
+        o.status === 'PENDING' && (o.payRequestedAt || o.claimedPaid)
+          ? '等待客服确认收款'
+          : ORDER_ST[o.status] || o.status || ''
+    }
+    return {
+      _id: q._id,
+      inquiryNo: toStr(q.inquiryNo, 30),
+      type: toStr(q.coopType, 20) || (q.type === 'sample' ? '样品申请' : '定制询价'),
+      coopType: toStr(q.coopType, 20),
+      city: toStr(q.city, 30),
+      company: toStr(q.company, 60) || '未留公司名',
+      contact: toStr(q.contact, 20),
+      phone: toStr(q.phone, 20),
+      followPhone: toStr(q.followPhone, 20),
+      demand: toStr(q.demand, 200),
+      qty: toStr(q.qty, 30),
+      status: q.status || 'NEW',
+      statusText: q.status === 'FOLLOWED' ? '已跟进' : q.status === 'COOPERATED' ? '已合作' : q.status === 'CLOSED' ? '已关闭' : '待跟进',
+      quote: quote
+        ? {
+            productId: toStr(quote.productId, 60),
+            name: toStr(quote.name, 60),
+            specName: toStr(quote.specName, 30),
+            unit: toStr(quote.unit, 10),
+            qty: toNum(quote.qty, 0),
+            unitPrice: round2(quote.unitPrice),
+            amount: round2(quote.amount),
+            note: toStr(quote.note, 100),
+            by: quote.by === 'admin' ? 'admin' : 'user',
+            atText: fmtTime(quote.at)
+          }
+        : null,
+      orderId: toStr(q.orderId, 60),
+      orderNo: toStr(q.orderNo, 40),
+      orderStatus: o ? o.status || '' : '',
+      orderStatusText,
+      orderAmountText: o
+        ? round2(o.payAmount).toFixed(2)
+        : q.orderAmount
+          ? round2(q.orderAmount).toFixed(2)
+          : '',
+      createdAtText: fmtTime(q.createdAt)
+    }
+  })
   return ok({ list, page, status, hasMore: list.length >= size })
 }
 
@@ -1592,6 +1670,211 @@ async function actionB2bHandle(openid, event) {
     statusText: status === 'FOLLOWED' ? '已跟进' : status === 'COOPERATED' ? '已合作' : status === 'CLOSED' ? '已关闭' : '待跟进'
   })
 }
+
+// ---------------------------------------------------------------- B 端报价账单
+// 与普通下单同一口径：生成待付款订单（PENDING + payStatus unpaid）、扣库存、
+// 订单号 JQ 开头、运费满 99 免运费，其余流程（支付页 / 我的订单 / 客服确认收款）
+// 完全复用普通订单。区别只是单价取客户报价（同意报价）或客服重新报的价格（提交报价），
+// 不参与会员折扣与优惠券。
+function makeB2bOrderNo() {
+  const t = new Date(Date.now() + 8 * 3600 * 1000)
+  const pad = (n) => (n < 10 ? '0' + n : '' + n)
+  const day = `${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}`
+  return 'JQ' + day + String(Math.floor(100000 + Math.random() * 900000))
+}
+
+async function b2bCreateBill(openid, event, mode) {
+  const id = toStr(event._id || event.id, 40)
+  if (!id) return fail('缺少询价单 ID')
+  let q = null
+  try {
+    const res = await db.collection(B2B).doc(id).get()
+    q = res && res.data
+  } catch (e) {
+    q = null
+  }
+  if (!q) return fail('询价单不存在')
+  if (q.status !== 'FOLLOWED') return fail('只有已跟进的询价单才能同意/提交报价')
+  const quote = q.quote || null
+  if (!quote || !quote.productId || !quote.qty) return fail('客户还没有提交报价')
+
+  // 已有未结束的账单，禁止重复生成
+  if (q.orderId) {
+    let od = null
+    try {
+      const or = await db.collection(ORDERS).doc(q.orderId).get()
+      od = or && or.data
+    } catch (e) {
+      od = null
+    }
+    if (
+      od &&
+      ['PENDING', 'PAID', 'SHIPPED', 'DONE', 'REFUNDING', 'REFUNDED'].indexOf(od.status) >= 0
+    ) {
+      return fail('该询价单已有账单，请勿重复生成')
+    }
+  }
+
+  let unitPrice = round2(quote.unitPrice)
+  if (mode === 'quote') {
+    unitPrice = round2(event.price)
+    if (!(unitPrice > 0)) return fail('请填写正确的报价单价')
+    if (unitPrice > 1000000) return fail('报价单价过大')
+  } else if (!(unitPrice > 0)) {
+    return fail('客户报价金额异常')
+  }
+
+  const qty = Math.floor(Number(quote.qty) || 0)
+  if (qty < 1 || qty > 9999) return fail('报价数量异常')
+
+  let p = null
+  try {
+    const pr = await db.collection(PRODUCTS).doc(quote.productId).get()
+    p = pr && pr.data
+  } catch (e) {
+    p = null
+  }
+  if (!p) return fail('报价商品已不存在')
+  if (p.onSale === false) return fail('报价商品已下架')
+
+  const items = [
+    {
+      productId: p._id,
+      specName: toStr(quote.specName, 30) || '默认规格',
+      price: unitPrice,
+      qty,
+      name: p.name,
+      image: p.image,
+      unit: p.unit || '',
+      sub: p.sub || ''
+    }
+  ]
+  const goodsAmount = round2(unitPrice * qty)
+  const freight = goodsAmount >= 99 ? 0 : 10
+  const payAmount = round2(goodsAmount + freight)
+
+  // 扣库存：与 order.create 相同的条件更新
+  let upd = null
+  try {
+    upd = await db
+      .collection(PRODUCTS)
+      .where({ _id: p._id, stock: _.gte(qty) })
+      .update({ data: { stock: _.inc(-qty), sold: _.inc(qty), updatedAt: Date.now() } })
+  } catch (e) {
+    upd = null
+  }
+  if (!upd || !upd.stats || !upd.stats.updated) {
+    return fail('「' + p.name + '」库存不足，无法生成账单')
+  }
+
+  let orderNo = makeB2bOrderNo()
+  for (let i = 0; i < 4; i++) {
+    const dup = await db.collection(ORDERS).where({ orderNo }).limit(1).get()
+    if (!dup.data || !dup.data.length) break
+    orderNo = makeB2bOrderNo()
+  }
+
+  const now = Date.now()
+  const address = {
+    name: toStr(q.contact, 24),
+    phone: toStr(q.phone, 20),
+    province: '',
+    city: toStr(q.city, 30),
+    district: '',
+    detail: '',
+    full: toStr(q.city, 30)
+  }
+  const doc = {
+    openid: q.openid || '',
+    orderNo,
+    orderType: 'b2b',
+    b2bInquiryId: id,
+    b2bInquiryNo: toStr(q.inquiryNo, 30),
+    items,
+    amount: goodsAmount,
+    goodsAmount,
+    freight,
+    discount: 0,
+    couponId: '',
+    couponName: '',
+    couponDiscount: 0,
+    payAmount,
+    rate: 1,
+    levelKey: 'normal',
+    levelName: '',
+    status: 'PENDING',
+    payStatus: 'unpaid',
+    address,
+    remark:
+      'B端合作报价 · ' + toStr(q.inquiryNo, 30) + (quote.note ? ' · ' + toStr(quote.note, 100) : ''),
+    createdAt: now,
+    updatedAt: now
+  }
+  const add = await db.collection(ORDERS).add({ data: doc })
+  const orderId = add._id
+
+  // 明细表：与普通订单一致，失败不影响主单
+  try {
+    await db.collection('order_items').add({
+      data: {
+        orderId,
+        orderNo,
+        openid: q.openid || '',
+        productId: p._id,
+        specName: items[0].specName,
+        price: unitPrice,
+        qty,
+        name: p.name,
+        image: p.image,
+        createdAt: now
+      }
+    })
+  } catch (e) {
+    console.warn('[admin] B 端账单写 order_items 失败', e && (e.errMsg || e.message))
+  }
+
+  const newQuote = Object.assign({}, quote, {
+    unitPrice,
+    amount: goodsAmount,
+    by: mode === 'quote' ? 'admin' : quote.by === 'admin' ? 'admin' : 'user',
+    at: mode === 'quote' ? now : quote.at || now,
+    updatedAt: now
+  })
+  await updateById(B2B, id, {
+    quote: newQuote,
+    quoteStatus: 'billed',
+    orderId,
+    orderNo,
+    orderAmount: payAmount,
+    billAt: now,
+    billBy: openid,
+    updatedAt: now
+  })
+  await logOp(openid, mode === 'quote' ? 'b2bNewQuote' : 'b2bAcceptQuote', id, {
+    orderNo,
+    unitPrice,
+    qty,
+    payAmount
+  })
+  return ok({
+    _id: id,
+    orderId,
+    orderNo,
+    payAmount,
+    payAmountText: payAmount.toFixed(2),
+    quote: newQuote
+  })
+}
+
+async function actionB2bAcceptQuote(openid, event) {
+  return await b2bCreateBill(openid, event, 'accept')
+}
+
+async function actionB2bNewQuote(openid, event) {
+  return await b2bCreateBill(openid, event, 'quote')
+}
+
+
 
 // ---------------------------------------------------------------- 内容审核
 
@@ -1799,6 +2082,8 @@ exports.main = async (event) => {
 
     if (action === 'b2bList') return await actionB2bList(event)
     if (action === 'b2bHandle') return await actionB2bHandle(OPENID, event)
+    if (action === 'b2bAcceptQuote') return await actionB2bAcceptQuote(OPENID, event)
+    if (action === 'b2bNewQuote') return await actionB2bNewQuote(OPENID, event)
 
     if (action === 'postReviewList') return await actionPostReviewList(event)
     if (action === 'postReview') return await actionPostReview(OPENID, event)

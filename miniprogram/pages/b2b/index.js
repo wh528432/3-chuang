@@ -17,6 +17,18 @@ const fmt = (ts) => {
 
 const STATUS_TEXT = { NEW: '待跟进', FOLLOWED: '已跟进', COOPERATED: '已合作', CLOSED: '已关闭' }
 
+const ORDER_ST = {
+  PENDING: '待付款',
+  PAID: '已付款',
+  SHIPPED: '待收货',
+  DONE: '已完成',
+  CANCELLED: '已取消',
+  CLOSED: '已关闭',
+  REFUNDING: '售后中',
+  REFUNDED: '已退款'
+}
+const ORDER_ACTIVE = ['PENDING', 'PAID', 'SHIPPED', 'DONE', 'REFUNDING', 'REFUNDED']
+
 const CITIES = [
   '广州', '深圳', '佛山', '东莞', '珠海', '中山', '惠州', '清远', '英德', '江门', '肇庆', '汕头',
   '北京', '上海', '杭州', '南京', '苏州', '成都', '重庆', '厦门', '福州', '武汉', '长沙',
@@ -41,17 +53,31 @@ Page({
     submitting: false,
     done: null,
     history: [],
-    historyLoading: true
+    historyLoading: true,
+    quoteOptions: [],
+    quoteLabels: [],
+    quoteSheet: {
+      visible: false,
+      inquiryId: '',
+      inquiryNo: '',
+      optionIndex: 0,
+      qty: '',
+      price: '',
+      note: '',
+      submitting: false
+    }
   },
 
   onLoad() {
     const app = getApp()
     const statusBarHeight = (app && app.globalData.statusBarHeight) || 20
     this.setData({ statusBarHeight, navTotal: statusBarHeight + 44 })
+    this.loadProducts()
   },
 
   onShow() {
     this.loadHistory()
+    if (!this.data.quoteOptions.length) this.loadProducts()
   },
 
   onPullDownRefresh() {
@@ -66,24 +92,114 @@ Page({
   loadHistory() {
     return call('b2b', { action: 'listMine' }, { mock: null, silent: true })
       .then((d) => {
-        const list = ((d && d.list) || []).map((q) => ({
-          _id: q._id || q.inquiryNo,
-          inquiryNo: q.inquiryNo || '',
-          typeText: q.coopType || (q.type === 'sample' ? '寄样申请' : '定制询价'),
-          city: q.city || '',
-          useCase: q.demand || '',
-          company: q.company || '',
-          contact: q.contact || '',
-          status: q.status || 'NEW',
-          statusText: STATUS_TEXT[q.status] || '待跟进',
-          tone: q.status === 'FOLLOWED' ? 'ok' : q.status === 'COOPERATED' ? 'coop' : q.status === 'CLOSED' ? 'dim' : 'warn',
-          followPhone: q.followPhone || '',
-          showWx: (q.status === 'FOLLOWED' || q.status === 'COOPERATED') && !!q.followPhone,
-          createdAtText: fmt(q.createdAt)
-        }))
+        const list = ((d && d.list) || []).map((q) => {
+          const status = q.status || 'NEW'
+          const quote = q.quote || null
+          const order = q.order || null
+          const orderStatus = order ? order.status || '' : ''
+          const orderActive = !!order && ORDER_ACTIVE.indexOf(orderStatus) >= 0
+          const canQuote = status === 'FOLLOWED' && !orderActive
+          const canPay = !!order && orderStatus === 'PENDING'
+
+          let quoteTip = ''
+          if (status === 'FOLLOWED') {
+            if (orderActive) {
+              quoteTip =
+                orderStatus === 'PENDING'
+                  ? order.payRequested
+                    ? '已通知客服，等待确认收款'
+                    : '账单已生成，请前往付款'
+                  : ORDER_ST[orderStatus] || ''
+            } else if (order && (orderStatus === 'CANCELLED' || orderStatus === 'CLOSED')) {
+              quoteTip = '账单已关闭，可重新提交报价'
+            } else if (quote) {
+              quoteTip = '已提交报价，等待客服确认'
+            } else {
+              quoteTip = '客服已跟进，可提交报价'
+            }
+          }
+
+          const quoteLabel = quote
+            ? orderActive
+              ? quote.by === 'admin'
+                ? '客服已报价'
+                : '客服已同意报价'
+              : quote.by === 'admin'
+                ? '客服报价'
+                : '我的报价'
+            : ''
+
+          return {
+            _id: q._id || q.inquiryNo,
+            inquiryNo: q.inquiryNo || '',
+            typeText: q.coopType || (q.type === 'sample' ? '寄样申请' : '定制询价'),
+            city: q.city || '',
+            useCase: q.demand || '',
+            company: q.company || '',
+            contact: q.contact || '',
+            status,
+            statusText: STATUS_TEXT[status] || '待跟进',
+            tone: status === 'FOLLOWED' ? 'ok' : status === 'COOPERATED' ? 'coop' : status === 'CLOSED' ? 'dim' : 'warn',
+            followPhone: q.followPhone || '',
+            showWx: (status === 'FOLLOWED' || status === 'COOPERATED') && !!q.followPhone,
+            createdAtText: fmt(q.createdAt),
+
+            quote,
+            quoteLabel,
+            quoteName: quote ? quote.name || '' : '',
+            quoteSpecName: quote ? quote.specName || '' : '',
+            quoteQty: quote ? quote.qty || 0 : 0,
+            quoteUnit: quote ? quote.unit || '' : '',
+            quotePriceText: quote ? Number(quote.unitPrice || 0).toFixed(2) : '',
+            quoteAmountText: quote ? Number(quote.amount || 0).toFixed(2) : '',
+            quoteNote: quote ? quote.note || '' : '',
+            canQuote,
+            canPay,
+            quoteBtnText: quote ? '修改报价' : '提交报价',
+            quoteTip,
+            orderNo: (order && order.orderNo) || q.orderNo || '',
+            orderStatus,
+            orderStatusText: order
+              ? orderStatus === 'PENDING'
+                ? order.payRequested
+                  ? '等待客服确认收款'
+                  : '待付款'
+                : ORDER_ST[orderStatus] || orderStatus
+              : ''
+          }
+        })
         this.setData({ history: list, historyLoading: false })
       })
       .catch(() => this.setData({ history: [], historyLoading: false }))
+  },
+
+  // 可报价的商品（含规格），客户选商品 + 数量 + 期望单价
+  loadProducts() {
+    return call('product', { action: 'list', size: 50 }, { mock: null, silent: true })
+      .then((d) => {
+        const rows = (d && d.list) || []
+        const options = []
+        rows.forEach((p) => {
+          const specs =
+            Array.isArray(p.specs) && p.specs.length ? p.specs : [{ name: '默认规格', price: p.price }]
+          specs.forEach((s) => {
+            const price = Number(s.price != null ? s.price : p.price) || 0
+            options.push({
+              productId: p._id || p.id,
+              name: p.name || '',
+              specName: s.name || '默认规格',
+              price,
+              label:
+                (p.name || '') +
+                (s.name && s.name !== '默认规格' ? ' · ' + s.name : '') +
+                '  ¥' +
+                price.toFixed(2)
+            })
+          })
+        })
+        this.setData({ quoteOptions: options, quoteLabels: options.map((o) => o.label) })
+      })
+      .catch(() => {})
   },
 
   onBack() {
@@ -185,6 +301,111 @@ Page({
       formOk: false
     })
     this.loadHistory()
+  },
+
+  // ---------- 提交报价（已跟进状态） ----------
+  onOpenQuote(e) {
+    const id = e.currentTarget.dataset.id
+    const hit = (this.data.history || []).filter((q) => q._id === id)[0]
+    if (!hit) return
+    if (!this.data.quoteOptions.length) {
+      this.loadProducts()
+      wx.showToast({ title: '商品加载中，请稍后再试', icon: 'none' })
+      return
+    }
+    let idx = 0
+    const q = hit.quote
+    if (q) {
+      const found = this.data.quoteOptions.findIndex(
+        (o) => o.productId === q.productId && o.specName === q.specName
+      )
+      if (found >= 0) idx = found
+    }
+    const opt = this.data.quoteOptions[idx] || null
+    this.setData({
+      quoteSheet: {
+        visible: true,
+        inquiryId: id,
+        inquiryNo: hit.inquiryNo,
+        optionIndex: idx,
+        qty: q ? String(q.qty) : '1',
+        price: q ? String(q.unitPrice) : opt ? String(opt.price) : '',
+        note: q && q.note ? q.note : '',
+        submitting: false
+      }
+    })
+  },
+
+  onQuoteClose() {
+    this.setData({ 'quoteSheet.visible': false })
+  },
+
+  noop() {},
+
+  onQuotePick(e) {
+    const i = Number(e.detail.value) || 0
+    const opt = this.data.quoteOptions[i] || null
+    this.setData({
+      'quoteSheet.optionIndex': i,
+      'quoteSheet.price': opt ? String(opt.price) : this.data.quoteSheet.price
+    })
+  },
+
+  onQuoteInput(e) {
+    const field = e.currentTarget.dataset.field
+    if (!field) return
+    this.setData({ ['quoteSheet.' + field]: e.detail.value })
+  },
+
+  onQuoteSubmit() {
+    const sheet = this.data.quoteSheet
+    if (sheet.submitting) return
+    const opt = this.data.quoteOptions[sheet.optionIndex] || null
+    if (!opt) {
+      wx.showToast({ title: '请选择商品', icon: 'none' })
+      return
+    }
+    const qty = Math.floor(Number(sheet.qty) || 0)
+    if (!(qty >= 1)) {
+      wx.showToast({ title: '请填写正确的数量', icon: 'none' })
+      return
+    }
+    const price = Math.round((Number(sheet.price) || 0) * 100) / 100
+    if (!(price > 0)) {
+      wx.showToast({ title: '请填写报价单价', icon: 'none' })
+      return
+    }
+    this.setData({ 'quoteSheet.submitting': true })
+    call(
+      'b2b',
+      {
+        action: 'submitQuote',
+        inquiryId: sheet.inquiryId,
+        productId: opt.productId,
+        specName: opt.specName,
+        qty,
+        price,
+        note: sheet.note
+      },
+      { mock: null }
+    )
+      .then((r) => {
+        this.setData({ 'quoteSheet.submitting': false })
+        if (!r) return
+        this.setData({ 'quoteSheet.visible': false })
+        wx.showToast({ title: '已提交报价', icon: 'success' })
+        this.loadHistory()
+      })
+      .catch(() => {
+        this.setData({ 'quoteSheet.submitting': false })
+        wx.showToast({ title: '网络异常，请重试', icon: 'none' })
+      })
+  },
+
+  onGoPay(e) {
+    const no = e.currentTarget.dataset.no
+    if (!no) return
+    wx.navigateTo({ url: '/pages/pay/index?orderNo=' + no })
   },
 
   onShareAppMessage() {
