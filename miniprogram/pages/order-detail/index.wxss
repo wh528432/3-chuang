@@ -337,15 +337,19 @@
   justify-content: flex-end;
 }
 .act {
-  flex: 0 0 auto;
-  min-width: 208rpx;
-  padding: 0 32rpx;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 16rpx;
   font-size: 28rpx;
 }
 /* 联系客服是 button（open-type=contact），去掉原生外观 */
 .act-contact {
   margin: 0;
   line-height: 1;
+}
+/* 原生 button 默认宽度 184px，会把整排按钮挤出屏幕 */
+.actionbar button.act {
+  width: auto;
 }
 .act-contact::after {
   border: 0;
