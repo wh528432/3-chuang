@@ -1942,7 +1942,7 @@ async function actionMemberFindByPhone(event) {
     }
   }
   await Promise.all([
-    scan(USERS, { phone }, '会员资料'),
+    scan(USERS, { phone }, '本人绑定'),
     scan(ORDERS, { 'address.phone': phone }, '订单'),
     scan('addresses', { phone }, '收货地址'),
     scan(B2B, { phone }, 'B端合作'),
