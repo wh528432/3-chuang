@@ -55,62 +55,72 @@
   color: rgba(244, 241, 234, 0.72);
 }
 
-/* ---------- 活动卡 ---------- */
-.event {
-  position: relative;
-  display: block;
-  margin: 0 var(--page-x) 24rpx;
-  height: 236rpx;
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-.event-hover {
-  opacity: 0.92;
-}
-.ev-shade {
-  position: absolute;
-  left: 0;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  background: linear-gradient(90deg, rgba(23, 20, 15, 0.86) 0%, rgba(23, 20, 15, 0.5) 52%, rgba(23, 20, 15, 0.1) 100%);
-}
-.ev-in {
-  position: absolute;
-  left: 28rpx;
-  top: 0;
-  bottom: 0;
-  right: 28rpx;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  color: #fff;
-}
-.ev-tag {
+/* ---------- 发帖入口 ---------- */
+.compose {
   display: flex;
   align-items: center;
-  height: 36rpx;
-  padding: 0 12rpx;
-  border-radius: 4rpx;
-  background: var(--color-primary);
-  font-size: 20rpx;
-  letter-spacing: 1.2rpx;
-  color: #fff;
+  gap: 18rpx;
+  margin: 0 var(--page-x) 24rpx;
+  padding: 20rpx;
+  border: 2rpx solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
-.ev-t {
-  margin-top: 14rpx;
-  font-family: var(--font-display);
-  font-size: 32rpx;
-  font-weight: 600;
-  letter-spacing: 0.8rpx;
-  line-height: 1.35;
+.compose-hover {
+  opacity: 0.92;
 }
-.ev-d {
-  margin-top: 8rpx;
+.compose-ava {
+  flex: 0 0 auto;
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-bg-deep);
+}
+.compose-in {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+.compose-ph {
+  font-size: 26rpx;
+  color: var(--color-text-2);
+}
+.compose-sub {
   font-size: 20rpx;
-  color: rgba(255, 255, 255, 0.8);
-  letter-spacing: 0.4rpx;
+  color: var(--color-muted-2);
+}
+.compose-plus {
+  position: relative;
+  flex: 0 0 auto;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+.compose-plus::before,
+.compose-plus::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: currentColor;
+  border-radius: 2rpx;
+}
+.compose-plus::before {
+  width: 28rpx;
+  height: 4rpx;
+  margin-left: -14rpx;
+  margin-top: -2rpx;
+}
+.compose-plus::after {
+  width: 4rpx;
+  height: 28rpx;
+  margin-left: -2rpx;
+  margin-top: -14rpx;
 }
 
 /* ---------- 双列瀑布 ---------- */
@@ -136,9 +146,21 @@
   opacity: 0.9;
 }
 .p-img {
+  position: relative;
   width: 100%;
   background: var(--color-surface-2);
   overflow: hidden;
+}
+.p-count {
+  position: absolute;
+  right: 14rpx;
+  top: 14rpx;
+  padding: 4rpx 12rpx;
+  border-radius: var(--radius-full);
+  background: rgba(23, 20, 15, 0.62);
+  color: #fff;
+  font-size: 18rpx;
+  line-height: 1.4;
 }
 .p-img-11 {
   height: 325rpx;
@@ -226,6 +248,54 @@
 }
 .like-hover {
   opacity: 0.68;
+}
+
+/* ---------- 空态 ---------- */
+.feed-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 96rpx var(--page-x) 120rpx;
+  text-align: center;
+}
+.fe-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104rpx;
+  height: 104rpx;
+  border-radius: 50%;
+  background: var(--color-green-soft);
+  color: var(--color-green);
+}
+.fe-mark .ic {
+  width: 52rpx;
+  height: 52rpx;
+}
+.fe-t {
+  margin-top: 24rpx;
+  font-family: var(--font-display);
+  font-size: 34rpx;
+  font-weight: 600;
+  color: var(--color-text);
+}
+.fe-d {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  color: var(--color-muted);
+}
+.fe-btn {
+  margin-top: 28rpx;
+  height: 72rpx;
+  padding: 0 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-size: 24rpx;
+  font-weight: 600;
 }
 
 /* ---------- 页脚 ---------- */

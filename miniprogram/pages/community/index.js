@@ -9,13 +9,6 @@ const DEFAULT_TOPICS = [
   { name: '亲子研学', count: 21, hot: false }
 ]
 
-const EVENT = {
-  image: '/images/field-people.jpg',
-  tag: '报名中',
-  title: '第二届「积庆微醺时刻」调饮大赛',
-  desc: '以英红九号为基底 · 12/28 截止 · 冠军得年度茶园认养'
-}
-
 // 云函数未部署时的本地兜底（与设计稿一致）
 
 const RATIOS = ['34', '11', '43']
@@ -42,6 +35,7 @@ function toCard(p, i) {
     text: p.text || '',
     topic: p.topic || '',
     cover: images[0] || '/images/tea-field.jpg',
+    imageCount: images.length,
     ratio: RATIOS[i % RATIOS.length],
     who: author.nickName || '茶友',
     avatar: author.avatarUrl || '/images/logo.jpg',
@@ -58,7 +52,7 @@ Page({
     navTotal: 64,
     topics: [{ key: '', label: '推荐', num: '', on: true }],
     topic: '',
-    event: EVENT,
+    meAvatar: '/images/logo.jpg',
     list: [],
     feedLeft: [],
     feedRight: [],
@@ -80,6 +74,14 @@ Page({
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 3 })
     }
+    this.syncMe()
+  },
+
+  /** 发帖入口用当前头像；没拿到就退回品牌 logo */
+  syncMe() {
+    const app = getApp()
+    const u = (app && app.globalData && app.globalData.userInfo) || {}
+    this.setData({ meAvatar: (u && u.avatarUrl) || '/images/logo.jpg' })
   },
 
   onReachBottom() {
@@ -197,10 +199,6 @@ Page({
       })
       this.applyList(cur, this.data.page, this.data.hasMore)
     })
-  },
-
-  onEvent() {
-    wx.showToast({ title: '活动报名页建设中', icon: 'none' })
   },
 
   onFab() {

@@ -27,15 +27,14 @@
       </view>
     </scroll-view>
 
-    <!-- 活动卡 -->
-    <view class="event" bindtap="onEvent" hover-class="event-hover">
-      <image class="img-cover" src="{{event.image}}" mode="aspectFill" />
-      <view class="ev-shade"></view>
-      <view class="ev-in">
-        <view class="ev-tag">{{event.tag}}</view>
-        <text class="ev-t">{{event.title}}</text>
-        <text class="ev-d">{{event.desc}}</text>
+    <!-- 发帖入口 -->
+    <view class="compose" bindtap="onFab" hover-class="compose-hover">
+      <view class="compose-ava"><image class="img-cover" src="{{meAvatar}}" mode="aspectFill" /></view>
+      <view class="compose-in">
+        <text class="compose-ph">分享此刻的茶……</text>
+        <text class="compose-sub">发一条茶友笔记</text>
       </view>
+      <view class="compose-plus"></view>
     </view>
 
     <!-- 双列瀑布 -->
@@ -51,6 +50,7 @@
         >
           <view class="p-img p-img-{{item.ratio}}">
             <image class="img-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+            <text class="p-count" wx:if="{{item.imageCount > 1}}">{{item.imageCount}} 图</text>
           </view>
           <view class="p-body">
             <text class="p-txt">{{item.text}}</text>
@@ -81,6 +81,7 @@
         >
           <view class="p-img p-img-{{item.ratio}}">
             <image class="img-cover" src="{{item.cover}}" mode="aspectFill" lazy-load />
+            <text class="p-count" wx:if="{{item.imageCount > 1}}">{{item.imageCount}} 图</text>
           </view>
           <view class="p-body">
             <text class="p-txt">{{item.text}}</text>
@@ -101,7 +102,12 @@
       </view>
     </view>
 
-    <view class="empty" wx:if="{{loaded && !list.length}}">这一栏还空着 · 点右下角发第一条</view>
+    <view class="feed-empty" wx:if="{{loaded && !list.length}}">
+      <view class="fe-mark"><view class="ic ic-leaf-outline"></view></view>
+      <text class="fe-t">这一栏还空着</text>
+      <text class="fe-d">{{topic ? '这个话题还没有笔记，来发第一条' : '发一条茶友笔记，和茶友聊聊你的这一杯'}}</text>
+      <view class="fe-btn" bindtap="onFab" hover-class="btn-hover">发第一条</view>
+    </view>
 
     <view class="foot-note" wx:if="{{list.length}}">{{hasMore ? '上 滑 加 载 更 多' : '茶 友 共 创 · 每 周 更 新'}}</view>
 
