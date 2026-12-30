@@ -575,7 +575,25 @@ async function resetStep(step) {
     i = RESET_COLLS.length + 3
   }
 
-  const total = RESET_COLLS.length + 3
+  if (i === RESET_COLLS.length + 3) {
+    try {
+      await Promise.all(
+        PRODUCTS.map((p) =>
+          db
+            .collection('products')
+            .doc(p._id)
+            .update({ data: { stock: p.stock, sold: 0, specs: p.specs, updatedAt: Date.now() } })
+            .catch(() => null)
+        )
+      )
+      log.products = 'reset'
+    } catch (e) {
+      log.products = 'err'
+    }
+    i = RESET_COLLS.length + 4
+  }
+
+  const total = RESET_COLLS.length + 4
   return { step, log, next: i >= total ? null : i, done: i >= total, total, at: step }
 }
 
@@ -660,6 +678,7 @@ exports.main = async (event) => {
         data: { total: 1, ready: products > 0 ? 1 : 0, writeOk, products, sessions }
       }
     }
+
 
 
     if (action === 'status') {

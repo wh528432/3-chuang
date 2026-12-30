@@ -6,12 +6,12 @@ const MIN_QTY = 1
 // 云函数没给 stock 时的界面安全上限（真实库存拿到后一律以库存为准，不编造库存数字）
 const QTY_FALLBACK_MAX = 20
 
-// 真实库存：优先取当前规格的 stock，其次商品级 stock；都没有就返回 null（不猜）
+// 真实库存：下单只扣商品级 stock，因此优先取它；没有时再看规格 stock，都没有返回 null（不猜）
 function stockOf(p) {
   if (!p) return null
+  if (typeof p.stock === 'number') return p.stock
   const spec = (p.specs && p.specs[0]) || null
   if (spec && typeof spec.stock === 'number') return spec.stock
-  if (typeof p.stock === 'number') return p.stock
   return null
 }
 
