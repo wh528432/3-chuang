@@ -95,7 +95,7 @@
       </view>
     </view>
 
-    <view class="block" wx:if="{{product.category === 'tea' || product.category === 'coldbrew'}}">
+    <view class="block">
       <view class="row" bindtap="onTrace">
         <text class="k">溯源</text>
         <text class="v v-sm">扫描包装上的溯源码，查看本批茶园、加工与检测记录</text>
@@ -121,7 +121,7 @@
   </view>
 
   <view class="actionbar">
-    <view class="ico-btn" bindtap="onTrace" wx:if="{{product.category === 'tea' || product.category === 'coldbrew'}}">
+    <view class="ico-btn" bindtap="onTrace">
       <view class="ic ic-qrcode-outline"></view>
       <text>溯源</text>
     </view>
