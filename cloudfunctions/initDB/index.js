@@ -154,6 +154,96 @@ const PRODUCTS = [
     brew: { cold: '—', water: '150ml', hot: '90℃', times: '6 泡' },
     desc: '清明前一芽一叶初展头春鲜叶，非遗工艺制作，条索紧结、金毫显露。',
     sort: 9, onSale: true
+  },
+  {
+    _id: 'p-ration', name: '日常口粮英红九号 250g', sub: '一芽二叶 · 温润耐泡 · 高性价比',
+    image: '/images/p-ration.jpg', price: 168, marketPrice: 198, badge: '',
+    sold: 0, stock: 100, category: 'tea', unit: '250g/罐',
+    tags: ['一芽二叶', '温润耐泡', '高性价比'],
+    specs: [{ name: '250g 罐装', price: 168, stock: 100 }],
+    desc: '一芽二叶，温润耐泡，高性价比日常口粮茶。',
+    sort: 10, onSale: true
+  },
+  {
+    _id: 'p-teabag', name: '护眼抗氧英红九号便携袋泡', sub: '叶黄素 · 茶多酚 · 办公常备',
+    image: '/images/p-teabag.jpg', price: 39.9, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'coldbrew', unit: '5g×10 袋',
+    tags: ['叶黄素', '茶多酚', '办公常备'],
+    specs: [{ name: '5g×10 袋', price: 39.9, stock: 100 }],
+    desc: '叶黄素、茶多酚，5g×10 袋便携装，办公常备。',
+    sort: 11, onSale: true
+  },
+  {
+    _id: 'p-coffee', name: '茶咖鸳鸯', sub: '红茶咖啡双层 · 奶盖拉花',
+    image: '/images/p-coffee.jpg', price: 25, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'drink', unit: '350ml/杯',
+    tags: ['红茶咖啡双层', '奶盖拉花'],
+    specs: [{ name: '350ml 杯装', price: 25, stock: 100 }],
+    desc: '红茶咖啡双层，奶盖拉花，350ml/杯。',
+    sort: 12, onSale: true
+  },
+  {
+    _id: 'p-milktea', name: '英九厚乳奶茶', sub: '鲜奶厚乳 · 醇厚温润',
+    image: '/images/p-milktea.jpg', price: 20, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'drink', unit: '350ml/杯',
+    tags: ['鲜奶厚乳', '醇厚温润'],
+    specs: [{ name: '350ml 杯装', price: 20, stock: 100 }],
+    desc: '鲜奶厚乳搭配英红九号，醇厚温润。',
+    sort: 13, onSale: true
+  },
+  {
+    _id: 'p-coldbrew', name: '冷萃蜜韵茶即饮装', sub: '冷萃清甜 · 0 糖轻负担',
+    image: '/images/p-coldbrew.jpg', price: 12, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'drink', unit: '500ml/瓶',
+    tags: ['冷萃清甜', '0 糖轻负担'],
+    specs: [{ name: '500ml 瓶装', price: 12, stock: 100 }],
+    desc: '冷萃清甜，0 糖轻负担，500ml/瓶即饮。',
+    sort: 14, onSale: true
+  },
+  {
+    _id: 'p-beer', name: '英九精酿・醉美人', sub: '茶味精酿 · 联名限定',
+    image: '/images/p-beer.jpg', price: 32, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'drink', unit: '330ml/瓶',
+    tags: ['茶味精酿', '联名限定'],
+    specs: [{ name: '330ml 瓶装', price: 32, stock: 100 }],
+    desc: '茶味精酿，联名限定，330ml/瓶。',
+    sort: 15, onSale: true
+  },
+  {
+    _id: 'p-pastry', name: '红茶茶酥饼礼盒', sub: '红茶酥点 · 独立小包',
+    image: '/images/p-pastry.jpg', price: 58, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'gift', unit: '盒',
+    tags: ['红茶酥点', '独立小包'],
+    specs: [{ name: '礼盒', price: 58, stock: 100 }],
+    desc: '红茶茶酥点，独立小包，盒装礼盒。',
+    sort: 16, onSale: true
+  },
+  {
+    _id: 'p-lion', name: '醒狮纳福茶宠礼盒', sub: '醒狮茶宠 · 生肖杯 · 纪念卡',
+    image: '/images/p-lion.jpg', price: 228, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'gift', unit: '套',
+    tags: ['醒狮茶宠', '生肖杯', '纪念卡'],
+    specs: [{ name: '礼盒套装', price: 228, stock: 100 }],
+    desc: '醒狮茶宠、生肖杯与纪念卡组成的礼盒套装。',
+    sort: 17, onSale: true
+  },
+  {
+    _id: 'p-tote', name: '茶山纹样帆布袋', sub: '棉麻 · 茶山印花 · 通勤百搭',
+    image: '/images/p-tote.jpg', price: 39, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'gift', unit: '个',
+    tags: ['棉麻', '茶山印花', '通勤百搭'],
+    specs: [{ name: '帆布袋', price: 39, stock: 100 }],
+    desc: '棉麻帆布袋，茶山印花，通勤百搭。',
+    sort: 18, onSale: true
+  },
+  {
+    _id: 'p-incense', name: '茶香薰片礼盒', sub: '茶底二次加工 · 天然茶香',
+    image: '/images/p-incense.jpg', price: 49, marketPrice: 0, badge: '',
+    sold: 0, stock: 100, category: 'gift', unit: '三片装',
+    tags: ['茶底二次加工', '天然茶香'],
+    specs: [{ name: '三片装', price: 49, stock: 100 }],
+    desc: '茶底二次加工，天然茶香，三片装礼盒。',
+    sort: 19, onSale: true
   }
 ]
 
@@ -570,6 +660,7 @@ exports.main = async (event) => {
         data: { total: 1, ready: products > 0 ? 1 : 0, writeOk, products, sessions }
       }
     }
+
 
     if (action === 'status') {
       const t0 = Date.now()

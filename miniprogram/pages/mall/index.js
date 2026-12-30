@@ -94,8 +94,8 @@ Page({
   loadList(cat) {
     const category = cat || this.data.cat
     const listFromCatalog = catalog.products
-      .filter((p) => category === 'all' || (CAT_OF[p.id] || 'tea') === category)
-      .map((p) => Object.assign({}, p, { category: CAT_OF[p.id] || 'tea' }))
+      .filter((p) => category === 'all' || (p.category || CAT_OF[p.id] || 'tea') === category)
+      .map((p) => Object.assign({}, p, { category: p.category || CAT_OF[p.id] || 'tea' }))
 
     call('product', { action: 'list', category, page: 1, size: 50 }, { mock: { list: listFromCatalog } }).then((data) => {
       const list = ((data && data.list) || listFromCatalog).map((p) =>

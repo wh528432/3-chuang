@@ -73,7 +73,7 @@
       </view>
     </view>
 
-    <view class="block">
+    <view class="block" wx:if="{{product.brew}}">
       <view class="block-title">冲泡参数 <text class="block-en">HOW TO BREW</text></view>
       <view class="brew">
         <view class="b">
@@ -95,7 +95,7 @@
       </view>
     </view>
 
-    <view class="block">
+    <view class="block" wx:if="{{product.category === 'tea' || product.category === 'coldbrew'}}">
       <view class="row" bindtap="onTrace">
         <text class="k">溯源</text>
         <text class="v v-sm">扫描包装上的溯源码，查看本批茶园、加工与检测记录</text>
@@ -103,7 +103,7 @@
       </view>
     </view>
 
-    <view class="block">
+    <view class="block" wx:if="{{product.category === 'tea' || product.category === 'coldbrew'}}">
       <view class="block-title">这一袋从哪来 <text class="block-en">ORIGIN</text></view>
       <view class="origin">
         <image class="origin-img" src="/images/tea-field.jpg" mode="aspectFill" />
@@ -121,7 +121,7 @@
   </view>
 
   <view class="actionbar">
-    <view class="ico-btn" bindtap="onTrace">
+    <view class="ico-btn" bindtap="onTrace" wx:if="{{product.category === 'tea' || product.category === 'coldbrew'}}">
       <view class="ic ic-qrcode-outline"></view>
       <text>溯源</text>
     </view>
